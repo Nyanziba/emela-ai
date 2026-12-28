@@ -7,6 +7,7 @@
     "JsonLines.encode": 1365,
     "JsonLines.parse": 1884,
     "JsonLines.to_string": 1365,
+    "check_ranges": 111,
     "chunk_ranges": 523,
     "chunks": 425,
     "count_by": 2730,

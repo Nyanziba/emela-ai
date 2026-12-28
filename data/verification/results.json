@@ -1,5 +1,5 @@
 {
-  "fingerprint": "64bc57565e132ff45c3851d5c736d9d4b5f957bbc139f313c8aae96db270f991",
+  "fingerprint": "b44727775489027c40feba67fe5d480d227f9a611727bc58e925f26f936d93d2",
   "runs": {
     "emela 0.29.2+aa404b0": {
       "targets": [
@@ -8,9 +8,9 @@
         "wasm"
       ],
       "tests": {
-        "js": 18,
-        "native": 18,
-        "wasm": 18
+        "js": 42,
+        "native": 42,
+        "wasm": 42
       },
       "fresh": true,
       "counterexamples": {
@@ -50,628 +50,74 @@
             "input": "slice_exact 0 0 0",
             "expected": "[]",
             "actual": "InvalidRange 0 0 0",
-            "before": "from <= to &&",
-            "after": "from < to &&"
+            "before": "if valid_range(from, to, length) {",
+            "after": "if valid_range(from, to, length) && from < to {"
           }
         ],
-        "zip_exact": [
+        "check_ranges": [
           {
             "target": "js",
-            "input": "zip_exact 0 1",
-            "expected": "LengthMismatch 0",
-            "actual": "LengthMismatch 1",
-            "before": "index: List.length(acc)",
-            "after": "index: List.length(acc) + 1"
-          }
-        ],
-        "counts": [
+            "input": "check_ranges edge_one_empty",
+            "expected": "RangeGap 0 0 1",
+            "actual": "ok",
+            "before": "if expected < length",
+            "after": "if expected < length - 1"
+          },
           {
             "target": "js",
-            "input": "counts [0]",
-            "expected": "[[0,1]]",
-            "actual": "[]",
-            "before": "count_by(xs, |x| x)",
-            "after": "count_by(List.drop(xs, 1), |x| x)"
-          }
-        ],
-        "count_by": [
+            "input": "check_ranges edge_five_leading_gap",
+            "expected": "RangeGap 0 0 1",
+            "actual": "ok",
+            "before": "if expected < from",
+            "after": "if expected < from - 1"
+          },
           {
             "target": "js",
-            "input": "count_by [0]",
-            "expected": "[[0,1]]",
-            "actual": "[[0,2]]",
-            "before": "Option.or(n, 0) + 1",
-            "after": "Option.or(n, 0) + 2"
-          }
-        ],
-        "group_by": [
+            "input": "check_ranges edge_one_trailing_overlap",
+            "expected": "RangeOverlap 1 1 0",
+            "actual": "ok",
+            "before": "if from < expected",
+            "after": "if from + 1 < expected"
+          },
           {
             "target": "js",
-            "input": "group_by [0,2]",
-            "expected": "[[0,0,2]]",
-            "actual": "[[0,2,0]]",
-            "before": "Map.map_values(List.reverse)",
-            "after": "Map.map_values(|v| v)"
-          }
-        ],
-        "unique": [
+            "input": "check_ranges edge_zero_empty_pair",
+            "expected": "EmptyRange 0 0",
+            "actual": "ok",
+            "before": "if from == to",
+            "after": "if from > to"
+          },
           {
             "target": "js",
-            "input": "unique [0,1]",
-            "expected": "[0,1]",
-            "actual": "[1,0]",
-            "before": "unique_by(xs, |x| x)",
-            "after": "unique_by(List.reverse(xs), |x| x)"
-          }
-        ],
-        "unique_by": [
+            "input": "check_ranges edge_one_empty_tail",
+            "expected": "EmptyRange 1 1",
+            "actual": "EmptyRange 0 1",
+            "before": "check_ranges_loop(rest, to, index + 1, length)",
+            "after": "check_ranges_loop(rest, to, index, length)"
+          },
           {
             "target": "js",
-            "input": "unique_by [0,1]",
-            "expected": "[0,1]",
-            "actual": "[1,0]",
-            "before": "List.reverse(kept)",
-            "after": "kept"
-          }
-        ],
-        "JsonLines.to_string": [
+            "input": "check_ranges edge_neg_len_empty",
+            "expected": "InvalidLength -1",
+            "actual": "ok",
+            "before": "if length < 0 { fail InvalidLength(length:) }\n  check_ranges_loop",
+            "after": "if length < -1 { fail InvalidLength(length:) }\n  check_ranges_loop"
+          },
           {
             "target": "js",
-            "input": "JsonLines.to_string [0,1]",
-            "expected": "\"0\\n1\\n\"",
-            "actual": "\"1\\n0\\n\"",
-            "before": "render(rows, Json.to_string)",
-            "after": "render(List.reverse(rows), Json.to_string)"
-          }
-        ],
-        "JsonLines.parse": [
+            "input": "check_ranges edge_zero_overshoot",
+            "expected": "InvalidRange 0 1 0",
+            "actual": "ok",
+            "before": "if !valid_range(from, to, length) {",
+            "after": "if !valid_range(from, to, length + 1) {"
+          },
           {
             "target": "js",
-            "input": "JsonLines.parse [\"!\"]",
-            "expected": "LineSyntax 1 0",
-            "actual": "LineSyntax 0 0",
-            "before": "1, [], parse_one",
-            "after": "0, [], parse_one"
-          }
-        ],
-        "JsonLines.decode": [
-          {
-            "target": "js",
-            "input": "JsonLines.decode [\"null\"]",
-            "expected": "LineDecode 1",
-            "actual": "LineDecode 0",
-            "before": "1, [], decode_one",
-            "after": "0, [], decode_one"
-          }
-        ],
-        "JsonLines.encode": [
-          {
-            "target": "js",
-            "input": "JsonLines.encode [0]",
-            "expected": "\"0\\n\"",
-            "actual": "\"0\"",
-            "before": "String.append(f(x), \"\\n\")",
-            "after": "f(x)"
-          }
-        ]
-      }
-    },
-    "emela 0.29.3+d9a7064": {
-      "targets": [
-        "js",
-        "native",
-        "wasm"
-      ],
-      "tests": {
-        "js": 18,
-        "native": 18,
-        "wasm": 18
-      },
-      "fresh": true,
-      "counterexamples": {
-        "chunks": [
-          {
-            "target": "js",
-            "input": "chunks 1 2",
-            "expected": "[[0]]",
-            "actual": "[]",
-            "before": "_  -> chunks_rev(List.drop",
-            "after": "_ where List.length(xs) < size -> List.reverse(acc)\n    _  -> chunks_rev(List.drop"
-          }
-        ],
-        "windows": [
-          {
-            "target": "js",
-            "input": "windows 1 1",
-            "expected": "[[0]]",
-            "actual": "[]",
-            "before": "List.drop(xs, size - 1)",
-            "after": "List.drop(xs, size)"
-          }
-        ],
-        "chunk_ranges": [
-          {
-            "target": "js",
-            "input": "chunk_ranges 1 1",
-            "expected": "[[0,1]]",
-            "actual": "[[0,0]]",
-            "before": "[(start, stop), ..acc]",
-            "after": "[(start, stop - 1), ..acc]"
-          }
-        ],
-        "slice_exact": [
-          {
-            "target": "js",
-            "input": "slice_exact 0 0 0",
-            "expected": "[]",
-            "actual": "InvalidRange 0 0 0",
-            "before": "from <= to &&",
-            "after": "from < to &&"
-          }
-        ],
-        "zip_exact": [
-          {
-            "target": "js",
-            "input": "zip_exact 0 1",
-            "expected": "LengthMismatch 0",
-            "actual": "LengthMismatch 1",
-            "before": "index: List.length(acc)",
-            "after": "index: List.length(acc) + 1"
-          }
-        ],
-        "counts": [
-          {
-            "target": "js",
-            "input": "counts [0]",
-            "expected": "[[0,1]]",
-            "actual": "[]",
-            "before": "count_by(xs, |x| x)",
-            "after": "count_by(List.drop(xs, 1), |x| x)"
-          }
-        ],
-        "count_by": [
-          {
-            "target": "js",
-            "input": "count_by [0]",
-            "expected": "[[0,1]]",
-            "actual": "[[0,2]]",
-            "before": "Option.or(n, 0) + 1",
-            "after": "Option.or(n, 0) + 2"
-          }
-        ],
-        "group_by": [
-          {
-            "target": "js",
-            "input": "group_by [0,2]",
-            "expected": "[[0,0,2]]",
-            "actual": "[[0,2,0]]",
-            "before": "Map.map_values(List.reverse)",
-            "after": "Map.map_values(|v| v)"
-          }
-        ],
-        "unique": [
-          {
-            "target": "js",
-            "input": "unique [0,1]",
-            "expected": "[0,1]",
-            "actual": "[1,0]",
-            "before": "unique_by(xs, |x| x)",
-            "after": "unique_by(List.reverse(xs), |x| x)"
-          }
-        ],
-        "unique_by": [
-          {
-            "target": "js",
-            "input": "unique_by [0,1]",
-            "expected": "[0,1]",
-            "actual": "[1,0]",
-            "before": "List.reverse(kept)",
-            "after": "kept"
-          }
-        ],
-        "JsonLines.to_string": [
-          {
-            "target": "js",
-            "input": "JsonLines.to_string [0,1]",
-            "expected": "\"0\\n1\\n\"",
-            "actual": "\"1\\n0\\n\"",
-            "before": "render(rows, Json.to_string)",
-            "after": "render(List.reverse(rows), Json.to_string)"
-          }
-        ],
-        "JsonLines.parse": [
-          {
-            "target": "js",
-            "input": "JsonLines.parse [\"!\"]",
-            "expected": "LineSyntax 1 0",
-            "actual": "LineSyntax 0 0",
-            "before": "1, [], parse_one",
-            "after": "0, [], parse_one"
-          }
-        ],
-        "JsonLines.decode": [
-          {
-            "target": "js",
-            "input": "JsonLines.decode [\"null\"]",
-            "expected": "LineDecode 1",
-            "actual": "LineDecode 0",
-            "before": "1, [], decode_one",
-            "after": "0, [], decode_one"
-          }
-        ],
-        "JsonLines.encode": [
-          {
-            "target": "js",
-            "input": "JsonLines.encode [0]",
-            "expected": "\"0\\n\"",
-            "actual": "\"0\"",
-            "before": "String.append(f(x), \"\\n\")",
-            "after": "f(x)"
-          }
-        ]
-      }
-    },
-    "emela 0.29.3+8f97d96": {
-      "targets": [
-        "js",
-        "native",
-        "wasm"
-      ],
-      "tests": {
-        "js": 18,
-        "native": 18,
-        "wasm": 18
-      },
-      "fresh": true,
-      "counterexamples": {
-        "chunks": [
-          {
-            "target": "js",
-            "input": "chunks 1 2",
-            "expected": "[[0]]",
-            "actual": "[]",
-            "before": "_  -> chunks_rev(List.drop",
-            "after": "_ where List.length(xs) < size -> List.reverse(acc)\n    _  -> chunks_rev(List.drop"
-          }
-        ],
-        "windows": [
-          {
-            "target": "js",
-            "input": "windows 1 1",
-            "expected": "[[0]]",
-            "actual": "[]",
-            "before": "List.drop(xs, size - 1)",
-            "after": "List.drop(xs, size)"
-          }
-        ],
-        "chunk_ranges": [
-          {
-            "target": "js",
-            "input": "chunk_ranges 1 1",
-            "expected": "[[0,1]]",
-            "actual": "[[0,0]]",
-            "before": "[(start, stop), ..acc]",
-            "after": "[(start, stop - 1), ..acc]"
-          }
-        ],
-        "slice_exact": [
-          {
-            "target": "js",
-            "input": "slice_exact 0 0 0",
-            "expected": "[]",
-            "actual": "InvalidRange 0 0 0",
-            "before": "from <= to &&",
-            "after": "from < to &&"
-          }
-        ],
-        "zip_exact": [
-          {
-            "target": "js",
-            "input": "zip_exact 0 1",
-            "expected": "LengthMismatch 0",
-            "actual": "LengthMismatch 1",
-            "before": "index: List.length(acc)",
-            "after": "index: List.length(acc) + 1"
-          }
-        ],
-        "counts": [
-          {
-            "target": "js",
-            "input": "counts [0]",
-            "expected": "[[0,1]]",
-            "actual": "[]",
-            "before": "count_by(xs, |x| x)",
-            "after": "count_by(List.drop(xs, 1), |x| x)"
-          }
-        ],
-        "count_by": [
-          {
-            "target": "js",
-            "input": "count_by [0]",
-            "expected": "[[0,1]]",
-            "actual": "[[0,2]]",
-            "before": "Option.or(n, 0) + 1",
-            "after": "Option.or(n, 0) + 2"
-          }
-        ],
-        "group_by": [
-          {
-            "target": "js",
-            "input": "group_by [0,2]",
-            "expected": "[[0,0,2]]",
-            "actual": "[[0,2,0]]",
-            "before": "Map.map_values(List.reverse)",
-            "after": "Map.map_values(|v| v)"
-          }
-        ],
-        "unique": [
-          {
-            "target": "js",
-            "input": "unique [0,1]",
-            "expected": "[0,1]",
-            "actual": "[1,0]",
-            "before": "unique_by(xs, |x| x)",
-            "after": "unique_by(List.reverse(xs), |x| x)"
-          }
-        ],
-        "unique_by": [
-          {
-            "target": "js",
-            "input": "unique_by [0,1]",
-            "expected": "[0,1]",
-            "actual": "[1,0]",
-            "before": "List.reverse(kept)",
-            "after": "kept"
-          }
-        ],
-        "JsonLines.to_string": [
-          {
-            "target": "js",
-            "input": "JsonLines.to_string [0,1]",
-            "expected": "\"0\\n1\\n\"",
-            "actual": "\"1\\n0\\n\"",
-            "before": "render(rows, Json.to_string)",
-            "after": "render(List.reverse(rows), Json.to_string)"
-          }
-        ],
-        "JsonLines.parse": [
-          {
-            "target": "js",
-            "input": "JsonLines.parse [\"!\"]",
-            "expected": "LineSyntax 1 0",
-            "actual": "LineSyntax 0 0",
-            "before": "1, [], parse_one",
-            "after": "0, [], parse_one"
-          }
-        ],
-        "JsonLines.decode": [
-          {
-            "target": "js",
-            "input": "JsonLines.decode [\"null\"]",
-            "expected": "LineDecode 1",
-            "actual": "LineDecode 0",
-            "before": "1, [], decode_one",
-            "after": "0, [], decode_one"
-          }
-        ],
-        "JsonLines.encode": [
-          {
-            "target": "js",
-            "input": "JsonLines.encode [0]",
-            "expected": "\"0\\n\"",
-            "actual": "\"0\"",
-            "before": "String.append(f(x), \"\\n\")",
-            "after": "f(x)"
-          }
-        ]
-      }
-    },
-    "emela 0.29.3+4fe285d": {
-      "targets": [
-        "js",
-        "native",
-        "wasm"
-      ],
-      "tests": {
-        "js": 18,
-        "native": 18,
-        "wasm": 18
-      },
-      "fresh": true,
-      "counterexamples": {
-        "chunks": [
-          {
-            "target": "js",
-            "input": "chunks 1 2",
-            "expected": "[[0]]",
-            "actual": "[]",
-            "before": "_  -> chunks_rev(List.drop",
-            "after": "_ where List.length(xs) < size -> List.reverse(acc)\n    _  -> chunks_rev(List.drop"
-          }
-        ],
-        "windows": [
-          {
-            "target": "js",
-            "input": "windows 1 1",
-            "expected": "[[0]]",
-            "actual": "[]",
-            "before": "List.drop(xs, size - 1)",
-            "after": "List.drop(xs, size)"
-          }
-        ],
-        "chunk_ranges": [
-          {
-            "target": "js",
-            "input": "chunk_ranges 1 1",
-            "expected": "[[0,1]]",
-            "actual": "[[0,0]]",
-            "before": "[(start, stop), ..acc]",
-            "after": "[(start, stop - 1), ..acc]"
-          }
-        ],
-        "slice_exact": [
-          {
-            "target": "js",
-            "input": "slice_exact 0 0 0",
-            "expected": "[]",
-            "actual": "InvalidRange 0 0 0",
-            "before": "from <= to &&",
-            "after": "from < to &&"
-          }
-        ],
-        "zip_exact": [
-          {
-            "target": "js",
-            "input": "zip_exact 0 1",
-            "expected": "LengthMismatch 0",
-            "actual": "LengthMismatch 1",
-            "before": "index: List.length(acc)",
-            "after": "index: List.length(acc) + 1"
-          }
-        ],
-        "counts": [
-          {
-            "target": "js",
-            "input": "counts [0]",
-            "expected": "[[0,1]]",
-            "actual": "[]",
-            "before": "count_by(xs, |x| x)",
-            "after": "count_by(List.drop(xs, 1), |x| x)"
-          }
-        ],
-        "count_by": [
-          {
-            "target": "js",
-            "input": "count_by [0]",
-            "expected": "[[0,1]]",
-            "actual": "[[0,2]]",
-            "before": "Option.or(n, 0) + 1",
-            "after": "Option.or(n, 0) + 2"
-          }
-        ],
-        "group_by": [
-          {
-            "target": "js",
-            "input": "group_by [0,2]",
-            "expected": "[[0,0,2]]",
-            "actual": "[[0,2,0]]",
-            "before": "Map.map_values(List.reverse)",
-            "after": "Map.map_values(|v| v)"
-          }
-        ],
-        "unique": [
-          {
-            "target": "js",
-            "input": "unique [0,1]",
-            "expected": "[0,1]",
-            "actual": "[1,0]",
-            "before": "unique_by(xs, |x| x)",
-            "after": "unique_by(List.reverse(xs), |x| x)"
-          }
-        ],
-        "unique_by": [
-          {
-            "target": "js",
-            "input": "unique_by [0,1]",
-            "expected": "[0,1]",
-            "actual": "[1,0]",
-            "before": "List.reverse(kept)",
-            "after": "kept"
-          }
-        ],
-        "JsonLines.to_string": [
-          {
-            "target": "js",
-            "input": "JsonLines.to_string [0,1]",
-            "expected": "\"0\\n1\\n\"",
-            "actual": "\"1\\n0\\n\"",
-            "before": "render(rows, Json.to_string)",
-            "after": "render(List.reverse(rows), Json.to_string)"
-          }
-        ],
-        "JsonLines.parse": [
-          {
-            "target": "js",
-            "input": "JsonLines.parse [\"!\"]",
-            "expected": "LineSyntax 1 0",
-            "actual": "LineSyntax 0 0",
-            "before": "1, [], parse_one",
-            "after": "0, [], parse_one"
-          }
-        ],
-        "JsonLines.decode": [
-          {
-            "target": "js",
-            "input": "JsonLines.decode [\"null\"]",
-            "expected": "LineDecode 1",
-            "actual": "LineDecode 0",
-            "before": "1, [], decode_one",
-            "after": "0, [], decode_one"
-          }
-        ],
-        "JsonLines.encode": [
-          {
-            "target": "js",
-            "input": "JsonLines.encode [0]",
-            "expected": "\"0\\n\"",
-            "actual": "\"0\"",
-            "before": "String.append(f(x), \"\\n\")",
-            "after": "f(x)"
-          }
-        ]
-      }
-    },
-    "emela 0.29.3+8e113a0": {
-      "targets": [
-        "js",
-        "native",
-        "wasm"
-      ],
-      "tests": {
-        "js": 18,
-        "native": 18,
-        "wasm": 18
-      },
-      "fresh": true,
-      "counterexamples": {
-        "chunks": [
-          {
-            "target": "js",
-            "input": "chunks 1 2",
-            "expected": "[[0]]",
-            "actual": "[]",
-            "before": "_  -> chunks_rev(List.drop",
-            "after": "_ where List.length(xs) < size -> List.reverse(acc)\n    _  -> chunks_rev(List.drop"
-          }
-        ],
-        "windows": [
-          {
-            "target": "js",
-            "input": "windows 1 1",
-            "expected": "[[0]]",
-            "actual": "[]",
-            "before": "List.drop(xs, size - 1)",
-            "after": "List.drop(xs, size)"
-          }
-        ],
-        "chunk_ranges": [
-          {
-            "target": "js",
-            "input": "chunk_ranges 1 1",
-            "expected": "[[0,1]]",
-            "actual": "[[0,0]]",
-            "before": "[(start, stop), ..acc]",
-            "after": "[(start, stop - 1), ..acc]"
-          }
-        ],
-        "slice_exact": [
-          {
-            "target": "js",
-            "input": "slice_exact 0 0 0",
-            "expected": "[]",
-            "actual": "InvalidRange 0 0 0",
-            "before": "from <= to &&",
-            "after": "from < to &&"
+            "input": "check_ranges edge_five_empty_and_gap",
+            "expected": "EmptyRange 1 3",
+            "actual": "RangeGap 1 1 3",
+            "before": "      if from == to { fail EmptyRange(index:, at: from) }\n      if expected < from { fail RangeGap(index:, from: expected, to: from) }",
+            "after": "      if expected < from { fail RangeGap(index:, from: expected, to: from) }\n      if from == to { fail EmptyRange(index:, at: from) }"
           }
         ],
         "zip_exact": [
@@ -779,7 +225,17 @@
   },
   "theorems": {
     "DataProof.blank_line": "verification/DataProof/Lines.lean:95",
+    "DataProof.check_ranges_accepts": "verification/DataProof/CheckRanges.lean:75",
+    "DataProof.check_ranges_bad_length": "verification/DataProof/CheckRanges.lean:158",
+    "DataProof.check_ranges_cover_once": "verification/DataProof/CheckRanges.lean:104",
+    "DataProof.check_ranges_empty_range": "verification/DataProof/CheckRanges.lean:233",
+    "DataProof.check_ranges_first_fault": "verification/DataProof/CheckRanges.lean:468",
+    "DataProof.check_ranges_gap": "verification/DataProof/CheckRanges.lean:301",
+    "DataProof.check_ranges_invalid_range": "verification/DataProof/CheckRanges.lean:186",
+    "DataProof.check_ranges_overlap": "verification/DataProof/CheckRanges.lean:384",
+    "DataProof.check_ranges_read_spans": "verification/DataProof/CheckRanges.lean:133",
     "DataProof.chunk_ranges_agree": "verification/DataProof/Across.lean:51",
+    "DataProof.chunk_ranges_pass_check": "verification/DataProof/CheckRanges.lean:149",
     "DataProof.chunksRev_spec": "verification/DataProof/Chunks.lean:24",
     "DataProof.chunks_at": "verification/DataProof/Chunks.lean:76",
     "DataProof.chunks_bad_size": "verification/DataProof/Chunks.lean:104",
@@ -796,8 +252,8 @@
     "DataProof.decode_run_agrees": "verification/DataProof/Refinement.lean:65",
     "DataProof.emit_split": "verification/DataProof/Lines.lean:102",
     "DataProof.empty_file": "verification/DataProof/Lines.lean:92",
-    "DataProof.endpoint_exact": "verification/DataProof/Bounds.lean:27",
-    "DataProof.endpoint_progress": "verification/DataProof/Bounds.lean:37",
+    "DataProof.endpoint_exact": "verification/DataProof/Bounds.lean:30",
+    "DataProof.endpoint_progress": "verification/DataProof/Bounds.lean:40",
     "DataProof.first_error": "verification/DataProof/Lines.lean:70",
     "DataProof.firsts_fold": "verification/DataProof/Groups.lean:94",
     "DataProof.firsts_once": "verification/DataProof/Groups.lean:111",
@@ -805,7 +261,7 @@
     "DataProof.group_by_in_order": "verification/DataProof/Groups.lean:63",
     "DataProof.group_fold": "verification/DataProof/Groups.lean:55",
     "DataProof.group_run_exact": "verification/DataProof/Refinement.lean:20",
-    "DataProof.lead_exact": "verification/DataProof/Bounds.lean:22",
+    "DataProof.lead_exact": "verification/DataProof/Bounds.lean:25",
     "DataProof.line_counter_fits": "verification/DataProof/Lines.lean:86",
     "DataProof.lines_acc": "verification/DataProof/Lines.lean:50",
     "DataProof.lines_first_error": "verification/DataProof/Lines.lean:80",
@@ -816,11 +272,11 @@
     "DataProof.parse_run_agrees": "verification/DataProof/Refinement.lean:60",
     "DataProof.portions_at": "verification/DataProof/Chunks.lean:46",
     "DataProof.portions_flatten": "verification/DataProof/Chunks.lean:38",
-    "DataProof.rangesRev_spec": "verification/DataProof/Bounds.lean:71",
-    "DataProof.ranges_bad_length": "verification/DataProof/Bounds.lean:100",
-    "DataProof.ranges_bad_size": "verification/DataProof/Bounds.lean:96",
-    "DataProof.ranges_correct": "verification/DataProof/Bounds.lean:91",
-    "DataProof.ranges_cover_once": "verification/DataProof/Bounds.lean:122",
+    "DataProof.rangesRev_spec": "verification/DataProof/Bounds.lean:74",
+    "DataProof.ranges_bad_length": "verification/DataProof/Bounds.lean:103",
+    "DataProof.ranges_bad_size": "verification/DataProof/Bounds.lean:99",
+    "DataProof.ranges_correct": "verification/DataProof/Bounds.lean:94",
+    "DataProof.ranges_cover_once": "verification/DataProof/Bounds.lean:125",
     "DataProof.read_counter_agrees": "verification/DataProof/Lines.lean:158",
     "DataProof.read_run_agrees": "verification/DataProof/Refinement.lean:48",
     "DataProof.records_tail": "verification/DataProof/Lines.lean:120",
@@ -834,19 +290,19 @@
     "DataProof.slice_index": "verification/DataProof/Exact.lean:31",
     "DataProof.slice_rejects": "verification/DataProof/Exact.lean:16",
     "DataProof.slice_size": "verification/DataProof/Exact.lean:22",
-    "DataProof.tiling_hits": "verification/DataProof/Bounds.lean:107",
+    "DataProof.tiling_hits": "verification/DataProof/Bounds.lean:110",
     "DataProof.tiling_portions": "verification/DataProof/Across.lean:15",
     "DataProof.unique_by_first": "verification/DataProof/Groups.lean:122",
     "DataProof.unique_first": "verification/DataProof/Groups.lean:128",
     "DataProof.unique_identity_agrees": "verification/DataProof/Refinement.lean:32",
     "DataProof.unique_run_agrees": "verification/DataProof/Refinement.lean:26",
-    "DataProof.unsafe_addition": "verification/DataProof/Bounds.lean:45",
+    "DataProof.unsafe_addition": "verification/DataProof/Bounds.lean:48",
     "DataProof.windowsRev_spec": "verification/DataProof/Windows.lean:17",
     "DataProof.windows_at": "verification/DataProof/Windows.lean:46",
     "DataProof.windows_bad_size": "verification/DataProof/Windows.lean:56",
     "DataProof.windows_correct": "verification/DataProof/Windows.lean:30",
     "DataProof.windows_count": "verification/DataProof/Windows.lean:39",
-    "DataProof.wrap_exact": "verification/DataProof/Bounds.lean:16",
+    "DataProof.wrap_exact": "verification/DataProof/Bounds.lean:19",
     "DataProof.zipRev_spec": "verification/DataProof/Exact.lean:54",
     "DataProof.zip_accepts": "verification/DataProof/Exact.lean:67",
     "DataProof.zip_first_missing": "verification/DataProof/Exact.lean:82",
@@ -857,6 +313,7 @@
     "JsonLines.encode": 1365,
     "JsonLines.parse": 1884,
     "JsonLines.to_string": 1365,
+    "check_ranges": 111,
     "chunk_ranges": 523,
     "chunks": 425,
     "count_by": 2730,

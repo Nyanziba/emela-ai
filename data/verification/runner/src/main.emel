@@ -1,4 +1,12 @@
-import Data.{InvalidSize, InvalidLength, InvalidRange, LengthMismatch}
+import Data.{
+  InvalidSize,
+  InvalidLength,
+  InvalidRange,
+  LengthMismatch,
+  EmptyRange,
+  RangeGap,
+  RangeOverlap,
+}
 import Std.Array
 import Data.JsonLines.{LineSyntax, LineDecode}
 import Std.Dynamic.{Encode}
@@ -29,6 +37,29 @@ fn ranges(n: Int, w: Int) -> () uses { Console } {
     InvalidLength(length:) -> "InvalidLength #{length}"
   }
   emit("chunk_ranges #{n} #{w}", result)
+}
+
+fn range_check(key: String, spans: List[(Int, Int)], length: Int) -> () uses { Console } {
+  result = {
+    Data.check_ranges(spans, length)
+    "ok"
+  } escape {
+    InvalidLength(length:)                 -> "InvalidLength #{length}"
+    InvalidRange(from:, to:, length:)      -> "InvalidRange #{from} #{to} #{length}"
+    EmptyRange(index:, at:)                -> "EmptyRange #{index} #{at}"
+    RangeGap(index:, from:, to:)           -> "RangeGap #{index} #{from} #{to}"
+    RangeOverlap(index:, expected:, from:) -> "RangeOverlap #{index} #{expected} #{from}"
+  }
+  emit("check_ranges #{key}", result)
+}
+
+fn partition_spans(start: Int, n: Int, w: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {
+  if start < n {
+    stop = if w < n - start { start + w } else { n }
+    partition_spans(stop, n, w, [(start, stop), ..acc])
+  } else {
+    List.reverse(acc)
+  }
 }
 
 fn sequences[A](symbols: List[A], n: Int) -> List[List[A]] {
@@ -107,6 +138,63 @@ fn read_cases() -> () uses { Console } {
   })
 }
 
+fn valid_range_checks() -> () uses { Console } {
+  List.each(List.range(0, 11), |n| {
+    List.each(List.range(1, 7), |w| {
+      range_check("valid #{n} #{w}", partition_spans(0, n, w, []), n)
+    })
+  })
+}
+
+fn edge_range_checks() -> () uses { Console } {
+  empty: List[(Int, Int)] = []
+  range_check("edge_neg_len_empty", empty, -1)
+  range_check("edge_neg_len_min", empty, SMALLEST)
+  range_check("edge_neg_len_bad_range", [(-5, -1)], -1)
+  range_check("edge_zero_empty", empty, 0)
+  range_check("edge_zero_empty_pair", [(0, 0)], 0)
+  range_check("edge_zero_overshoot", [(0, 1)], 0)
+  range_check("edge_zero_neg_start", [(-1, 0)], 0)
+  range_check("edge_one_empty", empty, 1)
+  range_check("edge_one_ok", [(0, 1)], 1)
+  range_check("edge_one_neg_start", [(-1, 1)], 1)
+  range_check("edge_one_overshoot", [(0, 2)], 1)
+  range_check("edge_one_empty_head", [(0, 0), (0, 1)], 1)
+  range_check("edge_one_empty_tail", [(0, 1), (1, 1)], 1)
+  range_check("edge_one_trailing_overlap", [(0, 1), (0, 1)], 1)
+  range_check("edge_one_trailing_overshoot", [(0, 1), (1, 2)], 1)
+  range_check("edge_five_ok_3", [(0, 1), (1, 3), (3, 5)], 5)
+  range_check("edge_five_empty_list", empty, 5)
+  range_check("edge_five_leading_gap", [(1, 5)], 5)
+  range_check("edge_five_mid_gap", [(0, 2), (3, 5)], 5)
+  range_check("edge_five_tail_gap", [(0, 2), (2, 4)], 5)
+  range_check("edge_five_overlap_partial", [(0, 3), (2, 5)], 5)
+  range_check("edge_five_overlap_duplicate", [(0, 3), (0, 3)], 5)
+  range_check("edge_five_overlap_contained", [(0, 4), (1, 2), (4, 5)], 5)
+  range_check("edge_five_unsorted", [(2, 5), (0, 2)], 5)
+  range_check("edge_five_empty_mid", [(0, 2), (2, 2), (2, 5)], 5)
+  range_check("edge_five_reversed_first", [(3, 1), (1, 5)], 5)
+  range_check("edge_five_reversed_mid", [(0, 3), (2, 1)], 5)
+  range_check("edge_five_oob_and_gap", [(0, 1), (3, 6)], 5)
+  range_check("edge_five_empty_and_gap", [(0, 1), (3, 3), (3, 5)], 5)
+  range_check("edge_five_neg_mid", [(0, 2), (-1, 5)], 5)
+  range_check("edge_five_overshoot_mid", [(0, 2), (2, 6)], 5)
+  range_check("edge_five_trailing_after_done", [(0, 2), (2, 5), (0, 1)], 5)
+  range_check("edge_five_empty_oob_hi", [(6, 6)], 5)
+  range_check("edge_five_empty_oob_lo", [(-1, -1)], 5)
+  range_check("edge_five_empty_over_overlap", [(0, 3), (2, 2)], 5)
+  range_check("edge_five_idx4_tail_gap", [(0, 1), (1, 2), (2, 3), (3, 4)], 5)
+  range_check("edge_five_idx3_overlap", [(0, 1), (1, 2), (2, 3), (2, 5)], 5)
+  range_check("edge_max_single", [(0, LARGEST)], LARGEST)
+  range_check("edge_max_two", [(0, 1500000000), (1500000000, LARGEST)], LARGEST)
+  range_check("edge_max_gap", [(0, 1500000000), (1500000001, LARGEST)], LARGEST)
+  range_check("edge_max_tail_gap", [(0, 1500000000), (1500000000, 2147483646)], LARGEST)
+  range_check("edge_max_overlap", [(0, 1500000000), (1499999999, LARGEST)], LARGEST)
+  range_check("edge_max_empty_tail", [(0, LARGEST), (LARGEST, LARGEST)], LARGEST)
+  range_check("edge_max_overshoot", [(0, LARGEST)], 2147483646)
+  range_check("edge_min_start", [(SMALLEST, 0)], 1)
+}
+
 fn main() {
   with SystemConsole {
     aggregation_cases()
@@ -146,5 +234,7 @@ fn main() {
     lengths = [1073741823, 1073741824, 1073741825, 1500000000, LARGEST - 1, LARGEST]
     widths = [0, 536870912, 1073741823, 1073741824, 1073741825, 1500000000, LARGEST - 1, LARGEST]
     List.each(lengths, |n| List.each(widths, |w| ranges(n, w)))
+    valid_range_checks()
+    edge_range_checks()
   }
 }

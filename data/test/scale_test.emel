@@ -36,3 +36,8 @@ fn many_json_lines_round_trip() {
   decoded: List[Int] = JsonLines.decode(text)
   assert decoded == rows
 }
+
+@test
+fn large_chunk_ranges_pass_check_ranges() {
+  assert Lib.check_ranges(Lib.chunk_ranges(16385, 64), 16385) == ()
+}

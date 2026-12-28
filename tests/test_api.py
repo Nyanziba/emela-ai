@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import re
 import shutil
@@ -6,6 +8,7 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import catalog
@@ -54,14 +57,97 @@ class ApiTests(unittest.TestCase):
             with self.subTest(query=phrase):
                 self.assertIn(name, [x["name"] for x in search.rank(phrase, self.rows, self.cards)])
 
+    def test_search_kensa_includes_check_ranges_in_top_three(self):
+        top_three = [m["name"] for m in search.rank("検査", self.rows, self.cards)[:3]]
+        self.assertIn("Data.check_ranges", top_three)
+
     def test_bundled_coverage(self):
         public = {row["name"] for row in self.rows if row["pome"] and row["kind"] == "fn"}
-        self.assertEqual(len(public), 20)
-        for name in public:
+        proved = {name for name in public if not self.cards[name].get("test_helper")}
+        helpers = {name for name in public if self.cards[name].get("test_helper")}
+        self.assertEqual(len(proved), 21)
+        self.assertEqual(sum(n.startswith("Data.") for n in proved), 15)
+        self.assertEqual(sum(n.startswith("Grid.") for n in proved), 6)
+        for name in proved:
             card = self.cards[name]
-            self.assertTrue(card["proofs"] and card["note"] and card["example"])
-            self.assertTrue(card.get("edge") or card.get("failure"))
-        self.assertEqual(sum("example" in c for c in self.cards.values()), 38)
+            self.assertTrue(card["proofs"] and card["note"] and card["example"], name)
+            self.assertTrue(card.get("edge") or card.get("failure"), name)
+        self.assertEqual(len(helpers), 5)
+        for name in helpers:
+            self.assertTrue(name.startswith("Data.Contract."), name)
+            card = self.cards[name]
+            self.assertIs(card.get("test_helper"), True, name)
+            self.assertFalse(card.get("proofs"), name)
+            self.assertTrue(card["note"] and card["example"], name)
+            self.assertTrue(card.get("edge") or card.get("failure"), name)
+        self.assertEqual(sum("example" in c for c in self.cards.values()), 44)
+
+    def test_brief_generic_call_hints(self):
+        jsonl_brief = self.cli("Data.JsonLines.decode", "--brief")
+        self.assertIn(
+            "call: xs: List[Int] = JsonLines.decode(text)  # omit [A]; infer type from binding or return type",
+            jsonl_brief,
+        )
+        json_brief = self.cli("Std.Json.decode", "--brief")
+        self.assertIn(
+            "call: x: Int = Json.decode(text)  # omit [A]; infer type from binding or return type",
+            json_brief,
+        )
+        chunks_brief = self.cli("Data.chunks", "--brief")
+        self.assertIn("call: Data.chunks(xs, size)  # omit [A]", chunks_brief)
+        grid_get_brief = self.cli("Grid.get", "--brief")
+        self.assertIn("call: Grid.get(cells, rows, cols, row, col)  # omit [A]", grid_get_brief)
+        map_empty_brief = self.cli("Std.Map.empty", "--brief")
+        self.assertIn(
+            "call: m: Map.Map[String, Int] = Map.empty()  # omit [K, V]; infer from type annotation",
+            map_empty_brief,
+        )
+        set_empty_brief = self.cli("Std.Set.empty", "--brief")
+        self.assertIn(
+            "call: s: Set.Set[Int] = Set.empty()  # omit [A]; infer from type annotation",
+            set_empty_brief,
+        )
+        arr_empty_brief = self.cli("Std.Array.empty", "--brief")
+        self.assertIn(
+            "call: a: Array.Array[Int] = Array.empty()  # omit [A]; infer from type annotation",
+            arr_empty_brief,
+        )
+        # Auto-synthesized return-only generic without card call uses concrete-type comment.
+        self.assertEqual(
+            search.generic_call_hint(
+                {"name": "Std.Map.empty", "kind": "fn", "signature": "fn empty[K, V]() -> Map[K, V]"},
+                {},
+            ),
+            "res: Map[K, V] = Map.empty()  # omit [K, V]; replace type vars with concrete types",
+        )
+        # Non-generic or non-fn entries ignore card["call"].
+        self.assertIsNone(
+            search.generic_call_hint(
+                {"name": "Grid.position", "kind": "fn", "signature": "fn position(rows: Int) -> Int"},
+                {"call": "stale()"},
+            )
+        )
+        self.assertIsNone(
+            search.generic_call_hint(
+                {"name": "Std.Map.Map", "kind": "type", "signature": "type Map[K, V]"},
+                {"call": "stale()"},
+            )
+        )
+        # Phantom type var absent from ret_type does not synthesize `res: <ret> = ...`.
+        self.assertEqual(
+            search.generic_call_hint(
+                {"name": "Demo.tag", "kind": "fn", "signature": "fn tag[A](x: Int) -> Int"},
+                {},
+            ),
+            "Demo.tag(x)  # omit [A]",
+        )
+        self.assertIn("generic call hints", self.cli("--help"))
+        pos_brief = self.cli("Grid.position", "--brief")
+        self.assertNotIn("call:", pos_brief)
+        pos_json = json.loads(self.cli("Grid.position", "--brief", "--json"))["matches"][0]
+        self.assertNotIn("call", pos_json)
+        chunks_json = json.loads(self.cli("Data.chunks", "--brief", "--json"))["matches"][0]
+        self.assertEqual(chunks_json["call"], "Data.chunks(xs, size)  # omit [A]")
 
     def test_module_and_modes(self):
         self.assertIn("row_range", self.cli("Grid"))
@@ -197,10 +283,18 @@ class ApiTests(unittest.TestCase):
                 '{"X":{"failure":["x"]}}',
                 '{"X":{"proofs":["fake"]}}',
                 '{"X":{"tags":"abc"}}',
+                '{"X":{"call":"   "}}',
+                '{"X":{"test_helper":"yes"}}',
+                '{"X":{"test_helper":1}}',
+                '{"X":{"test_helper":true,"proofs":["thm"],"sections":["s"],"scope":"sc","example":"1==1","note":"n"}}',
             ]:
                 path.write_text(text)
                 with self.assertRaises(ValueError):
                     catalog.read_cards(path)
+            path.write_text('{"X":{"test_helper":true,"call":"X()","example":"1==1","note":"ok"}}')
+            parsed = catalog.read_cards(path)
+            self.assertIs(parsed["X"]["test_helper"], True)
+            self.assertEqual(parsed["X"]["call"], "X()")
 
     def test_default_root_version_suffix(self):
         with TemporaryDirectory() as tmp:
@@ -216,6 +310,314 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(parsed[0]["code"], "E3201")
         with self.assertRaises(ValueError):
             list(diagnostics.from_json({"api": 0}))
+
+
+class DiagnosticTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.emela = catalog.compiler()
+        cls.projects = catalog.select()
+        cls.version, cls.rows, cls.cards = catalog.catalog(cls.emela, cls.projects)
+
+    def cli(self, *args, rc=0, stdin=None):
+        p = subprocess.run(
+            [catalog.ROOT / "api", *args],
+            cwd=catalog.TARGET,
+            input=stdin,
+            capture_output=True,
+            text=True,
+            timeout=35,
+            check=False,
+        )
+        self.assertEqual(p.returncode, rc, (p.stdout, p.stderr))
+        return p.stdout
+
+    def make_row(self, code, message, notes=None, at="src/main.emel:1:1"):
+        return {
+            "severity": "error",
+            "code": code,
+            "message": message,
+            "at": at,
+            "notes": list(notes or []),
+        }
+
+    def test_all_eight_structured_diagnostic_rules(self):
+        # Rule 1: E3001
+        unwrap = diagnostics.enrich(
+            self.make_row("E3001", "type mismatch: expected `Int`, found `Option[Int]`")
+        )
+        self.assertEqual(unwrap["repairs"][0]["action"], "unwrap_option")
+        wrap = diagnostics.enrich(
+            self.make_row("E3001", "type mismatch: expected `Option[Int]`, found `Int`")
+        )
+        self.assertEqual(wrap["repairs"][0]["action"], "wrap_option")
+        unit = diagnostics.enrich(
+            self.make_row("E3001", "type mismatch: expected `()`, found `Int`")
+        )
+        self.assertEqual(unit["repairs"][0]["action"], "discard_or_return")
+
+        # Rule 2: E2101
+        val = diagnostics.enrich(
+            self.make_row("E2101", "cannot find value `print` in this scope"),
+            self.rows,
+            self.cards,
+        )
+        self.assertEqual(val["repairs"][0]["candidate"], "Std.Console.print_line")
+        self.assertEqual(val["repairs"][0]["call"], "c.print_line")
+        counter = diagnostics.enrich(
+            self.make_row("E2101", "cannot find value `Counter` in this scope"),
+            self.rows,
+            self.cards,
+        )
+        self.assertEqual(counter["repairs"][0]["candidate"], "Data.counts")
+        grid_mod = diagnostics.enrich(
+            self.make_row("E2101", "cannot find module or trait `Grid` in this scope"),
+            self.rows,
+            self.cards,
+        )
+        self.assertEqual(grid_mod["repairs"][0]["import"], "import Grid")
+        list_mod = diagnostics.enrich(
+            self.make_row("E2101", "cannot find module `List` in this scope"),
+            self.rows,
+            self.cards,
+        )
+        self.assertNotIn("repairs", list_mod)
+
+        # Rule 3: E2102 incl. Array.length -> Std.Array.size and ./api check collision guard
+        arr_len = diagnostics.enrich(
+            self.make_row("E2102", "module `Std.Array` has no `length`"),
+            self.rows,
+            self.cards,
+        )
+        self.assertEqual(arr_len["repairs"][0]["action"], "use_api")
+        self.assertEqual(arr_len["repairs"][0]["candidate"], "Std.Array.size")
+        self.assertEqual(arr_len["repairs"][0]["call"], "Array.size")
+
+        missing_check = diagnostics.enrich(
+            self.make_row("E2102", "module `Data` has no `check`"),
+            self.rows,
+            self.cards,
+        )
+        self.assertNotIn("./api check", missing_check["notes"])
+        self.assertEqual(missing_check["notes"], ["./api Data.Contract.check"])
+        self.assertEqual(missing_check["repairs"][0]["candidate"], "Data.Contract.check")
+
+        missing_check_no_cat = diagnostics.enrich(
+            self.make_row("E2102", "module `Data` has no `check`"),
+            None,
+            None,
+        )
+        self.assertNotIn("./api check", missing_check_no_cat["notes"])
+        self.assertNotIn("repairs", missing_check_no_cat)
+
+        # Rule 4: E2106
+        mod_type = diagnostics.enrich(
+            self.make_row("E2106", "expected type, found module `Array`"),
+            self.rows,
+            self.cards,
+        )
+        self.assertEqual(mod_type["repairs"][0]["import"], "import Std.Array.{Array}")
+
+        # Rule 5: E3101 (including single-match arity verification)
+        arity = diagnostics.enrich(
+            self.make_row("E3101", "wrong number of arguments: `chunks` takes 2, found 1"),
+            self.rows,
+            self.cards,
+        )
+        self.assertEqual(arity["repairs"][0]["action"], "check_signature")
+        self.assertEqual(arity["repairs"][0]["candidate"], "Data.chunks")
+
+        local_arity = diagnostics.enrich(
+            self.make_row("E3101", "wrong number of arguments: `chunks` takes 4, found 0"),
+            self.rows,
+            self.cards,
+        )
+        self.assertNotIn("repairs", local_arity)
+
+        # Rule 6: E3201 incl. 5-error Data.check_ranges truncation + missing_from_fails
+        truncated = diagnostics.enrich(
+            self.make_row(
+                "E3201",
+                "unhandled errors `InvalidLength`, `InvalidRange`, `EmptyRange` and 2 more",
+            ),
+            self.rows,
+            self.cards,
+        )
+        self.assertEqual(truncated["detail"]["omitted_count"], 2)
+        self.assertEqual(truncated["repairs"][0]["action"], "check_fails")
+        self.assertNotIn("clause", truncated["repairs"][0])
+
+        missing_fails = diagnostics.enrich(
+            self.make_row("E3201", "error `InvalidSize` is not declared in `fails`"),
+            self.rows,
+            self.cards,
+        )
+        self.assertEqual(missing_fails["detail"]["mode"], "missing_from_fails")
+        self.assertEqual(missing_fails["repairs"][0]["action"], "declare_fails")
+        self.assertIn("add `InvalidSize` to `fails`", missing_fails["repairs"][0]["hint"])
+
+        # Rule 7: E1005
+        semi = diagnostics.enrich(self.make_row("E1005", "unrecognized character `;`"))
+        self.assertEqual(semi["repairs"][0]["action"], "replace_semicolon")
+
+        # Rule 8: E1109 explicit generic type arguments + non-false-positives
+        for line_text, col, callee, type_args in [
+            ("  JsonLines.decode[Int](s)", 19, "JsonLines.decode", "Int"),
+            ("  JsonLines.decode[List[Int]](s)", 19, "JsonLines.decode", "List[Int]"),
+            ("  Data.zip_exact[Int, String](a, b)", 17, "Data.zip_exact", "Int, String"),
+            ("  Data.chunks[Int](xs, 2)", 14, "Data.chunks", "Int"),
+            ("  f().bar[Int](1)", 10, "bar", "Int"),
+            ("  foo[(), (Int, String), Map.Map[String, Int]](x)", 6, "foo", "(), (Int, String), Map.Map[String, Int]"),
+            ("  foo[fn(Int) -> Bool fails InvalidSize uses { State[Int] }](x)", 6, "foo", "fn(Int) -> Bool fails InvalidSize uses { State[Int] }"),
+        ]:
+            row = diagnostics.enrich(
+                self.make_row("E1109", "expected newline or `}` after statement"),
+                source_line=(line_text, col),
+            )
+            self.assertEqual(
+                row["detail"],
+                {"kind": "explicit_type_args", "callee": callee, "type_args": type_args},
+            )
+            self.assertEqual(row["repairs"][0]["action"], "omit_type_args")
+            self.assertIn(f"omit `[{type_args}]` in `{callee}(...)`", row["repairs"][0]["hint"])
+
+        for non_call_line, col in [
+            ("  xs[0]", 5),
+            ("  a[i] + 1", 4),
+            ("  x = 1 y = 2", 9),
+            ("  xs[0](1)", 5),
+            ("  xs[i](1)", 5),
+            ("  xs[1:2](1)", 5),
+            ("  xs[[1,2]](1)", 5),
+            ('  xs["key"](1)', 5),
+            ("  xs[1 + 2](1)", 5),
+            ("  xs[Int # ](foo)", 5),
+            ("  xs[](1)", 5),
+            ("  xs[Int + 1](1)", 5),
+        ]:
+            row = diagnostics.enrich(
+                self.make_row("E1109", "expected newline or `}` after statement"),
+                source_line=(non_call_line, col),
+            )
+            self.assertNotIn("detail", row, non_call_line)
+            self.assertNotIn("repairs", row, non_call_line)
+
+    def test_live_e1109_and_check_ranges_diagnostics_and_path_traversal_guard(self):
+        # Path traversal outside project_root is rejected by _source_line_at.
+        with TemporaryDirectory(dir=catalog.TARGET) as outer:
+            outside = Path(outer) / "outside.emel"
+            outside.write_text("JsonLines.decode[Int](s)\n", encoding="utf-8")
+            proj = Path(outer) / "sub"
+            proj.mkdir()
+            self.assertIsNone(diagnostics._source_line_at(proj, "../outside.emel:1:17"))
+
+        for snippet, callee, type_args in [
+            (
+                "import Data.JsonLines\nfn f(s: String) { JsonLines.decode[Int](s) }\n",
+                "JsonLines.decode",
+                "Int",
+            ),
+            (
+                "import Data.JsonLines\nfn f(s: String) { JsonLines.decode[List[Int]](s) }\n",
+                "JsonLines.decode",
+                "List[Int]",
+            ),
+            (
+                "import Data\nfn f(a: List[Int], b: List[String]) { Data.zip_exact[Int, String](a, b) }\n",
+                "Data.zip_exact",
+                "Int, String",
+            ),
+            (
+                "import Data\nfn f(xs: List[Int]) { Data.chunks[Int](xs, 2) }\n",
+                "Data.chunks",
+                "Int",
+            ),
+        ]:
+            payload = json.loads(self.cli("check", "-", "--json", rc=1, stdin=snippet))
+            diag = payload["diagnostics"][0]
+            self.assertEqual(diag["code"], "E1109")
+            self.assertEqual(
+                diag["detail"],
+                {"kind": "explicit_type_args", "callee": callee, "type_args": type_args},
+            )
+            self.assertEqual(diag["repairs"][0]["action"], "omit_type_args")
+            text_out = self.cli("check", "-", rc=1, stdin=snippet)
+            self.assertIn(f"fix: Emela infers generic type arguments; omit `[{type_args}]`", text_out)
+
+        # Non-call indexing and Astra false-positive cases do NOT trigger explicit_type_args repair.
+        for non_call in [
+            "fn f(xs: List[Int]) { xs[0] }\n",
+            "fn f(a: List[Int], i: Int) { a[i] + 1 }\n",
+            "fn f(xs: List[Int]) { xs[0](1) }\n",
+            "fn f(xs: List[Int], i: Int) { xs[i](1) }\n",
+            "fn f(xs: List[Int]) { xs[1:2](1) }\n",
+            "fn f(xs: List[Int]) { xs[[1,2]](1) }\n",
+            'fn f(xs: List[Int]) { xs["key"](1) }\n',
+            "fn f(xs: List[Int]) { xs[1 + 2](1) }\n",
+            "fn f(xs: List[Int], foo: Int) {\n  xs[Int # ](foo)\n}\n",
+        ]:
+            payload = json.loads(self.cli("check", "-", "--json", rc=1, stdin=non_call))
+            diag = payload["diagnostics"][0]
+            self.assertEqual(diag["code"], "E1109", non_call)
+            self.assertNotIn("detail", diag, non_call)
+            self.assertNotIn("repairs", diag, non_call)
+            text_out = self.cli("check", "-", rc=1, stdin=non_call)
+            self.assertNotIn("fix:", text_out, non_call)
+
+        # Local function shadowing Data.chunks with different arity must not suggest Data.chunks.
+        shadow_payload = json.loads(
+            self.cli(
+                "check",
+                "-",
+                "--json",
+                rc=1,
+                stdin="fn chunks(x: Int, y: Int, z: Int, w: Int) -> Int { x }\nfn main() { chunks() }\n",
+            )
+        )
+        shadow_diag = shadow_payload["diagnostics"][0]
+        self.assertEqual(shadow_diag["code"], "E3101")
+        self.assertNotIn("repairs", shadow_diag)
+
+        # Live 5-error Data.check_ranges truncation + missing_from_fails + Array.length
+        trunc_payload = json.loads(
+            self.cli(
+                "check",
+                "-",
+                "--json",
+                rc=1,
+                stdin="import Data\nfn main() -> () {\n  Data.check_ranges([(0, 1)], 1)\n  ()\n}\n",
+            )
+        )
+        self.assertEqual(trunc_payload["diagnostics"][0]["repairs"][0]["action"], "check_fails")
+
+        miss_payload = json.loads(
+            self.cli(
+                "check",
+                "-",
+                "--json",
+                rc=1,
+                stdin=(
+                    "import Data\nimport Data.{InvalidLength}\n"
+                    "fn f() -> () fails InvalidLength {\n  Data.chunk_ranges(5, 2)\n  ()\n}\n"
+                ),
+            )
+        )
+        self.assertEqual(
+            miss_payload["diagnostics"][0]["detail"]["mode"], "missing_from_fails"
+        )
+
+        arr_payload = json.loads(
+            self.cli(
+                "check",
+                "-",
+                "--json",
+                rc=1,
+                stdin="import Std.Array\nfn main() { Array.length(Array.from_list([1])) }\n",
+            )
+        )
+        self.assertEqual(
+            arr_payload["diagnostics"][0]["repairs"][0]["candidate"], "Std.Array.size"
+        )
 
 
 class EvidenceTests(unittest.TestCase):

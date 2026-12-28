@@ -2,7 +2,7 @@
 
 Emela で分割、添字、集計、JSON Lines を扱うための独立したライブラリとローカルの開発ツールです。AI に渡す情報は関数名と引数順から始め、必要に応じて型、境界例、仕様の節、実装、Lean 定理までたどれます。
 
-**[実測と反例をブラウザで見る](docs/index.html)　[実装と定理](docs/PROOFS.md)　[評価方法](docs/EVALUATION.md)　[別の Pome への導入](docs/AUTHORING.md)　[他言語との比較](docs/DESIGN.md)**
+**[実測と反例をブラウザで見る（v0.1.0）](docs/index.html)　[複数モデル A/B 比較](docs/AB_BENCHMARK.md)　[実装と定理](docs/PROOFS.md)　[評価方法](docs/EVALUATION.md)　[別の Pome への導入](docs/AUTHORING.md)　[他言語との比較](docs/DESIGN.md)**
 
 ## 先に例を実行すると、AI に渡す問題を減らせる
 
@@ -28,7 +28,9 @@ Emela で分割、添字、集計、JSON Lines を扱うための独立したラ
 | 別の画像 36 問 | 型で絞って生成 | 21 / 36 | 8,339 |
 | 同じ画像 36 問 | 公開例を先に試し、残り 12 問をモデルへ | 29 / 36 | 3,076 |
 
-ローカルの `qwen2.5-coder:3b` で式 1 個を補完する実測です。失敗と再試行を含み、検査の計算費用と Schema の転送量は含みません。画像の事前検査は 36 問の失敗を観察して作った追加実験です。生成後に引数順だけを直す方法は、同じ 36 問で 21 問のままでした。[全成績](docs/RESULTS.md) で確認できます。
+ローカルの `qwen2.5-coder:3b` で式 1 個を補完する v0.1.0 時点（14 関数・118 定理）の実測です。失敗と再試行を含み、検査の計算費用と Schema の転送量は含みません。画像の事前検査は 36 問の失敗を観察して作った追加実験です。生成後に引数順だけを直す方法は、同じ 36 問で 21 問のままでした。[全成績](docs/RESULTS.md) と [問題別ビュー](docs/index.html)（および `dist/emela-ai-0.1.0.zip`）は当時の記録として変更せず保存しています。
+
+現行の 21 検証関数・`Data.Contract`・ジェネリック呼び出し例（`--brief` の `call:`）・構造化診断（`./api check - --json`）を用いた **10 課題 × 2 条件 × 3 モデル（計 60 ペア実行）** の比較は [docs/AB_BENCHMARK.md](docs/AB_BENCHMARK.md) にまとめています。3 モデル合計で初回正解 12/30 → 18/30、最終正解 29/30 → 30/30、失敗時フィードバック文字数 42,758 → 1,798（初回 -95.8%）、明示型引数 `explicit_type_args` は 0 件でした。
 
 ## まず 1 分で試す
 
@@ -61,12 +63,13 @@ emela run examples
 | 名前を Python、Rust、C++ の用語や日本語から探す | `./api Counter`、`./api 'Rust windows'`、`./api 'views::chunk'`、`./api 転置` |
 | モジュールの概要を得る | `./api Data`、`./api Grid --hint` |
 | 引数の順と境界条件だけ知る | `./api slice_exact --hint` |
-| import と型、必要なフラグを見る | `./api Grid.get --brief` |
+| import と型、ジェネリック関数の省略呼び出し例（`call:`）を見る | `./api Grid.get --brief`、`./api Data.JsonLines.decode --brief`、`./api --std Std.Map.empty --brief` |
 | 正常例と失敗例をコード生成に渡す | `./api JsonLines.decode --usage` |
 | そのまま使えるテストを取得・実行する | `./api zip_exact --test`、`./api zip_exact --run` |
 | 仕様、実装、定理、適用範囲をたどる | `./api Grid.get --proof --json` |
 | 標準 API の生成ドキュメントを見る | `./api --std Std.Array.get --full` |
-| 既存 Pome の最初の診断だけ受け取る | `./api check examples`、`./api check examples --limit 3 --json` |
+| 既存 Pome の構造化診断と修復ヒント（`E1109` 明示型引数等）を受け取る | `./api check examples`、`./api check - --json` |
+| 複数モデル A/B 比較の集計表を出力する | `python3 tools/eval_ab.py report --markdown --inputs bench/ab_results/*.json` |
 
 `./api check -` は標準入力の Emela モジュールを使い捨ての利用側 Pome で型検査します。`--run` は JS 上でカードのテストを 1 つ実行します。`image-plan --example` は候補のテスト、`./check` はプロジェクトの検証を実行します。自分が信頼する Pome にだけ使用してください。
 
@@ -84,7 +87,7 @@ emela run examples
 
 ## 自分のアプリで使う
 
-[Data 0.2.0](data/README.md) の 14 関数と [Grid 0.1.0](grid/README.md) の 6 関数は独立した Pome です。Data の公開実装と既存テストは配布済み 0.1.0 の ZIP とバイト単位で同じです。検証を 14 関数全てに広げました。前版のディレクトリは不要です。両方とも配布物内のローカル版です。名前は Pome の識別子です。リモート公開やタグ作成は行っていません。
+[Data 0.2.0](data/README.md) の Lean 検証対象 15 関数（`Data.check_ranges` を追加）とテスト時契約補助の `Data.Contract` 5 関数（`data/src/contract.emel`、Lean 集計対象外）、および [Grid 0.1.0](grid/README.md) の 6 関数は独立した Pome です。v0.1.0 基準の 14 関数（配布済み `emela-data-0.1.0.zip` と同一）に `Data.check_ranges` と `Data.Contract` を加えています。前版のディレクトリは不要です。両方とも配布物内のローカル版です。名前は Pome の識別子です。リモート公開やタグ作成は行っていません。
 
 アプリと `emela-ai` が隣り合う場合、必要な行をアプリの `Pome.toml` に追加し、アプリ側で `emela pome install` を実行します。配置が異なる場合は相対パスを調整してください。[同梱の利用例](examples/Pome.toml) も参照できます。
 
@@ -102,16 +105,18 @@ emela run examples
 
 ## 再検証する
 
-[Data と Grid の 20 関数](docs/PROOFS.md) に対して Lean の定理は計 100 件です。実装との照合は実行対象ごとに 58,079 入力です。JS では誤りを 21 種類入れたコピーで差が出ることも確認しました。利用例は別に 18 定理・6,080 入力・1 種類の誤りです。`./certificate` はこの計 118 定理の [書き出し記録](certificates/manifest.json) を照合し、保存した証明を Lean のカーネルに渡します。
+[Data と Grid の 21 関数](docs/PROOFS.md)（`Data` 15 関数 + `Grid` 6 関数；`Data.Contract` 5 補助関数は集計外）に対して Lean の定理は計 110 件（`Data` 83 + `Grid` 27）です。実装との照合は実行対象ごとに 58,190 入力（`Data` 23,424 + `Grid` 34,766）です。JS では誤りを 29 種類（`Data` 22 + `Grid` 7）入れたコピーで差が出ることも確認しました。利用例は別に 18 定理・6,080 入力・1 種類の誤りです。`./certificate` はこの計 128 定理（計 64,270 入力・30 誤実装検出）の [書き出し記録](certificates/manifest.json) を照合し、保存した証明を Lean のカーネルに渡します。
 
 | コマンド | 内容 |
 |---|---|
-| `./certificate` | Emela とモデルを使わず、保存した 118 定理の証明を再検査。指定版の Lean と Lake が必要 |
+| `./certificate` | Emela とモデルを使わず、保存した 128 定理の証明を再検査。指定版の Lean と Lake が必要 |
 | `./check --quick` | ツールのテスト、整形、型検査、サンプルとライブラリの JS テスト。Lean は不要 |
 | `./check --target js` | 上記に Lean のビルド、カーネルでの再検査、公理の点検、JS との照合を追加 |
 | `./check` | JS・ネイティブ・Wasm の全てを照合 |
 | `./check --fresh --mutations --record` | 依存する宣言も再検査し、コピーに入れた誤りを検出。全て成功したら検索用の照合記録を更新 |
-| `./certificate --write` | 記録が最新の場合に 118 定理の証明を再出力し、検査してから置換 |
+| `./certificate --write` | 記録が最新の場合に 128 定理の証明を再出力し、検査してから置換 |
+| `python3 tools/eval_ab.py --verify-ref` | 10 課題 A/B ベンチマークの模範解答を baseline・enhanced・hidden で検証 |
+| `python3 tools/eval_ab.py report --markdown --inputs bench/ab_results/*.json` | 保存済みの 3 モデル A/B 結果を集計 |
 | `./evaluate --reference` | 30 問の模範解答を 105 入力で実行 |
 | `./evaluate --replay bench/results/typed.json` | 型で制約した 2 条件の保存済み回答をオフラインで再採点 |
 | `./tools/run tools/image_trials.py` | 画像の事前選別とモデルに回した問題を再検査 |

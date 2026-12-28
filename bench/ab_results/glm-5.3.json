@@ -1,0 +1,624 @@
+{
+  "model": "opencode-go/glm-5.3",
+  "compiler": "emela 0.29.2+aa404b0",
+  "max_attempts": 3,
+  "primer": "shared-9-line-emela-0.29.2",
+  "runs": [
+    {
+      "task": "split_at_cuts",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data.{InvalidLength}\n\n# Keep only the interior cut points, i.e. those c with 0 < c < length.\nfn filter_interior(length: Int, cuts: List[Int]) -> List[Int] {\n    cuts match {\n        [] -> []\n        [c, ..rest] -> {\n            kept = filter_interior(length, rest)\n            if c > 0 && c < length {\n                List.append([c], kept)\n            } else {\n                kept\n            }\n        }\n    }\n}\n\n# Insert x into an ascending list of distinct ints, staying sorted and distinct.\nfn insert_distinct(xs: List[Int], x: Int) -> List[Int] {\n    xs match {\n        [] -> [x]\n        [h, ..t] -> {\n            if x < h {\n                List.append([x], xs)\n            } else {\n                if x == h {\n                    xs\n                } else {\n                    List.append([h], insert_distinct(t, x))\n                }\n            }\n        }\n    }\n}\n\n# Sort a list of ints ascending, dropping duplicates.\nfn sort_distinct(xs: List[Int]) -> List[Int] {\n    xs match {\n        [] -> []\n        [c, ..rest] -> insert_distinct(sort_distinct(rest), c)\n    }\n}\n\n# Turn sorted distinct interior cuts into contiguous (from, to) ranges over [0, length).\nfn build_ranges(prev: Int, cuts: List[Int], length: Int) -> List[(Int, Int)] {\n    cuts match {\n        [] -> [(prev, length)]\n        [c, ..rest] -> List.append([(prev, c)], build_ranges(c, rest, length))\n    }\n}\n\n# Split [0, length) at every distinct interior cut, ordered left to right.\npub fn split_at_cuts(length: Int, cuts: List[Int]) -> List[(Int, Int)] fails InvalidLength {\n    if length < 0 {\n        fail InvalidLength(length:)\n    } else {\n        if length == 0 {\n            []\n        } else {\n            marks = sort_distinct(filter_interior(length, cuts))\n            build_ranges(0, marks, length)\n        }\n    }\n}"
+        }
+      ]
+    },
+    {
+      "task": "split_at_cuts",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "src/lib.emel:8:19 E1102 expected expression\nsrc/lib.emel:9:7 E1102 expected pattern\nsrc/lib.emel:9:16 E1101 expected `->`\n+8 more",
+          "feedback_chars": 129,
+          "error_codes": [
+            "E1102",
+            "E1101",
+            "E1109",
+            "E2101"
+          ],
+          "code": "import Data.{InvalidLength}\nimport Data\n\n# Keep only the cuts strictly inside the interval: 0 < c < length.\nfn interior_cuts(cuts: List[Int], length: Int) -> List[Int] {\n  cuts match {\n    [] -> []\n    [c, ..rest] ->\n      if c > 0 {\n        if c < length {\n          List.append([c], interior_cuts(rest, length))\n        } else {\n          interior_cuts(rest, length)\n        }\n      } else {\n        interior_cuts(rest, length)\n      }\n  }\n}\n\n# Turn ascending, distinct interior cuts into contiguous (from, to) ranges\n# covering [0, length).\nfn build_ranges(cuts: List[Int], from: Int, to: Int) -> List[(Int, Int)] {\n  cuts match {\n    [] -> [(from, to)]\n    [c, ..rest] -> List.append([(from, c)], build_ranges(rest, c, to))\n  }\n}\n\npub fn split_at_cuts(length: Int, cuts: List[Int]) -> List[(Int, Int)] fails InvalidLength {\n  if length < 0 {\n    fail InvalidLength(length:)\n  } else if length == 0 {\n    []\n  } else {\n    cut_points = List.sort(Data.unique(interior_cuts(cuts, length)))\n    build_ranges(cut_points, 0, length)\n  }\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data.{InvalidLength}\nimport Data\n\n# Append c to acc only when c is a strict interior cut (0 < c < length).\nfn keep_cut(acc: List[Int], c: Int, length: Int) -> List[Int] {\n  if c > 0 {\n    if c < length {\n      List.append(acc, [c])\n    } else {\n      acc\n    }\n  } else {\n    acc\n  }\n}\n\n# Keep only the cuts strictly inside the interval (0, length).\nfn interior_cuts(cuts: List[Int], length: Int) -> List[Int] {\n  cuts match {\n    [] -> []\n    [c, ..rest] -> keep_cut(interior_cuts(rest, length), c, length)\n  }\n}\n\n# Turn ascending distinct cut points into contiguous ranges covering [0, hi).\nfn build_ranges(points: List[Int], lo: Int, hi: Int) -> List[(Int, Int)] {\n  points match {\n    [] -> [(lo, hi)]\n    [c, ..rest] -> List.append([(lo, c)], build_ranges(rest, c, hi))\n  }\n}\n\npub fn split_at_cuts(length: Int, cuts: List[Int]) -> List[(Int, Int)] fails InvalidLength {\n  if length < 0 {\n    fail InvalidLength(length:)\n  } else {\n    if length > 0 {\n      build_ranges(List.sort(Data.unique(interior_cuts(cuts, length))), 0, length)\n    } else {\n      []\n    }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "split_by_weight",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "error[E1102]: expected expression\n    ╭─[ src/lib.emel:32:14 ]\n    │\n 32 │         [] ->\n    │              ┬  \n    │              ╰── \n────╯\n\nerror[E1102]: expected pattern\n    ╭─[ src/lib.emel:33:13 ]\n    │\n 33 │             if i > start {\n    │             ─┬  \n    │              ╰── \n────╯\n\nerror[E1101]: expected `->`\n    ╭─[ src/lib.emel:33:26 ]\n    │\n 33 │             if i > start {\n    │                          ┬  \n    │                          ╰── \n────╯\n\nerror[E1109]: expected newline or `}` after match arm\n    ╭─[ src/lib.emel:35:15 ]\n    │\n 35 │             } else {\n    │               ──┬─  \n    │                 ╰─── \n────╯\n\nerror[E1102]: expected expression\n    ╭─[ src/lib.emel:38:23 ]\n    │\n 38 │         [w, ..rest] ->\n    │                       ┬  \n    │                       ╰── \n────╯\n\nerror[E1102]: expected pattern\n    ╭─[ src/lib.emel:39:13 ]\n    │\n 39 │             if w > limit {\n    │             ─┬  \n    │              ╰── \n────╯\n\nerror[E1101]: expected `->`\n    ╭─[ src/lib.emel:39:26 ]\n    │\n 39 │             if w > limit {\n    │                          ┬  \n    │                          ╰── \n────╯\n\nerror[E1109]: expected newline or `}` after match arm\n    ╭─[ src/lib.emel:48:15 ]\n    │\n 48 │             } else {\n    │               ──┬─  \n    │                 ╰─── \n────╯\n\nwarning[W1401]: a guard written after `if` is deprecated\n    ╭─[ src/lib.emel:33:13 ]\n    │\n 33 │             if i > start {\n    │             ─┬  \n    │              ╰── \n────╯\n   = help: write `where` instead of `if`\n\nwarning[W1401]: a guard written after `if` is deprecated\n    ╭─[ src/lib.emel:39:13 ]\n    │\n 39 │             if w > limit {\n    │             ─┬  \n    │              ╰── \n────╯\n   = help: write `where` instead of `if`\n\nerror[E2101]: cannot find value `w` in this scope\n    ╭─[ src/lib.emel:39:16 ]\n    │\n 39 │             if w > limit {\n    │                ┬  \n    │                ╰── \n────╯\n   = help: did you mean `i`?\n\nerror[E2101]: cannot find value `rest` in this scope\n    ╭─[ src/lib.emel:47:20 ]\n    │\n 47 │                 go(rest, limit, i + 1, i + 1, 0, [(i, i + 1), ..closed])\n    │                    ──┬─  \n    │                      ╰─── \n────╯\n\nwarning[W3101]: unreachable match arm\n    ╭─[ src/lib.emel:39:13 ]\n    │\n 39 │ ╭─▶             if w > limit {\n    ┆ ┆   \n 48 │ ├─▶             } else {\n    │ │                          \n    │ ╰────────────────────────── \n────╯\n\n10 errors, 3 warnings",
+          "feedback_chars": 2456,
+          "error_codes": [
+            "E1102",
+            "E1101",
+            "E1109",
+            "E2101"
+          ],
+          "code": "import Data.{InvalidSize}\n\n# Split the 0-based indices of `weights` into consecutive, non-empty,\n# half-open `(from, to)` ranges such that the weights inside each range\n# sum to at most `limit`.\n#\n# Ranges are formed greedily from left to right: the currently open range\n# keeps absorbing weights while its sum stays within `limit`; as soon as\n# the next weight would push the sum over `limit`, the range is closed and\n# a new one is started at that index. An element heavier than `limit` can\n# never fit into any range, so any open range is closed first and the\n# oversized element is emitted as its own singleton range `(i, i + 1)`.\n#\n# All weights are assumed to be non-negative. Fails `InvalidSize` when\n# `limit` is zero or negative, even for an empty `weights` list.\npub fn split_by_weight(weights: List[Int], limit: Int) -> List[(Int, Int)] fails InvalidSize {\n    if limit <= 0 {\n        fail InvalidSize(size: limit)\n    }\n    # An empty `weights` falls through to the [] arm of `go` and yields [].\n    go(weights, limit, 0, 0, 0, [])\n}\n\n# Worker for `split_by_weight`, walking `weights` from left to right.\n#\n# start: index where the currently open range begins\n# i:     index of the weight being considered next\n# sum:   total weight of the open range [start, i); always within [0, limit]\n# acc:   finished ranges, newest first (reversed at the end)\nfn go(weights: List[Int], limit: Int, start: Int, i: Int, sum: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n    weights match {\n        [] ->\n            if i > start {\n                List.reverse([(start, i), ..acc])\n            } else {\n                List.reverse(acc)\n            }\n        [w, ..rest] ->\n            if w > limit {\n                # Oversized element: close the open range (if any) first,\n                # then emit the singleton range for this element on top.\n                closed = if i > start {\n                    [(start, i), ..acc]\n                } else {\n                    acc\n                }\n                go(rest, limit, i + 1, i + 1, 0, [(i, i + 1), ..closed])\n            } else {\n                # Compare `w <= limit - sum` instead of `sum + w <= limit`:\n                # `sum <= limit` always holds here, so `limit - sum` is a\n                # safe subtraction, whereas `sum + w` could overflow Int.\n                # The guarded `sum + w` below therefore also stays <= limit.\n                if w <= limit - sum {\n                    go(rest, limit, start, i + 1, sum + w, acc)\n                } else {\n                    go(rest, limit, i, i + 1, w, [(start, i), ..acc])\n                }\n            }\n    }\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data.{InvalidSize}\n\n# Split the 0-based indices of `weights` into consecutive, non-empty,\n# half-open `(from, to)` ranges such that the weights inside each range\n# sum to at most `limit`.\n#\n# Ranges are formed greedily from left to right: the currently open range\n# keeps absorbing weights while its sum stays within `limit`; as soon as\n# the next weight would push the sum over `limit`, the range is closed and\n# a new one is started at that index. An element heavier than `limit` can\n# never fit into any range, so any open range is closed first and the\n# oversized element is emitted as its own singleton range `(i, i + 1)`.\n#\n# All weights are assumed to be non-negative. Fails `InvalidSize` when\n# `limit` is zero or negative, even for an empty `weights` list.\npub fn split_by_weight(weights: List[Int], limit: Int) -> List[(Int, Int)] fails InvalidSize {\n    if limit <= 0 {\n        fail InvalidSize(size: limit)\n    }\n    go(weights, limit, 0, 0, 0, [])\n}\n\n# Walk `weights` from left to right, keeping at most one open range.\n#\n# start: index where the currently open range begins\n# i:     index of the weight considered next\n# sum:   total weight of the open range [start, i); always within [0, limit]\n# acc:   finished ranges, newest first (reversed at the very end)\nfn go(weights: List[Int], limit: Int, start: Int, i: Int, sum: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n    weights match {\n        [] -> List.reverse(List.append(pending_range(start, i), acc))\n        [w, ..rest] -> step(w, rest, limit, start, i, sum, acc)\n    }\n}\n\n# Deal with the next weight `w`: route it to the oversized path when it\n# can never fit, otherwise try to fit it into the currently open range.\nfn step(w: Int, rest: List[Int], limit: Int, start: Int, i: Int, sum: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n    if w > limit { oversized(rest, limit, start, i, acc) } else { fit(w, rest, limit, start, i, sum, acc) }\n}\n\n# An oversized weight can never share a range with anything: close the\n# open range (if any) first, then emit the singleton range [i, i + 1) for\n# this weight on top of the accumulator.\nfn oversized(rest: List[Int], limit: Int, start: Int, i: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n    closed = List.append(pending_range(start, i), acc)\n    go(rest, limit, i + 1, i + 1, 0, [(i, i + 1), ..closed])\n}\n\n# Absorb `w` (which satisfies w <= limit) into the open range, or close\n# the open range and start a new one at index i.\n#\n# Comparing `w <= limit - sum` instead of `sum + w <= limit` avoids\n# overflow: the invariant `sum <= limit` keeps `limit - sum` safe, and the\n# addition below only runs once `sum + w` is known to stay within limit.\nfn fit(w: Int, rest: List[Int], limit: Int, start: Int, i: Int, sum: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n    if w <= limit - sum { go(rest, limit, start, i + 1, sum + w, acc) } else { go(rest, limit, i, i + 1, w, [(start, i), ..acc]) }\n}\n\n# The currently open range [start, i) as a list: exactly one `(start, i)`\n# element while the range is non-empty, and no element once start == i.\nfn pending_range(start: Int, i: Int) -> List[(Int, Int)] {\n    if i > start { [(start, i)] } else { [] }\n}"
+        }
+      ]
+    },
+    {
+      "task": "split_by_weight",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "src/lib.emel:12:14 E1102 expected expression\nsrc/lib.emel:13:13 E1102 expected pattern\nsrc/lib.emel:13:26 E1101 expected `->`\n+11 more",
+          "feedback_chars": 134,
+          "error_codes": [
+            "E1102",
+            "E1101",
+            "E1109",
+            "E2101"
+          ],
+          "code": "import Data.{InvalidSize}\n\n# Worker for split_by_weight.\n#\n# `i` is the index of the head of `xs`. While a range is open it covers\n# [from, i) and carries the running sum `acc`, which always satisfies\n# 0 <= acc <= limit. `from < 0` means that no range is currently open.\n# Finished ranges collect in `out`, most recent first; one final reverse\n# restores left-to-right order.\nfn go(xs: List[Int], limit: Int, i: Int, from: Int, acc: Int, out: List[(Int, Int)]) -> List[(Int, Int)] {\n    xs match {\n        [] ->\n            if from >= 0 {\n                List.reverse(List.append([(from, i)], out))\n            } else {\n                List.reverse(out)\n            }\n        [w, ..rest] ->\n            if w > limit {\n                # An element heavier than the limit gets a singleton range\n                # of its own; any range open before it is closed first.\n                if from >= 0 {\n                    go(rest, limit, i + 1, -1, 0, List.append([(i, i + 1)], List.append([(from, i)], out)))\n                } else {\n                    go(rest, limit, i + 1, -1, 0, List.append([(i, i + 1)], out))\n                }\n            } else {\n                if from < 0 {\n                    # Open a fresh range at the current index.\n                    go(rest, limit, i + 1, i, w, out)\n                } else {\n                    # Here 0 <= acc <= limit and 0 <= w <= limit, so\n                    # limit - w cannot underflow. Comparing acc against\n                    # limit - w is equivalent to acc + w > limit but never\n                    # overflows a signed 32-bit Int the way the addition can.\n                    if acc > limit - w {\n                        # Adding w would exceed the limit: close [from, i)\n                        # and start a new range at i.\n                        go(rest, limit, i + 1, i, w, List.append([(from, i)], out))\n                    } else {\n                        # Here acc + w <= limit, so the addition is safe.\n                        go(rest, limit, i + 1, from, acc + w, out)\n                    }\n                }\n            }\n    }\n}\n\n# Greedy weight-bounded index ranges.\n#\n# Groups the consecutive 0-based indices of `weights`, scanning from left to\n# right, into non-empty half-open (from, to) ranges whose element sums stay\n# within `limit`: whenever appending the next weight would push the running\n# sum past `limit`, the current range is closed and a new one starts at that\n# index. A single element heavier than `limit` is emitted as its own\n# singleton range (i, i + 1), after any range open before it is closed.\n# All weights are assumed non-negative. Fails with InvalidSize when\n# `limit <= 0`, even for an empty `weights` list.\npub fn split_by_weight(weights: List[Int], limit: Int) -> List[(Int, Int)] fails InvalidSize {\n    if limit <= 0 {\n        fail InvalidSize(size: limit)\n    } else {\n        go(weights, limit, 0, -1, 0, [])\n    }\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data.{InvalidSize}\n\n# Worker for split_by_weight.\n#\n# `i` is the index of the head of `xs`. While a range is open it covers\n# [from, i) and carries its running sum in `acc`; `from < 0` means that\n# no range is currently open. Finished ranges collect in `out`, most\n# recent first, and one final List.reverse restores left-to-right order.\n# An element heavier than `limit` closes any range open before it and is\n# emitted as its own singleton range (i, i + 1).\n#\n# Overflow safety: the invariant 0 <= acc <= limit always holds, and in\n# the comparison branch both `acc` and `w` lie in [0, limit], so\n# `limit - w` cannot underflow and `acc > limit - w` is equivalent to\n# `acc + w > limit` without ever forming the overflowing sum.\nfn go(xs: List[Int], limit: Int, i: Int, from: Int, acc: Int, out: List[(Int, Int)]) -> List[(Int, Int)] {\n    xs match {\n        [] -> {\n            if from >= 0 {\n                List.reverse(List.append([(from, i)], out))\n            } else {\n                List.reverse(out)\n            }\n        }\n        [w, ..rest] -> {\n            if w > limit {\n                if from >= 0 {\n                    go(rest, limit, i + 1, -1, 0, List.append([(i, i + 1)], List.append([(from, i)], out)))\n                } else {\n                    go(rest, limit, i + 1, -1, 0, List.append([(i, i + 1)], out))\n                }\n            } else {\n                if from < 0 {\n                    go(rest, limit, i + 1, i, w, out)\n                } else {\n                    if acc > limit - w {\n                        go(rest, limit, i + 1, i, w, List.append([(from, i)], out))\n                    } else {\n                        go(rest, limit, i + 1, from, acc + w, out)\n                    }\n                }\n            }\n        }\n    }\n}\n\n# Greedy weight-bounded index ranges.\n#\n# Groups the consecutive 0-based indices of `weights`, scanning from\n# left to right, into non-empty half-open (from, to) ranges whose\n# element sums stay within `limit`: whenever appending the next weight\n# would push the running sum past `limit`, the current range is closed\n# and a new one starts at that index. A single element heavier than\n# `limit` becomes its own singleton range (i, i + 1) after any range\n# open before it has been closed. All weights are assumed non-negative.\n# Fails with InvalidSize when `limit <= 0`, even for an empty list.\npub fn split_by_weight(weights: List[Int], limit: Int) -> List[(Int, Int)] fails InvalidSize {\n    if limit <= 0 {\n        fail InvalidSize(size: limit)\n    } else {\n        go(weights, limit, 0, -1, 0, [])\n    }\n}"
+        }
+      ]
+    },
+    {
+      "task": "equal_splits",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data.{InvalidLength, InvalidSize}\n\n# Tail-recursive worker for equal_splits: `base` = length / parts,\n# `extra` = length % parts, `count` = Int.min(length, parts), all precomputed\n# by the caller. Split `i` (0-based) starts at `lo`; its exclusive end is\n# (i + 1) * base + Int.min(i + 1, extra), giving the first `extra` splits\n# width base + 1 and the rest width base, with no branch needed. Every\n# boundary stays in [0, length], so no signed 32-bit Int overflow can occur\n# even when length == 2147483647. Ranges are accumulated in reverse order and\n# reversed once at the end, keeping the recursive call in tail position.\nfn emit_splits(base: Int, extra: Int, count: Int, i: Int, lo: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n    if i < count {\n        hi = (i + 1) * base + Int.min(i + 1, extra)\n        emit_splits(base, extra, count, i + 1, hi, [(lo, hi), ..acc])\n    } else {\n        List.reverse(acc)\n    }\n}\n\n# Partition [0, length) into Int.min(length, parts) contiguous, non-empty,\n# half-open (from, to) ranges, in order: the first length % parts ranges have\n# width length / parts + 1, the remaining emitted ranges width length / parts.\n# Fails with InvalidSize when parts <= 0 (checked before length), with\n# InvalidLength when length < 0, and returns [] when length == 0.\npub fn equal_splits(length: Int, parts: Int) -> List[(Int, Int)] fails InvalidSize | InvalidLength {\n    if parts <= 0 {\n        fail InvalidSize(size: parts)\n    } else {\n        if length < 0 {\n            fail InvalidLength(length:)\n        } else {\n            if length == 0 {\n                []\n            } else {\n                base = length / parts\n                extra = length % parts\n                count = Int.min(length, parts)\n                emit_splits(base, extra, count, 0, 0, [])\n            }\n        }\n    }\n}"
+        }
+      ]
+    },
+    {
+      "task": "equal_splits",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "# Balanced contiguous k-way partition of the interval [0, length).\n#\n# equal_splits(10, 3) == [(0, 4), (4, 7), (7, 10)]\n#\n# [0, length) is cut into min(length, parts) contiguous non-empty half-open\n# ranges. The first `length % parts` ranges take `length / parts + 1` elements\n# and the remaining emitted ranges take `length / parts`, so the pieces differ\n# by at most one. When parts > length this degenerates to `length`\n# single-element ranges, so no empty range is ever emitted.\n#\n# Each boundary is formed by adding one width to the previous boundary, so\n# every intermediate value stays inside [0, length]. `quotient + 1` is only\n# ever formed while a wide range still remains (which implies parts >= 2 and\n# therefore quotient <= length / 2), avoiding Int overflow even when\n# length == 2147483647.\n\nimport Data.{InvalidLength, InvalidSize}\n\npub fn equal_splits(length: Int, parts: Int) -> List[(Int, Int)] fails InvalidSize | InvalidLength {\n    if parts <= 0 {\n        fail InvalidSize(size: parts)\n    }\n    if length < 0 {\n        fail InvalidLength(length:)\n    }\n\n    if length == 0 {\n        []\n    } else {\n        count = Int.min(length, parts)\n        remainder = length % parts\n        quotient = length / parts\n        build_ranges(count, remainder, quotient, 0, [])\n    }\n}\n\n# Emits `remaining` ranges starting at `from`: while `remainder` is positive\n# each range is one wider (`quotient + 1`), afterwards exactly `quotient`.\n# Ranges are accumulated back-to-front in `acc` and reversed once at the end,\n# keeping the loop tail-recursive.\nfn build_ranges(remaining: Int, remainder: Int, quotient: Int, from: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n    if remaining <= 0 {\n        List.reverse(acc)\n    } else {\n        if remainder > 0 {\n            to = from + quotient + 1\n            build_ranges(remaining - 1, remainder - 1, quotient, to, [(from, to), ..acc])\n        } else {\n            to = from + quotient\n            build_ranges(remaining - 1, remainder, quotient, to, [(from, to), ..acc])\n        }\n    }\n}"
+        }
+      ]
+    },
+    {
+      "task": "run_ranges",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "error[E1102]: expected expression\n    ╭─[ src/lib.emel:16:10 ]\n    │\n 16 │     [] ->\n    │          ┬  \n    │          ╰── \n────╯\n\nerror[E1101]: expected `->`\n    ╭─[ src/lib.emel:18:11 ]\n    │\n 18 │       List.reverse([(start, i), ..acc])\n    │           ┬  \n    │           ╰── \n────╯\n\nerror[E1102]: expected expression\n    ╭─[ src/lib.emel:18:11 ]\n    │\n 18 │       List.reverse([(start, i), ..acc])\n    │           ┬  \n    │           ╰── \n────╯\n\nerror[E1109]: expected newline or `}` after match arm\n    ╭─[ src/lib.emel:18:12 ]\n    │\n 18 │       List.reverse([(start, i), ..acc])\n    │            ───┬───  \n    │               ╰───── \n────╯\n\nerror[E1102]: expected expression\n    ╭─[ src/lib.emel:19:16 ]\n    │\n 19 │     [h, ..t] ->\n    │                ┬  \n    │                ╰── \n────╯\n\nerror[E1102]: expected pattern\n    ╭─[ src/lib.emel:20:7 ]\n    │\n 20 │       if h == prev {\n    │       ─┬  \n    │        ╰── \n────╯\n\nerror[E1101]: expected `->`\n    ╭─[ src/lib.emel:20:20 ]\n    │\n 20 │       if h == prev {\n    │                    ┬  \n    │                    ╰── \n────╯\n\nerror[E1109]: expected newline or `}` after match arm\n    ╭─[ src/lib.emel:22:9 ]\n    │\n 22 │       } else {\n    │         ──┬─  \n    │           ╰─── \n────╯\n\nwarning[W1401]: a guard written after `if` is deprecated\n    ╭─[ src/lib.emel:20:7 ]\n    │\n 20 │       if h == prev {\n    │       ─┬  \n    │        ╰── \n────╯\n   = help: write `where` instead of `if`\n\nerror[E2106]: expected constructor, found type `List`\n    ╭─[ src/lib.emel:18:7 ]\n    │\n 18 │       List.reverse([(start, i), ..acc])\n    │       ──┬─  \n    │         ╰─── \n────╯\n\nerror[E2101]: cannot find value `h` in this scope\n    ╭─[ src/lib.emel:20:10 ]\n    │\n 20 │       if h == prev {\n    │          ┬  \n    │          ╰── \n────╯\n   = help: did you mean `i`?\n\nerror[E2101]: cannot find value `t` in this scope\n    ╭─[ src/lib.emel:21:32 ]\n    │\n 21 │         go(prev, start, i + 1, t, acc)\n    │                                ┬  \n    │                                ╰── \n────╯\n   = help: did you mean `i`?\n\nwarning[W3101]: unreachable match arm\n    ╭─[ src/lib.emel:19:5 ]\n    │\n 19 │     [h, ..t] ->\n    │     ────┬───  \n    │         ╰───── \n────╯\n\nwarning[W3101]: unreachable match arm\n    ╭─[ src/lib.emel:20:7 ]\n    │\n 20 │ ╭─▶       if h == prev {\n    ┆ ┆   \n 22 │ ├─▶       } else {\n    │ │                    \n    │ ╰──────────────────── \n────╯\n\n11 errors, 3 warnings",
+          "feedback_chars": 2431,
+          "error_codes": [
+            "E1102",
+            "E1101",
+            "E1109",
+            "E2106",
+            "E2101"
+          ],
+          "code": "# Maximal contiguous equal-value run ranges.\n#\n# run_ranges returns the maximal half-open (from, to) index ranges of equal\n# adjacent elements in xs, in left-to-right order. Every range is non-empty\n# (from < to), adjacent ranges hold distinct values, and the ranges partition\n# [0, List.length(xs)). Equal values separated by at least one different\n# element end up in separate runs. The empty list yields [].\n\n# Walk the list left to right, tracking:\n#   prev  - value of the run currently being extended\n#   start - index where the current run began\n#   i     - index of the next element to examine\n#   acc   - completed ranges, in reverse order (newest first)\nfn go(prev: Int, start: Int, i: Int, xs: List[Int], acc: List[(Int, Int)]) -> List[(Int, Int)] {\n  xs match {\n    [] ->\n      # Close the final run and restore left-to-right order.\n      List.reverse([(start, i), ..acc])\n    [h, ..t] ->\n      if h == prev {\n        go(prev, start, i + 1, t, acc)\n      } else {\n        # The run of prev ends at i (exclusive); a new run of h starts at i.\n        go(h, i, i + 1, t, [(start, i), ..acc])\n      }\n  }\n}\n\npub fn run_ranges(xs: List[Int]) -> List[(Int, Int)] {\n  xs match {\n    [] -> []\n    [h, ..t] -> go(h, 0, 1, t, [])\n  }\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "# Maximal contiguous equal-value run ranges.\n#\n# run_ranges returns the maximal half-open (from, to) index ranges of equal\n# adjacent elements in xs, in left-to-right order. Every range is non-empty\n# (from < to), adjacent ranges hold distinct values, and the ranges partition\n# [0, List.length(xs)). Equal values separated by at least one different\n# element end up in separate runs. The empty list yields [].\n#\n# The list is walked left to right. prev is the value of the run currently\n# being extended, start is the index where that run began, i is the index of\n# the element about to be examined, and acc holds the finished ranges in\n# reverse order (newest first).\n\nfn go(prev: Int, start: Int, i: Int, xs: List[Int], acc: List[(Int, Int)]) -> List[(Int, Int)] {\n  xs match {\n    [] -> List.reverse([(start, i), ..acc])\n    [h, ..t] -> if h == prev {\n      go(prev, start, i + 1, t, acc)\n    } else {\n      go(h, i, i + 1, t, [(start, i), ..acc])\n    }\n  }\n}\n\npub fn run_ranges(xs: List[Int]) -> List[(Int, Int)] {\n  xs match {\n    [] -> []\n    [h, ..t] -> go(h, 0, 1, t, [])\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "run_ranges",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "src/lib.emel:17:16 E1102 expected expression\nsrc/lib.emel:18:7 E1102 expected pattern\nsrc/lib.emel:18:20 E1101 expected `->`\n+6 more",
+          "feedback_chars": 132,
+          "error_codes": [
+            "E1102",
+            "E1101",
+            "E1109",
+            "E2101"
+          ],
+          "code": "# Maximal contiguous equal-value run ranges.\n#\n# run_ranges returns the maximal contiguous half-open (from, to) index ranges\n# of equal adjacent elements in xs, in left-to-right order. The ranges\n# partition [0, List.length(xs)), every range is non-empty (from < to), and\n# adjacent ranges correspond to distinct element values. Equal values\n# separated by at least one different element fall into separate runs.\n# The empty list maps to [].\n\n# Walk the remaining elements, where idx is the index of rest's first element.\n#   start: index at which the run currently in progress began\n#   prev:  value of the run currently in progress\n#   acc:   completed ranges, most recent first (reversed)\nfn walk(rest: List[Int], idx: Int, start: Int, prev: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n  rest match {\n    [] -> List.reverse([(start, idx), ..acc])\n    [h, ..t] ->\n      if h == prev {\n        walk(t, idx + 1, start, h, acc)\n      } else {\n        walk(t, idx + 1, idx, h, [(start, idx), ..acc])\n      }\n  }\n}\n\npub fn run_ranges(xs: List[Int]) -> List[(Int, Int)] {\n  xs match {\n    [] -> []\n    [h, ..t] -> walk(t, 1, 0, h, [])\n  }\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "# Maximal contiguous equal-value run ranges.\n#\n# run_ranges returns the maximal contiguous half-open (from, to) index ranges\n# of equal adjacent elements in xs, in left-to-right order. The ranges\n# partition [0, List.length(xs)), every range is non-empty (from < to), and\n# adjacent ranges correspond to distinct element values. Equal values\n# separated by at least one different element fall into separate runs.\n# The empty list maps to [].\n\n# Walk the remaining elements, where idx is the index of rest's first element.\n#   start: index at which the run currently in progress began\n#   prev:  value of the run currently in progress\n#   acc:   completed ranges, most recent first (reversed)\nfn walk(rest: List[Int], idx: Int, start: Int, prev: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n  rest match {\n    [] -> List.reverse([(start, idx), ..acc])\n    [h, ..t] -> {\n      if h == prev {\n        walk(t, idx + 1, start, h, acc)\n      } else {\n        walk(t, idx + 1, idx, h, [(start, idx), ..acc])\n      }\n    }\n  }\n}\n\npub fn run_ranges(xs: List[Int]) -> List[(Int, Int)] {\n  xs match {\n    [] -> []\n    [h, ..t] -> walk(t, 1, 0, h, [])\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "partition_sums",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "error[E2101]: cannot find constructor `Err` in this scope\n    ╭─[ src/lib.emel:11:35 ]\n    │\n 11 │     x = Array.get(a, lo) escape { Err(_) -> 0 }\n    │                                   ─┬─  \n    │                                    ╰─── \n────╯\n\nerror[E3001]: type mismatch: expected `Option[Int]`, found `Int`\n    ╭─[ src/lib.emel:11:45 ]\n    │\n 11 │     x = Array.get(a, lo) escape { Err(_) -> 0 }\n    │                                             ┬  \n    │                                             ╰── \n────╯\n\nerror[E3001]: type mismatch: expected `Int`, found `Option[Int]`\n    ╭─[ src/lib.emel:12:36 ]\n    │\n 12 │     sum_range(a, lo + 1, hi, acc + x)\n    │                                    ┬  \n    │                                    ╰── \n────╯\n\n3 errors",
+          "feedback_chars": 767,
+          "error_codes": [
+            "E2101",
+            "E3001"
+          ],
+          "code": "# partition_sums: sums of the slices of an array described by (from, to) spans.\n\nimport Std.Array.{Array}\nimport Data.{EmptyRange, InvalidLength, InvalidRange, RangeGap, RangeOverlap}\n\n# Sum of the elements a[lo], a[lo+1], ..., a[hi-1].\n# Indices are guaranteed valid because spans were checked against the array size,\n# so the bounds error of Array.get can never actually fire.\nfn sum_range(a: Array[Int], lo: Int, hi: Int, acc: Int) -> Int {\n  if lo < hi {\n    x = Array.get(a, lo) escape { Err(_) -> 0 }\n    sum_range(a, lo + 1, hi, acc + x)\n  } else {\n    acc\n  }\n}\n\n# Verify that spans cleanly partition [0, Array.size(a)) via Data.check_ranges,\n# propagating its error unchanged, then sum each slice [from, to) in span order.\n# An empty array with spans == [] yields [].\npub fn partition_sums(a: Array[Int], spans: List[(Int, Int)]) -> List[Int] fails InvalidLength | InvalidRange | EmptyRange | RangeGap | RangeOverlap {\n  Data.check_ranges(spans, Array.size(a))\n  List.map(spans, |(lo, hi)| sum_range(a, lo, hi, 0))\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "# partition_sums: sums of the slices of an array described by (from, to) spans.\n\nimport Std.Array.{Array}\nimport Data.{EmptyRange, InvalidLength, InvalidRange, RangeGap, RangeOverlap}\n\n# Sum of the elements a[lo], a[lo+1], ..., a[hi-1].\n# Indices are guaranteed valid because spans were checked against the array size,\n# so the None case of Array.get can never actually occur.\nfn sum_range(a: Array[Int], lo: Int, hi: Int, acc: Int) -> Int {\n  if lo < hi {\n    x = Array.get(a, lo) match {\n      Some(v) -> v\n      None -> 0\n    }\n    sum_range(a, lo + 1, hi, acc + x)\n  } else {\n    acc\n  }\n}\n\n# Verify that spans cleanly partition [0, Array.size(a)) via Data.check_ranges,\n# propagating its error unchanged, then sum each slice [from, to) in span order.\n# An empty array with spans == [] yields [].\npub fn partition_sums(a: Array[Int], spans: List[(Int, Int)]) -> List[Int] fails InvalidLength | InvalidRange | EmptyRange | RangeGap | RangeOverlap {\n  Data.check_ranges(spans, Array.size(a))\n  List.map(spans, |(lo, hi)| sum_range(a, lo, hi, 0))\n}"
+        }
+      ]
+    },
+    {
+      "task": "partition_sums",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "# partition_sums: sum each [from, to) slice of a given by spans.\n# spans must cleanly partition [0, Array.size(a)); Data.check_ranges\n# verifies this up front and its error propagates unchanged on violation.\n\nimport Std.Array\nimport Std.Array.{Array}\nimport Data\nimport Data.{EmptyRange, InvalidLength, InvalidRange, RangeGap, RangeOverlap}\n\npub fn partition_sums(a: Array[Int], spans: List[(Int, Int)]) -> List[Int] fails InvalidLength | InvalidRange | EmptyRange | RangeGap | RangeOverlap {\n    n = Array.size(a)\n    Data.check_ranges(spans, n)\n    List.map(spans, |(from, to)| Array.fold(Array.slice(a, from, to), 0, |acc, x| acc + x))\n}"
+        }
+      ]
+    },
+    {
+      "task": "jsonl_chunk_totals",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "# Decode JSON Lines integers and sum fixed-size chunks.\n#\n# The text is decoded first, so line syntax/decode errors take priority over\n# chunk-size validation. Data.chunks keeps any short final batch and fails\n# with InvalidSize(size:) when size <= 0, even on empty input. Empty text\n# with a positive size yields [].\n\nimport Data.{InvalidSize}\nimport Data.JsonLines.{LineSyntax, LineDecode}\n\npub fn jsonl_chunk_totals(text: String, size: Int) -> List[Int] fails LineSyntax | LineDecode | InvalidSize {\n    nums: List[Int] = JsonLines.decode(text)\n    batched = Data.chunks(nums, size)\n    List.map(batched, |chunk| List.fold(chunk, 0, |acc, n| acc + n))\n}"
+        }
+      ]
+    },
+    {
+      "task": "jsonl_chunk_totals",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data.{InvalidSize}\nimport Data.JsonLines.{LineDecode, LineSyntax}\n\n# Sum fixed-size chunks of integers decoded from JSON Lines text.\n#\n# The text is decoded first, so LineSyntax and LineDecode errors surface\n# before the chunk-size check. Data.chunks keeps any short final batch and\n# fails InvalidSize(size:) when size <= 0, even on empty input. Each chunk\n# is summed in order; all sums are assumed to fit in Int. Empty text with\n# size > 0 decodes to no integers, so the result is [].\npub fn jsonl_chunk_totals(text: String, size: Int) -> List[Int] fails LineSyntax | LineDecode | InvalidSize {\n    xs: List[Int] = JsonLines.decode(text)\n    batches: List[List[Int]] = Data.chunks(xs, size)\n    List.map(batches, |batch| List.fold(batch, 0, |acc, x| acc + x))\n}"
+        }
+      ]
+    },
+    {
+      "task": "grid_row_sums",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "error[E3105]: pattern `InvalidShape` does not mention field `cols`\n    ╭─[ src/lib.emel:18:47 ]\n    │\n 18 │     expected = Grid.size(rows, cols) escape { InvalidShape(e) -> fail InvalidShape(rows:, cols:) }\n    │                                               ───────┬───────  \n    │                                                      ╰───────── \n────╯\n   = help: add `..` to ignore the remaining fields\n\n1 error",
+          "feedback_chars": 413,
+          "error_codes": [
+            "E3105"
+          ],
+          "code": "import Std.Array.{Array}\nimport Data.{InvalidRange}\nimport Grid.{InvalidRow, InvalidShape, WrongLength}\n\n# Row sums of a flat row-major grid stored in `cells`.\n#\n# The grid shape is validated first: Grid.size(rows, cols) rejects negative\n# dimensions and 32-bit cell-count overflow, reported here as\n# InvalidShape(rows:, cols:). The flat array must then hold exactly\n# rows * cols cells, otherwise WrongLength is raised with the expected and\n# actual sizes.\n#\n# Rows are summed in order from row 0 up to (but not including) `rows`.\n# With zero columns and one or more rows every row sums to 0, and with zero\n# rows the result is the empty list. All row sums are assumed to fit in a\n# signed 32-bit Int.\npub fn grid_row_sums(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidRow | InvalidRange {\n    expected = Grid.size(rows, cols) escape { InvalidShape(e) -> fail InvalidShape(rows:, cols:) }\n    if Array.size(cells) != expected {\n        fail WrongLength(expected:, actual: Array.size(cells))\n    }\n    collect_rows(Array.to_list(cells), rows, cols, [])\n}\n\n# Consume one row of `cols` cells per iteration; row sums are accumulated in\n# reverse order and reversed once at the end.\nfn collect_rows(flat: List[Int], rows_left: Int, cols: Int, acc: List[Int]) -> List[Int] {\n    if rows_left == 0 {\n        List.reverse(acc)\n    } else {\n        (total, rest) = sum_row(flat, cols, 0)\n        collect_rows(rest, rows_left - 1, cols, [total, ..acc])\n    }\n}\n\n# Sum the first `cols` cells of `flat`, returning the row total together with\n# the cells that follow it. A width of zero consumes no cells and totals 0.\nfn sum_row(flat: List[Int], cols: Int, total: Int) -> (Int, List[Int]) {\n    if cols == 0 {\n        (total, flat)\n    } else {\n        flat match {\n            [] -> (total, flat)\n            [h, ..t] -> sum_row(t, cols - 1, total + h)\n        }\n    }\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Std.Array.{Array}\nimport Data.{InvalidRange}\nimport Grid.{InvalidRow, InvalidShape, WrongLength}\n\n# Row sums of a flat row-major grid stored in `cells`.\n#\n# The grid shape is validated first: Grid.size(rows, cols) rejects negative\n# dimensions and 32-bit cell-count overflow, reported here as\n# InvalidShape(rows:, cols:). The flat array must then hold exactly\n# rows * cols cells, otherwise WrongLength is raised with the expected and\n# actual sizes.\n#\n# Rows are summed in order from row 0 up to (but not including) `rows`.\n# With zero columns and one or more rows every row sums to 0, and with zero\n# rows the result is the empty list. All row sums are assumed to fit in a\n# signed 32-bit Int.\npub fn grid_row_sums(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidRow | InvalidRange {\n    expected = Grid.size(rows, cols) escape { InvalidShape(..) -> fail InvalidShape(rows:, cols:) }\n    if Array.size(cells) != expected {\n        fail WrongLength(expected:, actual: Array.size(cells))\n    }\n    collect_rows(Array.to_list(cells), rows, cols, [])\n}\n\n# Consume one row of `cols` cells per iteration; row sums are accumulated in\n# reverse order and reversed once at the end.\nfn collect_rows(flat: List[Int], rows_left: Int, cols: Int, acc: List[Int]) -> List[Int] {\n    if rows_left == 0 {\n        List.reverse(acc)\n    } else {\n        (total, rest) = sum_row(flat, cols, 0)\n        collect_rows(rest, rows_left - 1, cols, [total, ..acc])\n    }\n}\n\n# Sum the first `cols` cells of `flat`, returning the row total together with\n# the cells that follow it. A width of zero consumes no cells and totals 0.\nfn sum_row(flat: List[Int], cols: Int, total: Int) -> (Int, List[Int]) {\n    if cols == 0 {\n        (total, flat)\n    } else {\n        flat match {\n            [] -> (total, flat)\n            [h, ..t] -> sum_row(t, cols - 1, total + h)\n        }\n    }\n}"
+        }
+      ]
+    },
+    {
+      "task": "grid_row_sums",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Std.Array.{Array}\nimport Data.{InvalidRange}\nimport Grid.{InvalidRow, InvalidShape, WrongLength}\n\n# Walk the rows from the last to the first, prepending each row sum so\n# the accumulated list ends up in row order 0..rows.\nfn grid_row_sums_go(cells: Array[Int], rows: Int, cols: Int, row: Int, acc: List[Int]) -> List[Int] fails InvalidShape | InvalidRow | InvalidRange {\n  if row < 0 {\n    acc\n  } else {\n    (from, to) = Grid.row_range(rows, cols, row)\n    row_cells = Data.slice_exact(cells, from, to)\n    row_sum = Array.fold(row_cells, 0, |sum, x| sum + x)\n    grid_row_sums_go(cells, rows, cols, row - 1, [row_sum, ..acc])\n  }\n}\n\n# Sum each row of a flat row-major grid of the given shape.\npub fn grid_row_sums(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidRow | InvalidRange {\n  expected = Grid.size(rows, cols)\n  if Array.size(cells) != expected {\n    fail WrongLength(expected:, actual: Array.size(cells))\n  }\n  grid_row_sums_go(cells, rows, cols, rows - 1, [])\n}"
+        }
+      ]
+    },
+    {
+      "task": "grid_transpose_flat",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Std.Array.{Array}\nimport Grid.{InvalidCell, InvalidIndex, InvalidShape, WrongLength}\n\n# Collect the values of the transposed cols x rows grid for the flat output\n# indices [k, rows * cols), prepending each value onto acc. The accumulator\n# ends up back to front, so it is reversed once at the end.\nfn collect_transposed(cells: Array[Int], rows: Int, cols: Int, k: Int, acc: List[Int]) -> List[Int] fails InvalidShape | WrongLength | InvalidIndex | InvalidCell {\n  if k == rows * cols {\n    List.reverse(acc)\n  } else {\n    (c, r) = Grid.position(cols, rows, k)\n    v = Grid.get(cells, rows, cols, r, c)\n    collect_transposed(cells, rows, cols, k + 1, [v, ..acc])\n  }\n}\n\n# Transpose the flat row-major rows x cols grid held in cells and return the\n# flat row-major List[Int] of the transposed cols x rows grid. An empty grid\n# (rows == 0 or cols == 0) transposes to [].\npub fn grid_transpose_flat(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidIndex | InvalidCell {\n  expected = Grid.size(rows, cols)\n  actual = Array.size(cells)\n  if actual != expected {\n    fail WrongLength(expected:, actual:)\n  }\n  if rows == 0 || cols == 0 {\n    []\n  } else {\n    collect_transposed(cells, rows, cols, 0, [])\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "grid_transpose_flat",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "# Transpose a flat row-major 2D Int grid.\n#\n# `cells` holds the `rows x cols` grid in row-major order. The result is the\n# flat row-major `List[Int]` of the transposed `cols x rows` grid.\n\nimport Std.Array.{Array}\nimport Grid.{InvalidCell, InvalidIndex, InvalidShape, WrongLength}\n\n# Walk output index k over 0..(rows * cols). For each k, (c, r) is the position\n# of k in the transposed `cols x rows` grid, and the source value is the original\n# grid at (row r, col c). Values are prepended onto `acc`, so the accumulator\n# comes out reversed and is reversed once at the end.\n\nfn transpose_fill(cells: Array[Int], rows: Int, cols: Int, total: Int, k: Int, acc: List[Int]) -> List[Int] fails InvalidShape | WrongLength | InvalidIndex | InvalidCell {\n  if k == total {\n    List.reverse(acc)\n  } else {\n    (c, r) = Grid.position(cols, rows, k)\n    cell = Grid.get(cells, rows, cols, r, c)\n    transpose_fill(cells, rows, cols, total, k + 1, [cell, ..acc])\n  }\n}\n\npub fn grid_transpose_flat(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidIndex | InvalidCell {\n  expected = Grid.size(rows, cols)\n  if Array.size(cells) != expected {\n    fail WrongLength(expected:, actual: Array.size(cells))\n  } else {\n    if rows == 0 || cols == 0 {\n      []\n    } else {\n      transpose_fill(cells, rows, cols, expected, 0, [])\n    }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "jsonl_unique_counts",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "error[E1204]: a function without a body must be `@external`\n    ╭─[ src/lib.emel:13:8 ]\n    │\n 13 │ pub fn jsonl_unique_counts(text: String) -> List[(String, Int)] fails LineSyntax | LineDecode\n    │        ─────────┬─────────  \n    │                 ╰─────────── \n────╯\n\nerror[E1102]: expected declaration\n    ╭─[ src/lib.emel:14:1 ]\n    │\n 14 │ {\n    │ ┬  \n    │ ╰── \n────╯\n\n2 errors",
+          "feedback_chars": 385,
+          "error_codes": [
+            "E1204",
+            "E1102"
+          ],
+          "code": "# Count the distinct strings in a JSON Lines document of JSON strings.\n#\n# Every line of `text` must be a JSON-encoded string. The result holds one\n# (string, count) pair per distinct string, ordered by first appearance,\n# where each count is the total number of occurrences in the document.\n# Empty input yields an empty list. Decoding errors (LineSyntax and\n# LineDecode) are propagated unchanged.\n\nimport Data.JsonLines.{LineSyntax, LineDecode}\nimport Data\nimport Std.Map\n\npub fn jsonl_unique_counts(text: String) -> List[(String, Int)] fails LineSyntax | LineDecode\n{\n    xs: List[String] = JsonLines.decode(text)\n\n    uniques = Data.unique(xs)\n    counts = Data.counts(xs)\n\n    List.map(uniques, |s| Map.get(counts, s) match {\n        Ok(n) -> (s, n)\n        Err(_) -> (s, 0)\n    })\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "error[E2101]: cannot find constructor `Ok` in this scope\n    ╭─[ src/lib.emel:20:9 ]\n    │\n 20 │         Ok(n) -> (s, n)\n    │         ─┬  \n    │          ╰── \n────╯\n\nerror[E2101]: cannot find constructor `Err` in this scope\n    ╭─[ src/lib.emel:21:9 ]\n    │\n 21 │         Err(_) -> (s, 0)\n    │         ─┬─  \n    │          ╰─── \n────╯\n\nwarning[W3101]: unreachable match arm\n    ╭─[ src/lib.emel:21:9 ]\n    │\n 21 │         Err(_) -> (s, 0)\n    │         ───┬──  \n    │            ╰──── \n────╯\n\n2 errors, 1 warning",
+          "feedback_chars": 514,
+          "error_codes": [
+            "E2101"
+          ],
+          "code": "# Count the distinct strings in a JSON Lines document of JSON strings.\n#\n# Every line of `text` must be a JSON-encoded string. The result holds one\n# (string, count) pair per distinct string, ordered by first appearance,\n# where each count is the total number of occurrences in the document.\n# Empty input yields an empty list. Decoding errors (LineSyntax and\n# LineDecode) are propagated unchanged.\n\nimport Data.JsonLines.{LineSyntax, LineDecode}\nimport Data\nimport Std.Map\n\npub fn jsonl_unique_counts(text: String) -> List[(String, Int)] fails LineSyntax | LineDecode {\n    xs: List[String] = JsonLines.decode(text)\n\n    uniques = Data.unique(xs)\n    counts = Data.counts(xs)\n\n    List.map(uniques, |s| Map.get(counts, s) match {\n        Ok(n) -> (s, n)\n        Err(_) -> (s, 0)\n    })\n}"
+        },
+        {
+          "attempt": 3,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "# Count the distinct strings in a JSON Lines document of JSON strings.\n#\n# Every line of `text` must be a JSON-encoded string. The result holds one\n# (string, count) pair per distinct string, ordered by first appearance,\n# where each count is the total number of occurrences of that string in\n# the whole document. Empty input yields an empty list. Decoding errors\n# (LineSyntax and LineDecode) are propagated unchanged.\n\nimport Data.JsonLines.{LineSyntax, LineDecode}\nimport Data\n\npub fn jsonl_unique_counts(text: String) -> List[(String, Int)] fails LineSyntax | LineDecode {\n    xs: List[String] = JsonLines.decode(text)\n\n    uniques = Data.unique(xs)\n\n    List.map(uniques, |s| (s, List.fold(xs, 0, |n, x| if x == s { n + 1 } else { n })))\n}"
+        }
+      ]
+    },
+    {
+      "task": "jsonl_unique_counts",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "src/lib.emel:16:13 E2106 expected type, found module `Map`\nhelp: `Map` is a module: qualify the name (`Map.Name`) or list it in the import (`import ….Map.{Name}`)\nfix: import the type directly: `import Std.Map.{Map}`",
+          "feedback_chars": 216,
+          "error_codes": [
+            "E2106"
+          ],
+          "code": "# jsonl_unique_counts: decode JSON Lines of JSON strings and count\n# distinct values in first-appearance order.\n#\n# Every line of `text` must be a JSON string. The result holds one\n# (string, count) pair per distinct string, ordered by first appearance.\n# Empty input yields []. LineSyntax and LineDecode errors raised while\n# decoding propagate unchanged to the caller.\n\nimport Data.JsonLines.{LineSyntax, LineDecode}\nimport Data\nimport Std.Map\n\npub fn jsonl_unique_counts(text: String) -> List[(String, Int)] fails LineSyntax | LineDecode {\n    xs: List[String] = JsonLines.decode(text)\n    uniq: List[String] = Data.unique(xs)\n    counts: Map[String, Int] = Data.counts(xs)\n    List.map(uniq, |s| Map.get(counts, s) match {\n        Some(n) -> (s, n)\n        None -> (s, 0)\n    })\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "# jsonl_unique_counts: decode JSON Lines of JSON strings and count\n# distinct values in first-appearance order.\n#\n# Every line of `text` must be a JSON string. The result holds one\n# (string, count) pair per distinct string, ordered by first appearance.\n# Empty input yields []. LineSyntax and LineDecode errors raised while\n# decoding propagate unchanged to the caller.\n\nimport Data.JsonLines.{LineSyntax, LineDecode}\nimport Data\nimport Std.Map\n\npub fn jsonl_unique_counts(text: String) -> List[(String, Int)] fails LineSyntax | LineDecode {\n    xs: List[String] = JsonLines.decode(text)\n    uniq: List[String] = Data.unique(xs)\n    counts = Data.counts(xs)\n    List.map(uniq, |s| Map.get(counts, s) match {\n        Some(n) -> (s, n)\n        None -> (s, 0)\n    })\n}"
+        }
+      ]
+    },
+    {
+      "task": "partition_by_breaks",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "error[E1102]: expected expression\n    ╭─[ src/lib.emel:12:16 ]\n    │\n 12 │     [h, ..t] ->\n    │                ┬  \n    │                ╰── \n────╯\n\nerror[E1102]: expected pattern\n    ╭─[ src/lib.emel:13:7 ]\n    │\n 13 │       if h == marker {\n    │       ─┬  \n    │        ╰── \n────╯\n\nerror[E1101]: expected `->`\n    ╭─[ src/lib.emel:13:22 ]\n    │\n 13 │       if h == marker {\n    │                      ┬  \n    │                      ╰── \n────╯\n\nerror[E1109]: expected newline or `}` after match arm\n    ╭─[ src/lib.emel:19:9 ]\n    │\n 19 │       } else {\n    │         ──┬─  \n    │           ╰─── \n────╯\n\nwarning[W1401]: a guard written after `if` is deprecated\n    ╭─[ src/lib.emel:13:7 ]\n    │\n 13 │       if h == marker {\n    │       ─┬  \n    │        ╰── \n────╯\n   = help: write `where` instead of `if`\n\nerror[E2101]: cannot find value `h` in this scope\n    ╭─[ src/lib.emel:13:10 ]\n    │\n 13 │       if h == marker {\n    │          ┬  \n    │          ╰── \n────╯\n   = help: did you mean `i`?\n\nerror[E2101]: cannot find value `t` in this scope\n    ╭─[ src/lib.emel:15:26 ]\n    │\n 15 │           walk(i + 1, i, t, marker, [(start, i), ..acc])\n    │                          ┬  \n    │                          ╰── \n────╯\n   = help: did you mean `i`?\n\nerror[E2101]: cannot find value `t` in this scope\n    ╭─[ src/lib.emel:17:30 ]\n    │\n 17 │           walk(i + 1, start, t, marker, acc)\n    │                              ┬  \n    │                              ╰── \n────╯\n   = help: did you mean `i`?\n\nwarning[W3101]: unreachable match arm\n    ╭─[ src/lib.emel:13:7 ]\n    │\n 13 │ ╭─▶       if h == marker {\n    ┆ ┆   \n 19 │ ├─▶       } else {\n    │ │                    \n    │ ╰──────────────────── \n────╯\n\n7 errors, 2 warnings",
+          "feedback_chars": 1729,
+          "error_codes": [
+            "E1102",
+            "E1101",
+            "E1109",
+            "E2101"
+          ],
+          "code": "# Partition [0, List.length(xs)) into contiguous non-empty half-open (from, to)\n# ranges, in left-to-right order. A new range opens at index 0 (for any\n# non-empty xs, even when xs[0] == marker, so an empty (0, 0) range is never\n# emitted) and at every index i > 0 whose element equals marker. Each marker of\n# a consecutive run except the last thus becomes a singleton (i, i + 1); the\n# last marker of the run opens the range holding the following non-marker\n# elements, or a singleton when it sits at the end of xs. [] gives [].\n\nfn walk(i: Int, start: Int, rest: List[Int], marker: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n  rest match {\n    [] -> List.reverse([(start, i), ..acc])\n    [h, ..t] ->\n      if h == marker {\n        if i > 0 {\n          walk(i + 1, i, t, marker, [(start, i), ..acc])\n        } else {\n          walk(i + 1, start, t, marker, acc)\n        }\n      } else {\n        walk(i + 1, start, t, marker, acc)\n      }\n  }\n}\n\npub fn partition_by_breaks(xs: List[Int], marker: Int) -> List[(Int, Int)] {\n  if List.length(xs) == 0 {\n    []\n  } else {\n    walk(0, 0, xs, marker, [])\n  }\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "# Partition [0, List.length(xs)) into contiguous non-empty half-open (from, to)\n# ranges, in left-to-right order. A new range opens at index 0 (for any\n# non-empty xs, even when xs[0] == marker, so an empty (0, 0) range is never\n# emitted) and at every index i > 0 whose element equals marker. Each marker of\n# a consecutive run except the last thus becomes a singleton (i, i + 1); the\n# last marker of the run opens the range holding the following non-marker\n# elements, or a singleton when it sits at the end of xs. [] gives [].\n#\n# walk visits the element at index i (the head of rest) while start is the\n# origin of the range currently being extended; acc holds the already closed\n# ranges, most recent first, reversed once at the end.\n\nfn walk(i: Int, start: Int, rest: List[Int], marker: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n  rest match {\n    [] -> List.reverse([(start, i), ..acc])\n    [h, ..t] -> if h == marker {\n      if i > 0 {\n        walk(i + 1, i, t, marker, [(start, i), ..acc])\n      } else {\n        walk(i + 1, start, t, marker, acc)\n      }\n    } else {\n      walk(i + 1, start, t, marker, acc)\n    }\n  }\n}\n\npub fn partition_by_breaks(xs: List[Int], marker: Int) -> List[(Int, Int)] {\n  if List.length(xs) == 0 {\n    []\n  } else {\n    walk(0, 0, xs, marker, [])\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "partition_by_breaks",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "src/lib.emel:35:16 E1102 expected expression\nsrc/lib.emel:36:7 E1102 expected pattern\nsrc/lib.emel:36:22 E1101 expected `->`\n+5 more",
+          "feedback_chars": 132,
+          "error_codes": [
+            "E1102",
+            "E1101",
+            "E1109",
+            "E2101"
+          ],
+          "code": "# partition_by_breaks splits the index interval [0, List.length(xs)) into\n# contiguous, non-empty, half-open (from, to) ranges, in left-to-right\n# order.  The first range starts at index 0, and every later index i > 0\n# whose element equals marker starts a new range.\n#\n# Index 0 always opens the first range of a non-empty list, so\n# xs[0] == marker never yields an empty (0, 0) range.  In a run of\n# consecutive markers, every marker except the last therefore becomes a\n# singleton (i, i + 1), while the last marker of the run opens the range\n# that collects the elements following it (or stands as a singleton when\n# the run reaches the end of xs).  The empty list yields no ranges.\n#\n# partition_by_breaks([], 0) == []\n# partition_by_breaks([7, 8], 7) == [(0, 2)]\n# partition_by_breaks([7, 8, 7], 7) == [(0, 2), (2, 3)]\n# partition_by_breaks([9, 7, 7, 8, 7], 7) == [(0, 1), (1, 2), (2, 4), (4, 5)]\n\npub fn partition_by_breaks(xs: List[Int], marker: Int) -> List[(Int, Int)] {\n  xs match {\n    [] -> []\n    [_, ..rest] -> walk(rest, marker, 1, 0, [])\n  }\n}\n\n# walk consumes the suffix of xs that starts at index i.  The range\n# currently under construction begins at index start, and acc holds the\n# ranges already closed, most recent first.  A marker at index i closes\n# the current range as (start, i) and opens the next range at i; any\n# other element merely extends the current range.  Once the suffix runs\n# out, the final range is closed at the current index and the collected\n# ranges are restored to left-to-right order.\nfn walk(pending: List[Int], marker: Int, i: Int, start: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n  pending match {\n    [] -> List.reverse([(start, i), ..acc])\n    [h, ..t] ->\n      if h == marker {\n        walk(t, marker, i + 1, i, [(start, i), ..acc])\n      } else {\n        walk(t, marker, i + 1, start, acc)\n      }\n  }\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "# partition_by_breaks splits the index interval [0, List.length(xs)) into\n# contiguous, non-empty, half-open (from, to) ranges, in left-to-right\n# order.  The first range starts at index 0, and every later index i > 0\n# whose element equals marker starts a new range.\n#\n# Index 0 always opens the first range of a non-empty list, so\n# xs[0] == marker never yields an empty (0, 0) range.  In a run of\n# consecutive markers, every marker except the last therefore becomes a\n# singleton (i, i + 1), while the last marker of the run opens the range\n# that collects the elements following it (or stands as a singleton when\n# the run reaches the end of xs).  The empty list yields no ranges.\n#\n# partition_by_breaks([], 0) == []\n# partition_by_breaks([7, 8], 7) == [(0, 2)]\n# partition_by_breaks([7, 8, 7], 7) == [(0, 2), (2, 3)]\n# partition_by_breaks([9, 7, 7, 8, 7], 7) == [(0, 1), (1, 2), (2, 4), (4, 5)]\n\npub fn partition_by_breaks(xs: List[Int], marker: Int) -> List[(Int, Int)] {\n  xs match {\n    [] -> []\n    [_, ..rest] -> walk(rest, marker, 1, 0, [])\n  }\n}\n\n# walk consumes the suffix of xs that starts at index i.  The range\n# currently under construction begins at index start, and acc holds the\n# ranges already closed, most recent first.  An exhausted suffix closes\n# the final range as (start, i) and restores the collected ranges to\n# left-to-right order.  A remaining cons cell is handed to advance,\n# which decides whether its head extends or closes the current range.\nfn walk(pending: List[Int], marker: Int, i: Int, start: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n  pending match {\n    [] -> List.reverse([(start, i), ..acc])\n    [h, ..t] -> advance(h, t, marker, i, start, acc)\n  }\n}\n\n# advance inspects the element h found at index i.  A marker closes the\n# current range as (start, i), records it, and opens the next range at\n# index i; any other element merely extends the current range, leaving\n# start and acc untouched.\nfn advance(h: Int, t: List[Int], marker: Int, i: Int, start: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n  if h == marker {\n    walk(t, marker, i + 1, i, [(start, i), ..acc])\n  } else {\n    walk(t, marker, i + 1, start, acc)\n  }\n}"
+        }
+      ]
+    }
+  ]
+}

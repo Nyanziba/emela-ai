@@ -74,6 +74,9 @@
     "note": "Someの値だけを入力順に集める。",
     "example": "List.filter_map([Some(1), None], |x| x) == [1]"
   },
+  "Std.Array.empty": {
+    "call": "a: Array.Array[Int] = Array.empty()  # omit [A]; infer from type annotation"
+  },
   "Std.Array.get": {
     "tags": [
       "配列添字",
@@ -105,6 +108,9 @@
     "note": "配列の要素数を返す。末尾の有効な添字は長さから1を引いた値。",
     "example": "Array.size(Array.from_list([4, 5])) == 2"
   },
+  "Std.Map.empty": {
+    "call": "m: Map.Map[String, Int] = Map.empty()  # omit [K, V]; infer from type annotation"
+  },
   "Std.Map.get": {
     "tags": [
       "辞書",
@@ -123,6 +129,9 @@
     "note": "現在値をOptionで受け、Someで挿入か置換、Noneで削除。",
     "example": "Map.to_list(Map.update(Map.empty(), \"a\", |n| Some(Option.or(n, 0) + 1))) == [(\"a\", 1)]"
   },
+  "Std.Set.empty": {
+    "call": "s: Set.Set[Int] = Set.empty()  # omit [A]; infer from type annotation"
+  },
   "Std.Json.decode": {
     "tags": [
       "json decode",
@@ -132,6 +141,7 @@
       "デシリアライズ"
     ],
     "note": "型を指定して1個のJSONを読む。複数行の独立した値は JsonLines.decode。",
+    "call": "x: Int = Json.decode(text)  # omit [A]; infer type from binding or return type",
     "example": "Json.decode(\"[1,2]\") == [1, 2]"
   },
   "Std.Json.encode": {

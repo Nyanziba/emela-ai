@@ -56,6 +56,15 @@ pub error InvalidRange(from: Int, to: Int, length: Int) derive Show
 ## The first zero-based position where one list has no partner.
 pub error LengthMismatch(index: Int) derive Show
 
+## A zero-width interval at the zero-based position in the range list.
+pub error EmptyRange(index: Int, at: Int) derive Show
+
+## An uncovered half-open interval [from, to) before the zero-based position in the range list.
+pub error RangeGap(index: Int, from: Int, to: Int) derive Show
+
+## The interval at the zero-based position starts before the previous end.
+pub error RangeOverlap(index: Int, expected: Int, from: Int) derive Show
+
 fn check_size(size: Int) -> () fails InvalidSize {
   if size <= 0 { fail InvalidSize(size:) }
 }
@@ -121,6 +130,28 @@ pub fn slice_exact[A](a: Array[A], from: Int, to: Int) -> Array[A] fails Invalid
     Array.slice(a, from, to)
   } else {
     fail InvalidRange(from:, to:, length:)
+  }
+}
+
+## Verify that half-open (from, to) pairs partition [0, length) in order without gaps, overlaps, or empty ranges.
+## Fail with InvalidLength, InvalidRange, EmptyRange, RangeGap, or RangeOverlap at the first violation.
+pub fn check_ranges(ranges: List[(Int, Int)], length: Int) -> ()
+  fails InvalidLength | InvalidRange | EmptyRange | RangeGap | RangeOverlap {
+  if length < 0 { fail InvalidLength(length:) }
+  check_ranges_loop(ranges, 0, 0, length)
+}
+
+fn check_ranges_loop(ranges: List[(Int, Int)], expected: Int, index: Int, length: Int) -> ()
+  fails InvalidRange | EmptyRange | RangeGap | RangeOverlap {
+  ranges match {
+    [] -> if expected < length { fail RangeGap(index:, from: expected, to: length) }
+    [(from, to), ..rest] -> {
+      if !valid_range(from, to, length) { fail InvalidRange(from:, to:, length:) }
+      if from == to { fail EmptyRange(index:, at: from) }
+      if expected < from { fail RangeGap(index:, from: expected, to: from) }
+      if from < expected { fail RangeOverlap(index:, expected:, from:) }
+      check_ranges_loop(rest, to, index + 1, length)
+    }
   }
 }
 

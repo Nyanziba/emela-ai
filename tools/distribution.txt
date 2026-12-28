@@ -2,6 +2,10 @@
 AGENTS.md
 README.md
 api
+bench/ab_results/deepseek-v4.1-flash.json
+bench/ab_results/gemini-4-carbon.json
+bench/ab_results/glm-5.3.json
+bench/ab_tasks.json
 bench/images/fallback.json
 bench/images/plan.json
 bench/images/protocol.json
@@ -25,8 +29,10 @@ check
 data/Pome.toml
 data/README.md
 data/cards.json
+data/src/contract.emel
 data/src/json_lines.emel
 data/src/lib.emel
+data/test/contract_test.emel
 data/test/group_test.emel
 data/test/json_lines_test.emel
 data/test/parts_test.emel
@@ -35,6 +41,7 @@ data/verification/Cases.lean
 data/verification/DataProof.lean
 data/verification/DataProof/Across.lean
 data/verification/DataProof/Bounds.lean
+data/verification/DataProof/CheckRanges.lean
 data/verification/DataProof/Chunks.lean
 data/verification/DataProof/Exact.lean
 data/verification/DataProof/Extracted.lean
@@ -54,6 +61,7 @@ data/verification/runner/Pome.lock
 data/verification/runner/Pome.toml
 data/verification/runner/src/main.emel
 data/verification/sources.json
+docs/AB_BENCHMARK.md
 docs/AUTHORING.md
 docs/COORDINATES.md
 docs/DESIGN.md
@@ -118,6 +126,7 @@ tests/test_api.py
 tests/test_axes.py
 tests/test_certificate.py
 tests/test_eval.py
+tests/test_eval_ab.py
 tests/test_examples.py
 tests/test_forms.py
 tests/test_image_plan.py
@@ -128,6 +137,7 @@ tools/catalog.py
 tools/certificate.py
 tools/diagnostics.py
 tools/distribution.txt
+tools/eval_ab.py
 tools/evaluate.py
 tools/evidence.py
 tools/forms.py

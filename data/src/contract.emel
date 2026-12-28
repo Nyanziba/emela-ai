@@ -1,0 +1,105 @@
+## A contract precondition evaluated to False.
+pub error PreconditionFailed(name: String, label: String, input: String) derive Show
+
+## A contract postcondition evaluated to False.
+pub error PostconditionFailed(name: String, label: String, input: String, output: String)
+  derive Show
+
+## The first case in a contract test suite that violated its postcondition.
+pub error CaseFailed(name: String, index: Int, input: String, output: String) derive Show
+
+## Require the precondition ok of a test-time contract check on input.
+## Intended for tests, not production precondition replacement (Emela's [lib.api-rules]
+## treats caller precondition bugs as defects).
+## Fail with PreconditionFailed, carrying the name, the label and the input shown as a String.
+pub fn require[A: Show](name: String, label: String, input: A, ok: Bool) -> ()
+  fails PreconditionFailed {
+  if !ok { fail PreconditionFailed(name:, label:, input: "#{input}") }
+}
+
+## Guarantee the postcondition ok of a test-time contract check and return output.
+## Intended for tests, not production validation.
+## Fail with PostconditionFailed, carrying the input and the output shown as Strings.
+pub fn guarantee[A: Show, B: Show](name: String, label: String, input: A, output: B, ok: Bool) -> B
+  fails PostconditionFailed {
+  if ok {
+    output
+  } else {
+    fail PostconditionFailed(name:, label:, input: "#{input}", output: "#{output}")
+  }
+}
+
+## Check one test-time contract case: require pre on the input, run body, then guarantee
+## post on the input and the output, under the labels "requires" and "ensures".
+## Intended for tests, not production precondition replacement (Emela's [lib.api-rules]
+## treats caller precondition bugs as defects).
+## Errors of pre, body and post reach the caller unchanged.
+pub fn check[A: Show, B: Show](
+  name: String,
+  input: A,
+  pre: fn(A) -> Bool,
+  body: fn(A) -> B,
+  post: fn(A, B) -> Bool,
+) -> B fails PreconditionFailed | PostconditionFailed {
+  require(name, "requires", input, pre(input))
+  output = body(input)
+  guarantee(name, "ensures", input, output, post(input, output))
+}
+
+## Check one test-time contract case with a typed verifier instead of a Bool postcondition.
+## Intended for tests, not production precondition replacement. The output B needs no Show.
+## name is used only when pre fails; errors of pre, body and verify (such as
+## Data.check_ranges's RangeGap) reach the caller unchanged.
+pub fn check_with[A: Show, B](
+  name: String,
+  input: A,
+  pre: fn(A) -> Bool,
+  body: fn(A) -> B,
+  verify: fn(A, B) -> (),
+) -> B fails PreconditionFailed {
+  require(name, "requires", input, pre(input))
+  output = body(input)
+  verify(input, output)
+  output
+}
+
+## Check a test-time suite of contract cases (not production precondition replacement).
+## Skip cases whose pre is False without invoking body. Fail with CaseFailed at the
+## original zero-based index on the first case whose post is False.
+## Errors of pre, body and post propagate unchanged without adding index.
+## Return the number of checked cases, so a caller can reject a vacuous pre with checked > 0.
+pub fn check_all[A: Show, B: Show](
+  name: String,
+  cases: List[A],
+  pre: fn(A) -> Bool,
+  body: fn(A) -> B,
+  post: fn(A, B) -> Bool,
+) -> Int fails CaseFailed {
+  check_cases(name, cases, pre, body, post, 0, 0)
+}
+
+fn check_cases[A: Show, B: Show](
+  name: String,
+  cases: List[A],
+  pre: fn(A) -> Bool,
+  body: fn(A) -> B,
+  post: fn(A, B) -> Bool,
+  index: Int,
+  checked: Int,
+) -> Int fails CaseFailed {
+  cases match {
+    [] -> checked
+    [input, ..rest] -> {
+      if pre(input) {
+        output = body(input)
+        if post(input, output) {
+          check_cases(name, rest, pre, body, post, index + 1, checked + 1)
+        } else {
+          fail CaseFailed(name:, index:, input: "#{input}", output: "#{output}")
+        }
+      } else {
+        check_cases(name, rest, pre, body, post, index + 1, checked)
+      }
+    }
+  }
+}

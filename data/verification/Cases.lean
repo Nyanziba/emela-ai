@@ -8,11 +8,21 @@ def problemText : Problem → String
   | .invalidLength n => s!"InvalidLength {n}"
   | .mismatch i => s!"LengthMismatch {i}"
   | .invalidRange a b n => s!"InvalidRange {a} {b} {n}"
+  | .emptyRange i pos => s!"EmptyRange {i} {pos}"
+  | .rangeGap i lo hi => s!"RangeGap {i} {lo} {hi}"
+  | .rangeOverlap i exp lo => s!"RangeOverlap {i} {exp} {lo}"
   | .exhausted => "UNREACHABLE"
 
 def emit {α : Type} [ToJson α] (request : String) (result : Except Problem α) : IO Unit := do
   let text := match result with
     | .ok v => (toJson v).compress
+    | .error e => problemText e
+  if text == "UNREACHABLE" then throw (IO.userError s!"exhausted at {request}")
+  IO.println s!"{request}\t{text}"
+
+def emitUnit (request : String) (result : Except Problem Unit) : IO Unit := do
+  let text := match result with
+    | .ok () => "ok"
     | .error e => problemText e
   if text == "UNREACHABLE" then throw (IO.userError s!"exhausted at {request}")
   IO.println s!"{request}\t{text}"
@@ -125,3 +135,57 @@ def main : IO Unit := do
   for n in [1073741823, 1073741824, 1073741825, 1500000000, maxInt - 1, maxInt] do
     for w in [0, 536870912, 1073741823, 1073741824, 1073741825, 1500000000, maxInt - 1, maxInt] do
       emit s!"chunk_ranges {n} {w}" (chunkRanges n w)
+  for n in (List.range 11).map Int.ofNat do
+    for w in ((List.range 6).map (· + 1)).map Int.ofNat do
+      match chunkRanges n w with
+      | .ok spans => emitUnit s!"check_ranges valid {n} {w}" (checkRanges spans n)
+      | .error e => throw (IO.userError s!"unexpected chunkRanges error at {n} {w}: {problemText e}")
+  let edgeCases : List (String × List Span × Int) := [
+    ("neg_len_empty", [], -1),
+    ("neg_len_min", [], -2147483648),
+    ("neg_len_bad_range", [(-5, -1)], -1),
+    ("zero_empty", [], 0),
+    ("zero_empty_pair", [(0, 0)], 0),
+    ("zero_overshoot", [(0, 1)], 0),
+    ("zero_neg_start", [(-1, 0)], 0),
+    ("one_empty", [], 1),
+    ("one_ok", [(0, 1)], 1),
+    ("one_neg_start", [(-1, 1)], 1),
+    ("one_overshoot", [(0, 2)], 1),
+    ("one_empty_head", [(0, 0), (0, 1)], 1),
+    ("one_empty_tail", [(0, 1), (1, 1)], 1),
+    ("one_trailing_overlap", [(0, 1), (0, 1)], 1),
+    ("one_trailing_overshoot", [(0, 1), (1, 2)], 1),
+    ("five_ok_3", [(0, 1), (1, 3), (3, 5)], 5),
+    ("five_empty_list", [], 5),
+    ("five_leading_gap", [(1, 5)], 5),
+    ("five_mid_gap", [(0, 2), (3, 5)], 5),
+    ("five_tail_gap", [(0, 2), (2, 4)], 5),
+    ("five_overlap_partial", [(0, 3), (2, 5)], 5),
+    ("five_overlap_duplicate", [(0, 3), (0, 3)], 5),
+    ("five_overlap_contained", [(0, 4), (1, 2), (4, 5)], 5),
+    ("five_unsorted", [(2, 5), (0, 2)], 5),
+    ("five_empty_mid", [(0, 2), (2, 2), (2, 5)], 5),
+    ("five_reversed_first", [(3, 1), (1, 5)], 5),
+    ("five_reversed_mid", [(0, 3), (2, 1)], 5),
+    ("five_oob_and_gap", [(0, 1), (3, 6)], 5),
+    ("five_empty_and_gap", [(0, 1), (3, 3), (3, 5)], 5),
+    ("five_neg_mid", [(0, 2), (-1, 5)], 5),
+    ("five_overshoot_mid", [(0, 2), (2, 6)], 5),
+    ("five_trailing_after_done", [(0, 2), (2, 5), (0, 1)], 5),
+    ("five_empty_oob_hi", [(6, 6)], 5),
+    ("five_empty_oob_lo", [(-1, -1)], 5),
+    ("five_empty_over_overlap", [(0, 3), (2, 2)], 5),
+    ("five_idx4_tail_gap", [(0, 1), (1, 2), (2, 3), (3, 4)], 5),
+    ("five_idx3_overlap", [(0, 1), (1, 2), (2, 3), (2, 5)], 5),
+    ("max_single", [(0, 2147483647)], 2147483647),
+    ("max_two", [(0, 1500000000), (1500000000, 2147483647)], 2147483647),
+    ("max_gap", [(0, 1500000000), (1500000001, 2147483647)], 2147483647),
+    ("max_tail_gap", [(0, 1500000000), (1500000000, 2147483646)], 2147483647),
+    ("max_overlap", [(0, 1500000000), (1499999999, 2147483647)], 2147483647),
+    ("max_empty_tail", [(0, 2147483647), (2147483647, 2147483647)], 2147483647),
+    ("max_overshoot", [(0, 2147483647)], 2147483646),
+    ("min_start", [(-2147483648, 0)], 1)
+  ]
+  for (name, ranges, n) in edgeCases do
+    emitUnit s!"check_ranges edge_{name}" (checkRanges ranges n)

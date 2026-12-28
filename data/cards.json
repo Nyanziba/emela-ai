@@ -133,6 +133,50 @@
     ],
     "scope": "整数は符号付き32ビット。配列長と対応済みの件数はInt内。ループを手でモデル化し、条件式と一部の計算をソースから抽出。"
   },
+  "Data.check_ranges": {
+    "tags": [
+      "区間検査",
+      "範囲検査",
+      "区間検証",
+      "範囲チェック",
+      "重複検査",
+      "漏れ検査",
+      "被覆",
+      "partition",
+      "check ranges",
+      "validate ranges",
+      "range validation",
+      "coverage",
+      "gap",
+      "overlap"
+    ],
+    "note": "半開区間の列が [0, length) を漏れ・重複・空区間なく順に覆うか検査。最初の違反で失敗し、空区間・欠落・重複は0始まりの位置も報告。",
+    "example": "Data.check_ranges([(0, 2), (2, 5)], 5) == ()",
+    "failure": [
+      "Data.check_ranges([(0, 2), (3, 5)], 5)",
+      "RangeGap(1, 2, 3)"
+    ],
+    "proofs": [
+      "check_ranges_accepts",
+      "check_ranges_cover_once",
+      "check_ranges_read_spans",
+      "chunk_ranges_pass_check",
+      "check_ranges_bad_length",
+      "check_ranges_invalid_range",
+      "check_ranges_empty_range",
+      "check_ranges_gap",
+      "check_ranges_overlap",
+      "check_ranges_first_fault"
+    ],
+    "sections": [
+      "target.number",
+      "api.std.array"
+    ],
+    "using": [
+      "RangeGap"
+    ],
+    "scope": "整数は符号付き32ビット。配列長と対応済みの件数はInt内。ループを手でモデル化し、条件式と一部の計算をソースから抽出。"
+  },
   "Data.zip_exact": {
     "tags": [
       "ペア",
@@ -318,6 +362,7 @@
       "構造化出力"
     ],
     "note": "型指定で読み、最初の不正行で停止。行は1始まり、構文エラーの位置は0始まり。",
+    "call": "xs: List[Int] = JsonLines.decode(text)  # omit [A]; infer type from binding or return type",
     "example": "JsonLines.decode(\"1\\n2\\n\") == [1, 2]",
     "failure": [
       "JsonLines.decode(\"1\\n\\n\") == [1]",
@@ -427,5 +472,114 @@
     ],
     "scope": "書き出しの順序とLF付与。各行が生のLFを含まず、個別の変換が可逆なら往復できる。",
     "edge": "JsonLines.to_string([]) == \"\""
+  },
+  "Data.Contract.require": {
+    "tags": [
+      "契約",
+      "事前条件",
+      "前置条件",
+      "前提条件",
+      "design by contract",
+      "precondition",
+      "require"
+    ],
+    "note": "テスト時の事前条件検査用（本番APIの事前条件代替ではない。Emelaの [lib.api-rules] では呼び出し側の事前条件違反は欠陥）。Falseならname・label・入力のShow文字列で失敗。",
+    "example": "Contract.require(\"positive\", \"requires\", 5, 5 > 0) == ()",
+    "failure": [
+      "Contract.require(\"positive\", \"requires\", -1, -1 > 0)",
+      "PreconditionFailed(\"positive\", \"requires\", \"-1\")"
+    ],
+    "using": [
+      "PreconditionFailed"
+    ],
+    "test_helper": true
+  },
+  "Data.Contract.guarantee": {
+    "tags": [
+      "契約",
+      "事後条件",
+      "後置条件",
+      "保証",
+      "design by contract",
+      "postcondition",
+      "guarantee",
+      "ensure"
+    ],
+    "note": "テスト時の事後条件検査用（本番APIの検証代替ではない）。Trueなら出力をそのまま返し、Falseならname・labelと入出力のShow文字列で失敗。",
+    "example": "Contract.guarantee(\"double\", \"ensures\", 3, 6, 6 == 3 * 2) == 6",
+    "failure": [
+      "Contract.guarantee(\"double\", \"ensures\", 3, 7, 7 == 6)",
+      "PostconditionFailed(\"double\", \"ensures\", \"3\", \"7\")"
+    ],
+    "using": [
+      "PostconditionFailed"
+    ],
+    "test_helper": true
+  },
+  "Data.Contract.check": {
+    "tags": [
+      "契約",
+      "契約検査",
+      "契約テスト",
+      "design by contract",
+      "DbC",
+      "contract check"
+    ],
+    "note": "テスト時の1件の契約検査（本番の事前条件代替ではない。Emelaの [lib.api-rules] では呼び出し側の事前条件違反は欠陥）。requires→本体→ensuresの順。pre・本体・postの失敗はそのまま伝わる。",
+    "example": "Contract.check(\"double\", 3, |n| n > 0, |n| n * 2, |n, out| out == n * 2) == 6",
+    "failure": [
+      "Contract.check(\"double\", -1, |n| n > 0, |n| n * 2, |n, out| out == n * 2)",
+      "PreconditionFailed(\"double\", \"requires\", \"-1\")"
+    ],
+    "using": [
+      "PreconditionFailed"
+    ],
+    "test_helper": true
+  },
+  "Data.Contract.check_with": {
+    "tags": [
+      "契約",
+      "型付き検証",
+      "検証関数",
+      "design by contract",
+      "typed verifier",
+      "verify",
+      "check with"
+    ],
+    "note": "テスト時の型付き検証関数による契約検査（本番の事前条件代替ではない）。出力にShow不要。nameはpre失敗時のみ使われ、pre・本体・verifyの失敗（例: RangeGap）はそのまま伝わる。",
+    "example": "Contract.check_with(\"spans\", 5, |n| n >= 0, |n| Data.chunk_ranges(n, 2), |n, spans| Data.check_ranges(spans, n)) == [(0, 2), (2, 4), (4, 5)]",
+    "failure": [
+      "Contract.check_with(\"spans\", -1, |n| n >= 0, |n| Data.chunk_ranges(n, 2), |n, spans| Data.check_ranges(spans, n))",
+      "PreconditionFailed(\"spans\", \"requires\", \"-1\")"
+    ],
+    "extra": [
+      "Data"
+    ],
+    "using": [
+      "PreconditionFailed"
+    ],
+    "test_helper": true
+  },
+  "Data.Contract.check_all": {
+    "tags": [
+      "契約",
+      "一括検査",
+      "表駆動テスト",
+      "例の列",
+      "design by contract",
+      "contract suite",
+      "check all",
+      "test suite"
+    ],
+    "note": "テスト時の例の列を一括検査（本番の事前条件代替ではない）。preがFalseの例は本体を呼ばず読み飛ばし、最初のpost違反でnameと元の0始まり位置・入出力と共に失敗。pre・本体・postの失敗はindexを付けずそのまま伝わる。戻り値は検査件数。",
+    "example": "Contract.check_all(\"double\", [2, 4, 6], |n| n > 0, |n| n * 2, |n, out| out == n * 2) == 3",
+    "failure": [
+      "Contract.check_all(\"double\", [1, 2, 4], |n| n % 2 == 0, |n| n + 1, |n, out| out <= 4)",
+      "CaseFailed(\"double\", 2, \"4\", \"5\")"
+    ],
+    "using": [
+      "CaseFailed"
+    ],
+    "test_helper": true
   }
 }

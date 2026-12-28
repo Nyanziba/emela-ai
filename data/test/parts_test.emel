@@ -1,5 +1,13 @@
 import Std.Array
-import Lib.{InvalidSize, InvalidLength, InvalidRange, LengthMismatch}
+import Lib.{
+  InvalidSize,
+  InvalidLength,
+  InvalidRange,
+  LengthMismatch,
+  EmptyRange,
+  RangeGap,
+  RangeOverlap,
+}
 
 @test
 fn chunks_keep_the_tail() {
@@ -62,4 +70,77 @@ fn exact_zip_reports_the_first_missing_position() {
   long = Some(Lib.zip_exact([1, 2, 3], [4, 5])) escape { LengthMismatch(2) -> None }
   assert short == None
   assert long == None
+}
+
+fn ranges_outcome(ranges: List[(Int, Int)], length: Int) -> String {
+  {
+    Lib.check_ranges(ranges, length)
+    "ok"
+  } escape {
+    InvalidLength(length:)                 -> "InvalidLength #{length}"
+    InvalidRange(from:, to:, length:)      -> "InvalidRange #{from} #{to} #{length}"
+    EmptyRange(index:, at:)                -> "EmptyRange #{index} #{at}"
+    RangeGap(index:, from:, to:)           -> "RangeGap #{index} #{from} #{to}"
+    RangeOverlap(index:, expected:, from:) -> "RangeOverlap #{index} #{expected} #{from}"
+  }
+}
+
+@test
+fn check_ranges_accepts_exact_partitions() {
+  empty: List[(Int, Int)] = []
+  assert ranges_outcome(empty, 0) == "ok"
+  assert ranges_outcome([(0, 1)], 1) == "ok"
+  assert ranges_outcome([(0, 2), (2, 5)], 5) == "ok"
+  assert ranges_outcome([(0, 2147483647)], 2147483647) == "ok"
+  assert ranges_outcome([(0, 1500000000), (1500000000, 2147483647)], 2147483647) == "ok"
+  spans = Lib.chunk_ranges(5, 2) escape {
+    InvalidSize(_)   -> []
+    InvalidLength(_) -> []
+  }
+  assert spans == [(0, 2), (2, 4), (4, 5)]
+  assert ranges_outcome(spans, 5) == "ok"
+  assert Lib.check_ranges([(0, 2), (2, 5)], 5) == ()
+}
+
+@test
+fn check_ranges_rejects_negative_length_first() {
+  empty: List[(Int, Int)] = []
+  assert ranges_outcome(empty, -1) == "InvalidLength -1"
+  assert ranges_outcome(empty, -2147483647 - 1) == "InvalidLength -2147483648"
+  assert ranges_outcome([(-5, -1)], -1) == "InvalidLength -1"
+}
+
+@test
+fn check_ranges_rejects_invalid_intervals_before_other_faults() {
+  assert ranges_outcome([(-1, 2)], 5) == "InvalidRange -1 2 5"
+  assert ranges_outcome([(0, 6)], 5) == "InvalidRange 0 6 5"
+  assert ranges_outcome([(3, 1)], 5) == "InvalidRange 3 1 5"
+  assert ranges_outcome([(0, 1), (3, 6)], 5) == "InvalidRange 3 6 5"
+}
+
+@test
+fn check_ranges_rejects_empty_intervals() {
+  assert ranges_outcome([(0, 0)], 0) == "EmptyRange 0 0"
+  assert ranges_outcome([(0, 0), (0, 1)], 1) == "EmptyRange 0 0"
+  assert ranges_outcome([(0, 2), (2, 2), (2, 5)], 5) == "EmptyRange 1 2"
+  assert ranges_outcome([(0, 1), (1, 1)], 1) == "EmptyRange 1 1"
+  assert ranges_outcome([(0, 1), (3, 3), (3, 5)], 5) == "EmptyRange 1 3"
+}
+
+@test
+fn check_ranges_reports_the_first_gap() {
+  assert ranges_outcome([], 1) == "RangeGap 0 0 1"
+  assert ranges_outcome([(1, 5)], 5) == "RangeGap 0 0 1"
+  assert ranges_outcome([(0, 2), (3, 5)], 5) == "RangeGap 1 2 3"
+  assert ranges_outcome([(0, 2), (2, 4)], 5) == "RangeGap 2 4 5"
+  assert ranges_outcome([(2, 5), (0, 2)], 5) == "RangeGap 0 0 2"
+}
+
+@test
+fn check_ranges_reports_the_first_overlap() {
+  assert ranges_outcome([(0, 3), (2, 5)], 5) == "RangeOverlap 1 3 2"
+  assert ranges_outcome([(0, 3), (0, 3)], 5) == "RangeOverlap 1 3 0"
+  assert ranges_outcome([(0, 4), (1, 2), (4, 5)], 5) == "RangeOverlap 1 4 1"
+  assert ranges_outcome([(0, 1), (0, 1)], 1) == "RangeOverlap 1 1 0"
+  assert ranges_outcome([(0, 2), (2, 5), (0, 1)], 5) == "RangeOverlap 2 5 0"
 }

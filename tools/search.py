@@ -84,10 +84,147 @@ def hint(name, signature, note):
     return f"{name}  {signature}  {note}".rstrip()
 
 
+def _split_top_level(text):
+    parts = []
+    buf = []
+    paren = bracket = brace = 0
+    for ch in text:
+        if ch == "," and paren == 0 and bracket == 0 and brace == 0:
+            parts.append("".join(buf))
+            buf = []
+            continue
+        if ch == "(":
+            paren += 1
+        elif ch == ")":
+            paren -= 1
+        elif ch == "[":
+            bracket += 1
+        elif ch == "]":
+            bracket -= 1
+        elif ch == "{":
+            brace += 1
+        elif ch == "}":
+            brace -= 1
+        buf.append(ch)
+    parts.append("".join(buf))
+    return parts
+
+
+def _read_balanced(text, start, open_ch, close_ch):
+    if start >= len(text) or text[start] != open_ch:
+        return None, start
+    paren = bracket = brace = 0
+    for idx in range(start, len(text)):
+        ch = text[idx]
+        if ch == "(":
+            paren += 1
+        elif ch == ")":
+            paren -= 1
+        elif ch == "[":
+            bracket += 1
+        elif ch == "]":
+            bracket -= 1
+        elif ch == "{":
+            brace += 1
+        elif ch == "}":
+            brace -= 1
+        if paren < 0 or bracket < 0 or brace < 0:
+            return None, start
+        if ch == close_ch and paren == 0 and bracket == 0 and brace == 0:
+            return text[start + 1 : idx], idx + 1
+    return None, start
+
+
+def _strip_return_clauses(ret_text):
+    paren = bracket = brace = 0
+    n = len(ret_text)
+    for i, ch in enumerate(ret_text):
+        if ch == "(":
+            paren += 1
+        elif ch == ")":
+            paren -= 1
+        elif ch == "[":
+            bracket += 1
+        elif ch == "]":
+            bracket -= 1
+        elif ch == "{":
+            brace += 1
+        elif ch == "}":
+            brace -= 1
+        elif paren == 0 and bracket == 0 and brace == 0:
+            if re.match(r"^(?:fails|uses)\b", ret_text[i:]) and (
+                i == 0 or not (ret_text[i - 1].isalnum() or ret_text[i - 1] == "_")
+            ):
+                return ret_text[:i].strip()
+    return ret_text.strip()
+
+
+def generic_call_hint(entry, card):
+    if entry.get("kind") not in {"fn", "suspend"}:
+        return None
+    sig = (entry.get("signature") or "").strip()
+    head = re.match(r"^(?:suspend\s+)?fn\s+\w+\s*\[", sig)
+    if not head:
+        return None
+    tparams_raw, pos = _read_balanced(sig, head.end() - 1, "[", "]")
+    if tparams_raw is None:
+        return None
+    while pos < len(sig) and sig[pos].isspace():
+        pos += 1
+    if pos >= len(sig) or sig[pos] != "(":
+        return None
+    params_raw, after_params = _read_balanced(sig, pos, "(", ")")
+    if params_raw is None:
+        return None
+    type_vars = [
+        part.split(":", 1)[0].strip()
+        for part in _split_top_level(tparams_raw)
+        if part.strip()
+    ]
+    type_vars = [tp for tp in type_vars if tp]
+    if not type_vars:
+        return None
+    if isinstance(card, dict) and card.get("call"):
+        return card["call"]
+    arg_names = []
+    param_types = []
+    if params_raw.strip():
+        for param in _split_top_level(params_raw):
+            if not param.strip():
+                continue
+            pname, sep, ptype = param.partition(":")
+            arg_names.append(pname.strip())
+            if sep:
+                param_types.append(ptype.strip())
+    param_types_text = ", ".join(param_types)
+    tail = sig[after_params:].strip()
+    if tail.startswith("->"):
+        ret_type = _strip_return_clauses(tail[2:].strip()) or "()"
+    else:
+        ret_type = "()"
+    parts = entry["name"].split(".")
+    call_name = parts[-1] if parts[0] == "Prelude" else ".".join(parts[-2:])
+    args_joined = ", ".join(arg_names)
+    tvars_joined = ", ".join(type_vars)
+    return_only = any(
+        not re.search(rf"\b{re.escape(tp)}\b", param_types_text)
+        and re.search(rf"\b{re.escape(tp)}\b", ret_type)
+        for tp in type_vars
+    )
+    if return_only:
+        return (
+            f"res: {ret_type} = {call_name}({args_joined})  "
+            f"# omit [{tvars_joined}]; replace type vars with concrete types"
+        )
+    return f"{call_name}({args_joined})  # omit [{tvars_joined}]"
+
+
 def enrich(entry, card, args, version):
     item = {key: entry[key] for key in ("name", "kind", "signature", "flags")}
     if args.brief:
         item["imports"] = entry["imports"]
+        if call_hint := generic_call_hint(entry, card):
+            item["call"] = call_hint
         return item
     item["imports"] = catalog.recipe(entry, card)
     note = card.get("note")
@@ -131,6 +268,8 @@ def format_item(item, args):
     lines = [item["name"] + proof, *item["imports"], item["signature"]]
     if item["flags"]:
         lines.append("Requires " + " ".join(item["flags"]))
+    if args.brief and item.get("call"):
+        lines.append("call: " + item["call"])
     if item.get("capability") and "<-" not in item.get("note", ""):
         lines.append(f"cap <- {item['capability']}")
     if item.get("note"):
@@ -324,7 +463,9 @@ def main():
     )
     mode.add_argument("--hint", action="store_true", help="parameter order and short behavior")
     mode.add_argument(
-        "--brief", action="store_true", help="show only imports, signatures and feature flags"
+        "--brief",
+        action="store_true",
+        help="show only imports, signatures, generic call hints and feature flags",
     )
     mode.add_argument(
         "--full", action="store_true", help="include the item's generated documentation"

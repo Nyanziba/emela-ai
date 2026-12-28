@@ -82,6 +82,8 @@ def items():
         cfg = evidence.contract(p)
         state, full = verified(p)
         for name, card in catalog.read_cards(p.cards_file).items():
+            if not card.get("proofs"):
+                continue
             detail = evidence.describe(p, full[0], name, card, True)
             relative = name.removeprefix(p.module + ".")
             for v in full:
@@ -121,12 +123,14 @@ def render(main=False, spec=None):
     versions = sorted(set(app_versions).intersection(*(row["versions"] for row in rows)))
     if not versions:
         raise ValueError("No compiler version checked across the libraries and the example")
-    if not any(v.endswith("+" + pins["emela"][:7]) for v in versions):
+    if not any(
+        v.endswith("+" + pins["emela"][:7]) or v == pins.get("release") for v in versions
+    ):
         raise ValueError("Check all packages with the pinned compiler first")
     lines = [
         "# 仕様・Emela・Lean の対応表",
         "",
-        "対象は同梱の Data と Grid です。以下の節は標準 API や整数演算の前提です。独立 Pome 固有の契約は各カードと定理の命題に記載しています。ひな形の Bounds は集計に含めません。",
+        "対象は同梱の Data と Grid です。以下の節は標準 API や整数演算の前提です。独立 Pome 固有の契約は各カードと定理の命題に記載しています。ひな形の Bounds およびテスト時契約補助の Data.Contract は Lean モデルの集計に含めません。",
         "",
         f"照合対象は {'、'.join(map(inline, versions))} です。各版について JS、ネイティブ、Wasm のそれぞれで同じ {sum(r['cases'] for r in rows):,} 入力を比較しました。3 環境で共通の入力は 1 件と数えています。",
         "",

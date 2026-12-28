@@ -41,6 +41,7 @@
 | キー | 内容 |
 |---|---|
 | `tags`、`note` | 検索用の別名と、呼び出す前に必要な条件・結果の短い説明 |
+| `call` | 呼び出し方の短いヒント（`--brief` や JSON 出力に表示。型推論で型引数を省く書き方など） |
 | `using` | 同じモジュールから追加 import するエラーやデータコンストラクタの名前 |
 | `extra` | ほかの import 先。例は `["Std.Array", "Std.Map"]` |
 | `example` | 成功時の真偽式。`assert` はツールが付加 |
@@ -48,8 +49,9 @@
 | `edge` | 別の境界例を検査する真偽式。全域関数や空入力にも利用できる |
 | `proofs` | 検証用の Lean 名前空間を除いた定理名の配列 |
 | `sections`、`scope` | 関連する仕様の節 ID と、モデル化した範囲・前提 |
+| `test_helper` | テスト時補助関数を示す真偽値。`proofs` と併用不可。同梱 Pome では `data/` の `Data.Contract.*` のみ許可 |
 
-`failure` と `edge` には `example` が必要です。`proofs` を指定するときは `sections`、`scope`、`note`、`example` も必要です。重複キー、消えた公開名、壊れた型の項目はエラーになります。
+`failure` と `edge` には `example` が必要です。`proofs` を指定するときは `sections`、`scope`、`note`、`example` も必要です。`test_helper` は `proofs` と併用できず、同梱 Pome では `data/` の `Data.Contract.*` 以外で指定すると検証エラーになります。重複キー、消えた公開名、壊れた型の項目はエラーになります。
 
 ```sh
 ./api --pome ../my-library MyLibrary.name --test | ./api --pome ../my-library check -

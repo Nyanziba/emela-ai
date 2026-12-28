@@ -158,9 +158,13 @@ def read_cards(path):
                 isinstance(v, str) and v.strip() for v in value
             ):
                 raise ValueError(f"{name}.{field}: expected a list of strings")
-        for field in ("note", "example", "edge", "scope"):
+        for field in ("note", "example", "edge", "scope", "call"):
             if field in card and (not isinstance(card[field], str) or not card[field].strip()):
                 raise ValueError(f"{name}.{field}: expected non-empty text")
+        if "test_helper" in card and type(card["test_helper"]) is not bool:
+            raise ValueError(f"{name}.test_helper: expected a boolean")
+        if card.get("test_helper") and card.get("proofs"):
+            raise ValueError(f"{name}: test_helper cannot also declare proofs")
         if "failure" in card and len(card["failure"]) != 2:
             raise ValueError(f"{name}.failure: expected [expression, error pattern]")
         if ("failure" in card or "edge" in card) and "example" not in card:

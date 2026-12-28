@@ -9,6 +9,9 @@ inductive Problem where
   | invalidSize (n : Int)
   | invalidLength (n : Int)
   | invalidRange (lo hi n : Int)
+  | emptyRange (index pos : Int)
+  | rangeGap (index lo hi : Int)
+  | rangeOverlap (index expected lo : Int)
   | mismatch (index : Int)
   | exhausted
   deriving Repr, DecidableEq

@@ -1,0 +1,547 @@
+{
+  "model": "antigravity/gemini-4-carbon (low)",
+  "compiler": "emela 0.29.2+aa404b0",
+  "max_attempts": 3,
+  "primer": "shared-9-line-emela-0.29.2",
+  "runs": [
+    {
+      "task": "split_at_cuts",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data.{InvalidLength}\n\n# Insert `x` into a strictly ascending list of `Int`s, ignoring duplicates.\nfn insert_unique(sorted: List[Int], x: Int) -> List[Int] {\n  sorted match {\n    [] -> [x]\n    [h, ..t] -> {\n      if x < h {\n        [x, h, ..t]\n      } else if x == h {\n        [h, ..t]\n      } else {\n        [h, ..insert_unique(t, x)]\n      }\n    }\n  }\n}\n\n# Collect all distinct interior cuts `0 < c < length` in strictly ascending order.\nfn filter_and_sort_cuts(cuts: List[Int], length: Int, acc: List[Int]) -> List[Int] {\n  cuts match {\n    [] -> acc\n    [c, ..rest] -> {\n      next_acc = if c > 0 && c < length {\n        insert_unique(acc, c)\n      } else {\n        acc\n      }\n      filter_and_sort_cuts(rest, length, next_acc)\n    }\n  }\n}\n\n# Build contiguous half-open `(from, to)` segments from `current` up to `length`\n# using strictly ascending interior cut points in `cuts`.\nfn build_ranges(current: Int, cuts: List[Int], length: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n  cuts match {\n    [] -> List.reverse([(current, length), ..acc])\n    [c, ..rest] -> build_ranges(c, rest, length, [(current, c), ..acc])\n  }\n}\n\npub fn split_at_cuts(length: Int, cuts: List[Int]) -> List[(Int, Int)] fails InvalidLength {\n  if length < 0 {\n    fail InvalidLength(length:)\n  } else if length == 0 {\n    []\n  } else {\n    valid_cuts = filter_and_sort_cuts(cuts, length, [])\n    build_ranges(0, valid_cuts, length, [])\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "split_at_cuts",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data\nimport Data.{InvalidLength}\n\nfn filter_interior(cuts: List[Int], length: Int, acc: List[Int]) -> List[Int] {\n  cuts match {\n    [] -> acc\n    [c, ..rest] -> {\n      next = if c > 0 && c < length { [c, ..acc] } else { acc }\n      filter_interior(rest, length, next)\n    }\n  }\n}\n\nfn build_ranges(cuts: List[Int], prev: Int, length: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n  cuts match {\n    [] -> List.reverse([(prev, length), ..acc])\n    [c, ..rest] -> {\n      if c == prev {\n        build_ranges(rest, prev, length, acc)\n      } else {\n        build_ranges(rest, c, length, [(prev, c), ..acc])\n      }\n    }\n  }\n}\n\npub fn split_at_cuts(length: Int, cuts: List[Int]) -> List[(Int, Int)] fails InvalidLength {\n  if length < 0 {\n    fail InvalidLength(length:)\n  } else if length == 0 {\n    []\n  } else {\n    interior = filter_interior(cuts, length, [])\n    sorted = List.sort(Data.unique(interior))\n    build_ranges(sorted, 0, length, [])\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "split_by_weight",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "error[E1101]: expected lower name\n   ╭─[ src/lib.emel:3:4 ]\n   │\n 3 │ fn loop(\n   │    ──┬─  \n   │      ╰─── \n───╯\n\nerror[E1101]: expected lower name\n    ╭─[ src/lib.emel:21:13 ]\n    │\n 21 │         loop(rest, limit, idx + 1, False, idx + 1, limit, acc2)\n    │             ┬  \n    │             ╰── \n────╯\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:21:18 ]\n    │\n 21 │         loop(rest, limit, idx + 1, False, idx + 1, limit, acc2)\n    │                  ┬  \n    │                  ╰── \n────╯\n   = help: write `rest:` to start `rest` from the value of `rest`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:21:25 ]\n    │\n 21 │         loop(rest, limit, idx + 1, False, idx + 1, limit, acc2)\n    │                         ┬  \n    │                         ╰── \n────╯\n   = help: write `limit:` to start `limit` from the value of `limit`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:21:31 ]\n    │\n 21 │         loop(rest, limit, idx + 1, False, idx + 1, limit, acc2)\n    │                               ┬  \n    │                               ╰── \n────╯\n   = help: give it a name: `name: idx + 1`\n\nerror[E1101]: expected parameter name\n    ╭─[ src/lib.emel:21:36 ]\n    │\n 21 │         loop(rest, limit, idx + 1, False, idx + 1, limit, acc2)\n    │                                    ──┬──  \n    │                                      ╰──── \n────╯\n   = help: give it a name: `name: False`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:21:47 ]\n    │\n 21 │         loop(rest, limit, idx + 1, False, idx + 1, limit, acc2)\n    │                                               ┬  \n    │                                               ╰── \n────╯\n   = help: give it a name: `name: idx + 1`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:21:57 ]\n    │\n 21 │         loop(rest, limit, idx + 1, False, idx + 1, limit, acc2)\n    │                                                         ┬  \n    │                                                         ╰── \n────╯\n   = help: write `limit:` to start `limit` from the value of `limit`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:21:63 ]\n    │\n 21 │         loop(rest, limit, idx + 1, False, idx + 1, limit, acc2)\n    │                                                               ┬  \n    │                                                               ╰── \n────╯\n   = help: write `acc2:` to start `acc2` from the value of `acc2`\n\nerror[E1101]: expected `{`\n    ╭─[ src/lib.emel:21:64 ]\n    │\n 21 │         loop(rest, limit, idx + 1, False, idx + 1, limit, acc2)\n    │                                                                ┬  \n    │                                                                ╰── \n────╯\n\nerror[E1101]: expected lower name\n    ╭─[ src/lib.emel:25:17 ]\n    │\n 25 │             loop(rest, limit, idx + 1, True, open_start, rem - w, acc)\n    │                 ┬  \n    │                 ╰── \n────╯\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:25:22 ]\n    │\n 25 │             loop(rest, limit, idx + 1, True, open_start, rem - w, acc)\n    │                      ┬  \n    │                      ╰── \n────╯\n   = help: write `rest:` to start `rest` from the value of `rest`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:25:29 ]\n    │\n 25 │             loop(rest, limit, idx + 1, True, open_start, rem - w, acc)\n    │                             ┬  \n    │                             ╰── \n────╯\n   = help: write `limit:` to start `limit` from the value of `limit`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:25:35 ]\n    │\n 25 │             loop(rest, limit, idx + 1, True, open_start, rem - w, acc)\n    │                                   ┬  \n    │                                   ╰── \n────╯\n   = help: give it a name: `name: idx + 1`\n\nerror[E1101]: expected parameter name\n    ╭─[ src/lib.emel:25:40 ]\n    │\n 25 │             loop(rest, limit, idx + 1, True, open_start, rem - w, acc)\n    │                                        ──┬─  \n    │                                          ╰─── \n────╯\n   = help: give it a name: `name: True`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:25:56 ]\n    │\n 25 │             loop(rest, limit, idx + 1, True, open_start, rem - w, acc)\n    │                                                        ┬  \n    │                                                        ╰── \n────╯\n   = help: write `open_start:` to start `open_start` from the value of `open_start`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:25:62 ]\n    │\n 25 │             loop(rest, limit, idx + 1, True, open_start, rem - w, acc)\n    │                                                              ┬  \n    │                                                              ╰── \n────╯\n   = help: give it a name: `name: rem - w`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:25:70 ]\n    │\n 25 │             loop(rest, limit, idx + 1, True, open_start, rem - w, acc)\n    │                                                                      ┬  \n    │                                                                      ╰── \n────╯\n   = help: write `acc:` to start `acc` from the value of `acc`\n\nerror[E1101]: expected `{`\n    ╭─[ src/lib.emel:25:71 ]\n    │\n 25 │             loop(rest, limit, idx + 1, True, open_start, rem - w, acc)\n    │                                                                       ┬  \n    │                                                                       ╰── \n────╯\n\nerror[E1101]: expected lower name\n    ╭─[ src/lib.emel:28:17 ]\n    │\n 28 │             loop(rest, limit, idx + 1, True, idx, limit - w, acc1)\n    │                 ┬  \n    │                 ╰── \n────╯\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:28:22 ]\n    │\n 28 │             loop(rest, limit, idx + 1, True, idx, limit - w, acc1)\n    │                      ┬  \n    │                      ╰── \n────╯\n   = help: write `rest:` to start `rest` from the value of `rest`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:28:29 ]\n    │\n 28 │             loop(rest, limit, idx + 1, True, idx, limit - w, acc1)\n    │                             ┬  \n    │                             ╰── \n────╯\n   = help: write `limit:` to start `limit` from the value of `limit`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:28:35 ]\n    │\n 28 │             loop(rest, limit, idx + 1, True, idx, limit - w, acc1)\n    │                                   ┬  \n    │                                   ╰── \n────╯\n   = help: give it a name: `name: idx + 1`\n\nerror[E1101]: expected parameter name\n    ╭─[ src/lib.emel:28:40 ]\n    │\n 28 │             loop(rest, limit, idx + 1, True, idx, limit - w, acc1)\n    │                                        ──┬─  \n    │                                          ╰─── \n────╯\n   = help: give it a name: `name: True`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:28:49 ]\n    │\n 28 │             loop(rest, limit, idx + 1, True, idx, limit - w, acc1)\n    │                                                 ┬  \n    │                                                 ╰── \n────╯\n   = help: write `idx:` to start `idx` from the value of `idx`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:28:57 ]\n    │\n 28 │             loop(rest, limit, idx + 1, True, idx, limit - w, acc1)\n    │                                                         ┬  \n    │                                                         ╰── \n────╯\n   = help: give it a name: `name: limit - w`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:28:66 ]\n    │\n 28 │             loop(rest, limit, idx + 1, True, idx, limit - w, acc1)\n    │                                                                  ┬  \n    │                                                                  ╰── \n────╯\n   = help: write `acc1:` to start `acc1` from the value of `acc1`\n\nerror[E1101]: expected `{`\n    ╭─[ src/lib.emel:28:67 ]\n    │\n 28 │             loop(rest, limit, idx + 1, True, idx, limit - w, acc1)\n    │                                                                   ┬  \n    │                                                                   ╰── \n────╯\n\nerror[E1101]: expected lower name\n    ╭─[ src/lib.emel:31:15 ]\n    │\n 31 │           loop(rest, limit, idx + 1, True, idx, limit - w, acc)\n    │               ┬  \n    │               ╰── \n────╯\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:31:20 ]\n    │\n 31 │           loop(rest, limit, idx + 1, True, idx, limit - w, acc)\n    │                    ┬  \n    │                    ╰── \n────╯\n   = help: write `rest:` to start `rest` from the value of `rest`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:31:27 ]\n    │\n 31 │           loop(rest, limit, idx + 1, True, idx, limit - w, acc)\n    │                           ┬  \n    │                           ╰── \n────╯\n   = help: write `limit:` to start `limit` from the value of `limit`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:31:33 ]\n    │\n 31 │           loop(rest, limit, idx + 1, True, idx, limit - w, acc)\n    │                                 ┬  \n    │                                 ╰── \n────╯\n   = help: give it a name: `name: idx + 1`\n\nerror[E1101]: expected parameter name\n    ╭─[ src/lib.emel:31:38 ]\n    │\n 31 │           loop(rest, limit, idx + 1, True, idx, limit - w, acc)\n    │                                      ──┬─  \n    │                                        ╰─── \n────╯\n   = help: give it a name: `name: True`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:31:47 ]\n    │\n 31 │           loop(rest, limit, idx + 1, True, idx, limit - w, acc)\n    │                                               ┬  \n    │                                               ╰── \n────╯\n   = help: write `idx:` to start `idx` from the value of `idx`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:31:55 ]\n    │\n 31 │           loop(rest, limit, idx + 1, True, idx, limit - w, acc)\n    │                                                       ┬  \n    │                                                       ╰── \n────╯\n   = help: give it a name: `name: limit - w`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:31:63 ]\n    │\n 31 │           loop(rest, limit, idx + 1, True, idx, limit - w, acc)\n    │                                                               ┬  \n    │                                                               ╰── \n────╯\n   = help: write `acc:` to start `acc` from the value of `acc`\n\nerror[E1101]: expected `{`\n    ╭─[ src/lib.emel:31:64 ]\n    │\n 31 │           loop(rest, limit, idx + 1, True, idx, limit - w, acc)\n    │                                                                ┬  \n    │                                                                ╰── \n────╯\n\nerror[E1101]: expected lower name\n    ╭─[ src/lib.emel:42:9 ]\n    │\n 42 │     loop(weights, limit, 0, False, 0, limit, [])\n    │         ┬  \n    │         ╰── \n────╯\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:42:17 ]\n    │\n 42 │     loop(weights, limit, 0, False, 0, limit, [])\n    │                 ┬  \n    │                 ╰── \n────╯\n   = help: write `weights:` to start `weights` from the value of `weights`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:42:24 ]\n    │\n 42 │     loop(weights, limit, 0, False, 0, limit, [])\n    │                        ┬  \n    │                        ╰── \n────╯\n   = help: write `limit:` to start `limit` from the value of `limit`\n\nerror[E1101]: expected parameter name\n    ╭─[ src/lib.emel:42:26 ]\n    │\n 42 │     loop(weights, limit, 0, False, 0, limit, [])\n    │                          ┬  \n    │                          ╰── \n────╯\n   = help: give it a name: `name: 0`\n\nerror[E1101]: expected parameter name\n    ╭─[ src/lib.emel:42:29 ]\n    │\n 42 │     loop(weights, limit, 0, False, 0, limit, [])\n    │                             ──┬──  \n    │                               ╰──── \n────╯\n   = help: give it a name: `name: False`\n\nerror[E1101]: expected parameter name\n    ╭─[ src/lib.emel:42:36 ]\n    │\n 42 │     loop(weights, limit, 0, False, 0, limit, [])\n    │                                    ┬  \n    │                                    ╰── \n────╯\n   = help: give it a name: `name: 0`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:42:44 ]\n    │\n 42 │     loop(weights, limit, 0, False, 0, limit, [])\n    │                                            ┬  \n    │                                            ╰── \n────╯\n   = help: write `limit:` to start `limit` from the value of `limit`\n\nerror[E1101]: expected parameter name\n    ╭─[ src/lib.emel:42:46 ]\n    │\n 42 │     loop(weights, limit, 0, False, 0, limit, [])\n    │                                              ─┬  \n    │                                               ╰── \n────╯\n   = help: give it a name: `name: []`\n\nerror[E1101]: expected `{`\n    ╭─[ src/lib.emel:42:49 ]\n    │\n 42 │     loop(weights, limit, 0, False, 0, limit, [])\n    │                                                 ┬  \n    │                                                 ╰── \n────╯\n\n46 errors",
+          "feedback_chars": 12860,
+          "error_codes": [
+            "E1101"
+          ],
+          "code": "import Data.{InvalidSize}\n\nfn loop(\n  xs: List[Int],\n  limit: Int,\n  idx: Int,\n  has_open: Bool,\n  open_start: Int,\n  rem: Int,\n  acc: List[(Int, Int)],\n) -> List[(Int, Int)] {\n  xs match {\n    [] -> {\n      final_acc = if has_open { [(open_start, idx), ..acc] } else { acc }\n      List.reverse(final_acc)\n    }\n    [w, ..rest] -> {\n      if w > limit {\n        acc1 = if has_open { [(open_start, idx), ..acc] } else { acc }\n        acc2 = [(idx, idx + 1), ..acc1]\n        loop(rest, limit, idx + 1, False, idx + 1, limit, acc2)\n      } else {\n        if has_open {\n          if w <= rem {\n            loop(rest, limit, idx + 1, True, open_start, rem - w, acc)\n          } else {\n            acc1 = [(open_start, idx), ..acc]\n            loop(rest, limit, idx + 1, True, idx, limit - w, acc1)\n          }\n        } else {\n          loop(rest, limit, idx + 1, True, idx, limit - w, acc)\n        }\n      }\n    }\n  }\n}\n\npub fn split_by_weight(weights: List[Int], limit: Int) -> List[(Int, Int)] fails InvalidSize {\n  if limit <= 0 {\n    fail InvalidSize(size: limit)\n  } else {\n    loop(weights, limit, 0, False, 0, limit, [])\n  }\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data.{InvalidSize}\n\nfn collect_ranges(\n  xs: List[Int],\n  limit: Int,\n  idx: Int,\n  open_start: Int,\n  rem: Int,\n  acc: List[(Int, Int)],\n) -> List[(Int, Int)] {\n  xs match {\n    [] -> {\n      final_acc = if open_start < idx { [(open_start, idx), ..acc] } else { acc }\n      List.reverse(final_acc)\n    }\n    [w, ..rest] -> {\n      if w > limit {\n        acc1 = if open_start < idx { [(open_start, idx), ..acc] } else { acc }\n        acc2 = [(idx, idx + 1), ..acc1]\n        collect_ranges(rest, limit, idx + 1, idx + 1, limit, acc2)\n      } else {\n        if open_start < idx {\n          if w <= rem {\n            collect_ranges(rest, limit, idx + 1, open_start, rem - w, acc)\n          } else {\n            acc1 = [(open_start, idx), ..acc]\n            collect_ranges(rest, limit, idx + 1, idx, limit - w, acc1)\n          }\n        } else {\n          collect_ranges(rest, limit, idx + 1, idx, limit - w, acc)\n        }\n      }\n    }\n  }\n}\n\npub fn split_by_weight(weights: List[Int], limit: Int) -> List[(Int, Int)] fails InvalidSize {\n  if limit <= 0 {\n    fail InvalidSize(size: limit)\n  } else {\n    collect_ranges(weights, limit, 0, 0, limit, [])\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "split_by_weight",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "src/lib.emel:3:4 E1101 expected lower name\nsrc/lib.emel:24:13 E1101 expected lower name\nsrc/lib.emel:24:18 E1101 expected `:`\nhelp: write `rest:` to start `rest` from the value of `rest`\n+44 more",
+          "feedback_chars": 195,
+          "error_codes": [
+            "E1101",
+            "E2101"
+          ],
+          "code": "import Data.{InvalidSize}\n\nfn loop(\n  xs: List[Int],\n  limit: Int,\n  idx: Int,\n  start: Int,\n  cur_sum: Int,\n  has_open: Bool,\n  acc: List[(Int, Int)]\n) -> List[(Int, Int)] {\n  xs match {\n    [] -> {\n      if has_open {\n        List.reverse([(start, idx), ..acc])\n      } else {\n        List.reverse(acc)\n      }\n    }\n    [w, ..rest] -> {\n      if w > limit {\n        acc1 = if has_open { [(start, idx), ..acc] } else { acc }\n        acc2 = [(idx, idx + 1), ..acc1]\n        loop(rest, limit, idx + 1, idx + 1, 0, false, acc2)\n      } else {\n        if has_open {\n          if w <= limit - cur_sum {\n            loop(rest, limit, idx + 1, start, cur_sum + w, true, acc)\n          } else {\n            loop(rest, limit, idx + 1, idx, w, true, [(start, idx), ..acc])\n          }\n        } else {\n          loop(rest, limit, idx + 1, idx, w, true, acc)\n        }\n      }\n    }\n  }\n}\n\npub fn split_by_weight(weights: List[Int], limit: Int) -> List[(Int, Int)] fails InvalidSize {\n  if limit <= 0 {\n    fail InvalidSize(size: limit)\n  } else {\n    loop(weights, limit, 0, 0, 0, false, [])\n  }\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data.{InvalidSize}\n\nfn split_step(\n  xs: List[Int],\n  limit: Int,\n  idx: Int,\n  start: Int,\n  cur_sum: Int,\n  acc: List[(Int, Int)]\n) -> List[(Int, Int)] {\n  xs match {\n    [] -> {\n      if start < idx {\n        List.reverse([(start, idx), ..acc])\n      } else {\n        List.reverse(acc)\n      }\n    }\n    [w, ..rest] -> {\n      if w > limit {\n        acc1 = if start < idx { [(start, idx), ..acc] } else { acc }\n        acc2 = [(idx, idx + 1), ..acc1]\n        split_step(rest, limit, idx + 1, idx + 1, 0, acc2)\n      } else {\n        if start < idx {\n          if w <= limit - cur_sum {\n            split_step(rest, limit, idx + 1, start, cur_sum + w, acc)\n          } else {\n            split_step(rest, limit, idx + 1, idx, w, [(start, idx), ..acc])\n          }\n        } else {\n          split_step(rest, limit, idx + 1, idx, w, acc)\n        }\n      }\n    }\n  }\n}\n\npub fn split_by_weight(weights: List[Int], limit: Int) -> List[(Int, Int)] fails InvalidSize {\n  if limit <= 0 {\n    fail InvalidSize(size: limit)\n  } else {\n    split_step(weights, limit, 0, 0, 0, [])\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "equal_splits",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data.{InvalidLength, InvalidSize}\n\nfn build_splits(remaining: Int, upper: Int, base: Int, extra: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n  if remaining <= 0 {\n    acc\n  } else {\n    idx = remaining - 1\n    width = if idx < extra { base + 1 } else { base }\n    lower = upper - width\n    pair = (lower, upper)\n    build_splits(idx, lower, base, extra, [pair, ..acc])\n  }\n}\n\npub fn equal_splits(length: Int, parts: Int) -> List[(Int, Int)] fails InvalidSize | InvalidLength {\n  if parts <= 0 {\n    fail InvalidSize(size: parts)\n  } else {\n    if length < 0 {\n      fail InvalidLength(length:)\n    } else {\n      if length == 0 {\n        []\n      } else {\n        count = if length < parts { length } else { parts }\n        base = length / parts\n        extra = length % parts\n        build_splits(count, length, base, extra, [])\n      }\n    }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "equal_splits",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data.{InvalidLength, InvalidSize}\n\nfn build_ranges(\n  idx: Int,\n  count: Int,\n  pos: Int,\n  base: Int,\n  rem: Int,\n  acc: List[(Int, Int)],\n) -> List[(Int, Int)] {\n  if idx == count {\n    List.reverse(acc)\n  } else {\n    width = if idx < rem { base + 1 } else { base }\n    next_pos = pos + width\n    build_ranges(idx + 1, count, next_pos, base, rem, [(pos, next_pos), ..acc])\n  }\n}\n\npub fn equal_splits(length: Int, parts: Int) -> List[(Int, Int)] fails InvalidSize | InvalidLength {\n  if parts <= 0 {\n    fail InvalidSize(size: parts)\n  } else if length < 0 {\n    fail InvalidLength(length:)\n  } else if length == 0 {\n    []\n  } else {\n    count = Int.min(length, parts)\n    base = length / parts\n    rem = length % parts\n    build_ranges(0, count, 0, base, rem, [])\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "run_ranges",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "fn collect_runs(\n  xs: List[Int],\n  current_val: Int,\n  run_start: Int,\n  index: Int,\n  acc: List[(Int, Int)],\n) -> List[(Int, Int)] {\n  xs match {\n    [] -> List.reverse([(run_start, index), ..acc])\n    [head, ..tail] -> {\n      if head == current_val {\n        collect_runs(tail, current_val, run_start, index + 1, acc)\n      } else {\n        collect_runs(tail, head, index, index + 1, [(run_start, index), ..acc])\n      }\n    }\n  }\n}\n\npub fn run_ranges(xs: List[Int]) -> List[(Int, Int)] {\n  xs match {\n    [] -> []\n    [head, ..tail] -> collect_runs(tail, head, 0, 1, [])\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "run_ranges",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "fn collect_runs(\n  xs: List[Int],\n  current_val: Int,\n  run_start: Int,\n  idx: Int,\n  acc: List[(Int, Int)],\n) -> List[(Int, Int)] {\n  xs match {\n    [] -> List.reverse([(run_start, idx), ..acc])\n    [x, ..rest] -> {\n      if x == current_val {\n        collect_runs(rest, current_val, run_start, idx + 1, acc)\n      } else {\n        collect_runs(rest, x, idx, idx + 1, [(run_start, idx), ..acc])\n      }\n    }\n  }\n}\n\npub fn run_ranges(xs: List[Int]) -> List[(Int, Int)] {\n  xs match {\n    [] -> []\n    [first, ..rest] -> collect_runs(rest, first, 0, 1, [])\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "partition_sums",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data.{EmptyRange, InvalidLength, InvalidRange, RangeGap, RangeOverlap}\nimport Std.Array.{Array}\n\nfn drop_n(xs: List[Int], n: Int) -> List[Int] {\n  if n <= 0 {\n    xs\n  } else {\n    xs match {\n      [] -> []\n      [_, ..rest] -> drop_n(rest, n - 1)\n    }\n  }\n}\n\nfn sum_take(xs: List[Int], count: Int, acc: Int) -> Int {\n  if count <= 0 {\n    acc\n  } else {\n    xs match {\n      [] -> acc\n      [x, ..rest] -> sum_take(rest, count - 1, acc + x)\n    }\n  }\n}\n\nfn slice_sum(xs: List[Int], from: Int, to: Int) -> Int {\n  sum_take(drop_n(xs, from), to - from, 0)\n}\n\npub fn partition_sums(a: Array[Int], spans: List[(Int, Int)]) -> List[Int] fails InvalidLength | InvalidRange | EmptyRange | RangeGap | RangeOverlap {\n  _checked = Data.check_ranges(spans, Array.size(a))\n  xs = Array.to_list(a)\n  List.map(spans, |(from, to)| slice_sum(xs, from, to))\n}"
+        }
+      ]
+    },
+    {
+      "task": "partition_sums",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "src/lib.emel:5:8 E2004 undefined module `Std.List`",
+          "feedback_chars": 50,
+          "error_codes": [
+            "E2004"
+          ],
+          "code": "import Data\nimport Data.{EmptyRange, InvalidLength, InvalidRange, RangeGap, RangeOverlap}\nimport Std.Array\nimport Std.Array.{Array}\nimport Std.List\n\npub fn partition_sums(a: Array[Int], spans: List[(Int, Int)]) -> List[Int] fails InvalidLength | InvalidRange | EmptyRange | RangeGap | RangeOverlap {\n  Data.check_ranges(spans, Array.size(a))\n  List.map(spans, |(from, to)| {\n    Array.fold(Array.slice(a, from, to), 0, |acc, x| acc + x)\n  })\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data\nimport Data.{EmptyRange, InvalidLength, InvalidRange, RangeGap, RangeOverlap}\nimport Std.Array\nimport Std.Array.{Array}\n\npub fn partition_sums(a: Array[Int], spans: List[(Int, Int)]) -> List[Int] fails InvalidLength | InvalidRange | EmptyRange | RangeGap | RangeOverlap {\n  Data.check_ranges(spans, Array.size(a))\n  List.map(spans, |(from, to)| {\n    Array.fold(Array.slice(a, from, to), 0, |acc, x| acc + x)\n  })\n}"
+        }
+      ]
+    },
+    {
+      "task": "jsonl_chunk_totals",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data\nimport Data.{InvalidSize}\nimport Data.JsonLines\nimport Data.JsonLines.{LineDecode, LineSyntax}\n\npub fn jsonl_chunk_totals(text: String, size: Int) -> List[Int] fails LineSyntax | LineDecode | InvalidSize {\n  nums: List[Int] = JsonLines.decode(text)\n  batches = Data.chunks(nums, size)\n  List.map(batches, |chunk| List.fold(chunk, 0, |acc, x| acc + x))\n}"
+        }
+      ]
+    },
+    {
+      "task": "jsonl_chunk_totals",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data\nimport Data.{InvalidSize}\nimport Data.JsonLines\nimport Data.JsonLines.{LineDecode, LineSyntax}\n\npub fn jsonl_chunk_totals(text: String, size: Int) -> List[Int] fails LineSyntax | LineDecode | InvalidSize {\n  nums: List[Int] = JsonLines.decode(text)\n  batches = Data.chunks(nums, size)\n  List.map(batches, |batch| List.fold(batch, 0, |acc, x| acc + x))\n}"
+        }
+      ]
+    },
+    {
+      "task": "grid_row_sums",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "error[E2004]: undefined module `Std.List`\n   ╭─[ src/lib.emel:3:8 ]\n   │\n 3 │ import Std.List\n   │        ────┬───  \n   │            ╰───── \n───╯\n\nerror[E2102]: module `Grid` has no `row_offset`\n    ╭─[ src/lib.emel:23:22 ]\n    │\n 23 │     start_idx = Grid.row_offset(rows, cols, row)\n    │                      ─────┬────  \n    │                           ╰────── \n────╯\n\nwarning[W3201]: no error is raised here\n    ╭─[ src/lib.emel:13:7 ]\n    │\n 13 │       _ -> fail InvalidRange(start: idx, end: end_idx)\n    │       ┬  \n    │       ╰── \n────╯\n\nerror[E3103]: no parameter named `start` in `InvalidRange`\n    ╭─[ src/lib.emel:13:30 ]\n    │\n 13 │       _ -> fail InvalidRange(start: idx, end: end_idx)\n    │                              ──┬──  \n    │                                ╰──── \n────╯\n\nerror[E3103]: no parameter named `end` in `InvalidRange`\n    ╭─[ src/lib.emel:13:42 ]\n    │\n 13 │       _ -> fail InvalidRange(start: idx, end: end_idx)\n    │                                          ─┬─  \n    │                                           ╰─── \n────╯\n\nerror[E3001]: type mismatch: expected `Int`, found `Option[Int]`\n    ╭─[ src/lib.emel:15:46 ]\n    │\n 15 │     sum_range(cells, idx + 1, end_idx, acc + val)\n    │                                              ─┬─  \n    │                                               ╰─── \n────╯\n\n5 errors, 1 warning",
+          "feedback_chars": 1361,
+          "error_codes": [
+            "E2004",
+            "E2102",
+            "E3103",
+            "E3001"
+          ],
+          "code": "import Std.Array\nimport Std.Array.{Array}\nimport Std.List\nimport Data.{InvalidRange}\nimport Grid\nimport Grid.{InvalidRow, InvalidShape, WrongLength}\n\nfn sum_range(cells: Array[Int], idx: Int, end_idx: Int, acc: Int) -> Int fails InvalidRange {\n  if idx >= end_idx {\n    acc\n  } else {\n    val = Array.get(cells, idx) escape {\n      _ -> fail InvalidRange(start: idx, end: end_idx)\n    }\n    sum_range(cells, idx + 1, end_idx, acc + val)\n  }\n}\n\nfn collect_rows(cells: Array[Int], rows: Int, cols: Int, row: Int, acc: List[Int]) -> List[Int] fails InvalidShape | InvalidRow | InvalidRange {\n  if row >= rows {\n    List.reverse(acc)\n  } else {\n    start_idx = Grid.row_offset(rows, cols, row)\n    row_sum = sum_range(cells, start_idx, start_idx + cols, 0)\n    collect_rows(cells, rows, cols, row + 1, [row_sum, ..acc])\n  }\n}\n\npub fn grid_row_sums(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidRow | InvalidRange {\n  expected = Grid.size(rows, cols)\n  actual = Array.size(cells)\n  if actual != expected {\n    fail WrongLength(expected:, actual:)\n  } else {\n    collect_rows(cells, rows, cols, 0, [])\n  }\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "error[E2102]: module `Grid` has no `row`\n    ╭─[ src/lib.emel:18:21 ]\n    │\n 18 │     row_vals = Grid.row(cells, rows, cols, row)\n    │                     ─┬─  \n    │                      ╰─── \n────╯\n\n1 error",
+          "feedback_chars": 209,
+          "error_codes": [
+            "E2102"
+          ],
+          "code": "import Std.Array\nimport Std.Array.{Array}\nimport Data.{InvalidRange}\nimport Grid\nimport Grid.{InvalidRow, InvalidShape, WrongLength}\n\nfn sum_list(xs: List[Int], acc: Int) -> Int {\n  xs match {\n    [] -> acc\n    [h, ..t] -> sum_list(t, acc + h)\n  }\n}\n\nfn collect_rows(cells: Array[Int], rows: Int, cols: Int, row: Int, acc: List[Int]) -> List[Int] fails InvalidShape | InvalidRow | InvalidRange {\n  if row >= rows {\n    List.reverse(acc)\n  } else {\n    row_vals = Grid.row(cells, rows, cols, row)\n    row_sum = sum_list(row_vals, 0)\n    collect_rows(cells, rows, cols, row + 1, [row_sum, ..acc])\n  }\n}\n\npub fn grid_row_sums(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidRow | InvalidRange {\n  expected = Grid.size(rows, cols)\n  actual = Array.size(cells)\n  if actual != expected {\n    fail WrongLength(expected:, actual:)\n  } else {\n    collect_rows(cells, rows, cols, 0, [])\n  }\n}"
+        },
+        {
+          "attempt": 3,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "error[E1102]: expected expression\n   ╭─[ src/lib.emel:2:1 ]\n   │\n 2 │ ...\n   │ ─┬  \n   │  ╰── \n───╯\n\nerror[E1109]: expected newline or `}` after statement\n   ╭─[ src/lib.emel:2:3 ]\n   │\n 2 │ ...\n   │   ┬  \n   │   ╰── \n───╯\n\nerror[E1101]: expected `}`\n   ╭─[ src/lib.emel:3:1 ]\n   │\n 3 │ pub fn grid_row_sums(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidRow | InvalidRange {\n   │ ─┬─  \n   │  ╰─── \n───╯\n\nerror[E1101]: expected `}`\n   ╭─[ src/lib.emel:3:139 ]\n   │\n 3 │ pub fn grid_row_sums(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidRow | InvalidRange {\n   │                                                                                                                                           │ \n   │                                                                                                                                           ╰─ \n───╯\n\nerror[E2101]: cannot find type `Array` in this scope\n   ╭─[ src/lib.emel:1:24 ]\n   │\n 1 │ fn collect_rows(cells: Array[Int], rows: Int, cols: Int, row: Int, acc: List[Int]) -> List[Int] fails InvalidShape | InvalidRow | InvalidRange {\n   │                        ──┬──  \n   │                          ╰──── \n───╯\n\nerror[E2101]: cannot find error `InvalidShape` in this scope\n   ╭─[ src/lib.emel:1:103 ]\n   │\n 1 │ fn collect_rows(cells: Array[Int], rows: Int, cols: Int, row: Int, acc: List[Int]) -> List[Int] fails InvalidShape | InvalidRow | InvalidRange {\n   │                                                                                                       ──────┬─────  \n   │                                                                                                             ╰─────── \n───╯\n\nerror[E2101]: cannot find error `InvalidRow` in this scope\n   ╭─[ src/lib.emel:1:118 ]\n   │\n 1 │ fn collect_rows(cells: Array[Int], rows: Int, cols: Int, row: Int, acc: List[Int]) -> List[Int] fails InvalidShape | InvalidRow | InvalidRange {\n   │                                                                                                                      ─────┬────  \n   │                                                                                                                           ╰────── \n───╯\n\nerror[E2101]: cannot find error `InvalidRange` in this scope\n   ╭─[ src/lib.emel:1:131 ]\n   │\n 1 │ fn collect_rows(cells: Array[Int], rows: Int, cols: Int, row: Int, acc: List[Int]) -> List[Int] fails InvalidShape | InvalidRow | InvalidRange {\n   │                                                                                                                                   ──────┬─────  \n   │                                                                                                                                         ╰─────── \n───╯\n\nerror[E2101]: cannot find type `Array` in this scope\n   ╭─[ src/lib.emel:3:29 ]\n   │\n 3 │ pub fn grid_row_sums(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidRow | InvalidRange {\n   │                             ──┬──  \n   │                               ╰──── \n───╯\n\nerror[E2101]: cannot find error `InvalidShape` in this scope\n   ╭─[ src/lib.emel:3:82 ]\n   │\n 3 │ pub fn grid_row_sums(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidRow | InvalidRange {\n   │                                                                                  ──────┬─────  \n   │                                                                                        ╰─────── \n───╯\n\nerror[E2101]: cannot find error `WrongLength` in this scope\n   ╭─[ src/lib.emel:3:97 ]\n   │\n 3 │ pub fn grid_row_sums(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidRow | InvalidRange {\n   │                                                                                                 ─────┬─────  \n   │                                                                                                      ╰─────── \n───╯\n\nerror[E2101]: cannot find error `InvalidRow` in this scope\n   ╭─[ src/lib.emel:3:111 ]\n   │\n 3 │ pub fn grid_row_sums(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidRow | InvalidRange {\n   │                                                                                                               ─────┬────  \n   │                                                                                                                    ╰────── \n───╯\n\nerror[E2101]: cannot find error `InvalidRange` in this scope\n   ╭─[ src/lib.emel:3:124 ]\n   │\n 3 │ pub fn grid_row_sums(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidRow | InvalidRange {\n   │                                                                                                                            ──────┬─────  \n   │                                                                                                                                  ╰─────── \n───╯\n\nerror[E3001]: type mismatch: expected `List[Int]`, found `()`\n   ╭─[ src/lib.emel:1:144 ]\n   │\n 1 │ ╭─▶ fn collect_rows(cells: Array[Int], rows: Int, cols: Int, row: Int, acc: List[Int]) -> List[Int] fails InvalidShape | InvalidRow | InvalidRange {\n 2 │ ├─▶ ...\n   │ │         \n   │ ╰───────── \n───╯\n\nerror[E3001]: type mismatch: expected `List[Int]`, found `()`\n   ╭─[ src/lib.emel:3:137 ]\n   │\n 3 │ pub fn grid_row_sums(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidRow | InvalidRange {\n   │                                                                                                                                         ─┬  \n   │                                                                                                                                          ╰── \n───╯\n\n15 errors",
+          "feedback_chars": 5944,
+          "error_codes": [
+            "E1102",
+            "E1109",
+            "E1101",
+            "E2101",
+            "E3001"
+          ],
+          "code": "fn collect_rows(cells: Array[Int], rows: Int, cols: Int, row: Int, acc: List[Int]) -> List[Int] fails InvalidShape | InvalidRow | InvalidRange {\n...\npub fn grid_row_sums(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidRow | InvalidRange {"
+        }
+      ]
+    },
+    {
+      "task": "grid_row_sums",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Std.Array\nimport Std.Array.{Array}\nimport Data\nimport Data.{InvalidRange}\nimport Grid\nimport Grid.{InvalidRow, InvalidShape, WrongLength}\n\nfn sum_rows(\n  cells: Array[Int],\n  rows: Int,\n  cols: Int,\n  row: Int,\n  acc: List[Int]\n) -> List[Int] fails InvalidShape | InvalidRow | InvalidRange {\n  if row == rows {\n    List.reverse(acc)\n  } else {\n    (from, to) = Grid.row_range(rows, cols, row)\n    slice = Data.slice_exact(cells, from, to)\n    row_sum = Array.fold(slice, 0, |sum, x| sum + x)\n    sum_rows(cells, rows, cols, row + 1, [row_sum, ..acc])\n  }\n}\n\npub fn grid_row_sums(cells: Array[Int], rows: Int, cols: Int) -> List[Int] fails InvalidShape | WrongLength | InvalidRow | InvalidRange {\n  expected = Grid.size(rows, cols)\n  actual = Array.size(cells)\n  if actual != expected {\n    fail WrongLength(expected:, actual:)\n  } else {\n    sum_rows(cells, rows, cols, 0, [])\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "grid_transpose_flat",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "error[E2004]: undefined module `Std.List`\n   ╭─[ src/lib.emel:5:8 ]\n   │\n 5 │ import Std.List\n   │        ────┬───  \n   │            ╰───── \n───╯\n\nerror[E3201]: error `WrongLength` is not declared in `fails`\n    ╭─[ src/lib.emel:19:11 ]\n    │\n 19 │     val = Grid.get(cells, rows, cols, r, c)\n    │           ────────────────┬────────────────  \n    │                           ╰────────────────── \n────╯\n   = help: add it to `fails` or handle it with `escape`\n\n2 errors",
+          "feedback_chars": 469,
+          "error_codes": [
+            "E2004",
+            "E3201"
+          ],
+          "code": "import Grid\nimport Grid.{InvalidCell, InvalidIndex, InvalidShape, WrongLength}\nimport Std.Array\nimport Std.Array.{Array}\nimport Std.List\n\nfn transpose_loop(\n  cells: Array[Int],\n  rows: Int,\n  cols: Int,\n  total: Int,\n  k: Int,\n  acc: List[Int]\n) -> List[Int] fails InvalidShape | InvalidIndex | InvalidCell {\n  if k >= total {\n    List.reverse(acc)\n  } else {\n    (c, r) = Grid.position(cols, rows, k)\n    val = Grid.get(cells, rows, cols, r, c)\n    transpose_loop(cells, rows, cols, total, k + 1, [val, ..acc])\n  }\n}\n\npub fn grid_transpose_flat(\n  cells: Array[Int],\n  rows: Int,\n  cols: Int\n) -> List[Int] fails InvalidShape | WrongLength | InvalidIndex | InvalidCell {\n  expected = Grid.size(rows, cols)\n  actual = Array.size(cells)\n  if actual != expected {\n    fail WrongLength(expected:, actual:)\n  } else if rows == 0 || cols == 0 {\n    []\n  } else {\n    transpose_loop(cells, rows, cols, expected, 0, [])\n  }\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Grid\nimport Grid.{InvalidCell, InvalidIndex, InvalidShape, WrongLength}\nimport Std.Array\nimport Std.Array.{Array}\n\nfn transpose_loop(\n  cells: Array[Int],\n  rows: Int,\n  cols: Int,\n  total: Int,\n  k: Int,\n  acc: List[Int]\n) -> List[Int] fails InvalidShape | WrongLength | InvalidIndex | InvalidCell {\n  if k >= total {\n    List.reverse(acc)\n  } else {\n    (c, r) = Grid.position(cols, rows, k)\n    val = Grid.get(cells, rows, cols, r, c)\n    transpose_loop(cells, rows, cols, total, k + 1, [val, ..acc])\n  }\n}\n\npub fn grid_transpose_flat(\n  cells: Array[Int],\n  rows: Int,\n  cols: Int\n) -> List[Int] fails InvalidShape | WrongLength | InvalidIndex | InvalidCell {\n  expected = Grid.size(rows, cols)\n  actual = Array.size(cells)\n  if actual != expected {\n    fail WrongLength(expected:, actual:)\n  } else if rows == 0 || cols == 0 {\n    []\n  } else {\n    transpose_loop(cells, rows, cols, expected, 0, [])\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "grid_transpose_flat",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "src/lib.emel:5:8 E2004 undefined module `Std.List`",
+          "feedback_chars": 50,
+          "error_codes": [
+            "E2004"
+          ],
+          "code": "import Grid\nimport Grid.{InvalidCell, InvalidIndex, InvalidShape, WrongLength}\nimport Std.Array\nimport Std.Array.{Array}\nimport Std.List\n\nfn transpose_loop(\n  cells: Array[Int],\n  rows: Int,\n  cols: Int,\n  total: Int,\n  k: Int,\n  acc: List[Int],\n) -> List[Int] fails InvalidShape | WrongLength | InvalidIndex | InvalidCell {\n  if k >= total {\n    List.reverse(acc)\n  } else {\n    (c, r) = Grid.position(cols, rows, k)\n    v = Grid.get(cells, rows, cols, r, c)\n    transpose_loop(cells, rows, cols, total, k + 1, [v, ..acc])\n  }\n}\n\npub fn grid_transpose_flat(\n  cells: Array[Int],\n  rows: Int,\n  cols: Int,\n) -> List[Int] fails InvalidShape | WrongLength | InvalidIndex | InvalidCell {\n  expected = Grid.size(rows, cols)\n  actual = Array.size(cells)\n  if actual != expected {\n    fail WrongLength(expected:, actual:)\n  } else {\n    if rows == 0 || cols == 0 {\n      []\n    } else {\n      transpose_loop(cells, rows, cols, expected, 0, [])\n    }\n  }\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Grid\nimport Grid.{InvalidCell, InvalidIndex, InvalidShape, WrongLength}\nimport Std.Array\nimport Std.Array.{Array}\n\nfn transpose_loop(\n  cells: Array[Int],\n  rows: Int,\n  cols: Int,\n  total: Int,\n  k: Int,\n  acc: List[Int],\n) -> List[Int] fails InvalidShape | WrongLength | InvalidIndex | InvalidCell {\n  if k >= total {\n    List.reverse(acc)\n  } else {\n    (c, r) = Grid.position(cols, rows, k)\n    v = Grid.get(cells, rows, cols, r, c)\n    transpose_loop(cells, rows, cols, total, k + 1, [v, ..acc])\n  }\n}\n\npub fn grid_transpose_flat(\n  cells: Array[Int],\n  rows: Int,\n  cols: Int,\n) -> List[Int] fails InvalidShape | WrongLength | InvalidIndex | InvalidCell {\n  expected = Grid.size(rows, cols)\n  actual = Array.size(cells)\n  if actual != expected {\n    fail WrongLength(expected:, actual:)\n  } else {\n    if rows == 0 || cols == 0 {\n      []\n    } else {\n      transpose_loop(cells, rows, cols, expected, 0, [])\n    }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "jsonl_unique_counts",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data\nimport Data.JsonLines\nimport Data.JsonLines.{LineDecode, LineSyntax}\nimport Std.Map\n\npub fn jsonl_unique_counts(text: String) -> List[(String, Int)] fails LineSyntax | LineDecode {\n  xs: List[String] = JsonLines.decode(text)\n  freq = Data.counts(xs)\n  uniq = Data.unique(xs)\n  List.map(uniq, |s| {\n    n = Map.get(freq, s) match {\n      Some(c) -> c\n      None -> 0\n    }\n    (s, n)\n  })\n}"
+        }
+      ]
+    },
+    {
+      "task": "jsonl_unique_counts",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "import Data\nimport Data.JsonLines\nimport Data.JsonLines.{LineDecode, LineSyntax}\nimport Std.Map\n\npub fn jsonl_unique_counts(text: String) -> List[(String, Int)] fails LineSyntax | LineDecode {\n  xs: List[String] = JsonLines.decode(text)\n  freq = Data.counts(xs)\n  uniq = Data.unique(xs)\n  List.map(uniq, |s| {\n    n = Map.get(freq, s) match {\n      Some(c) -> c\n      None -> 0\n    }\n    (s, n)\n  })\n}"
+        }
+      ]
+    },
+    {
+      "task": "partition_by_breaks",
+      "mode": "baseline",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "compile",
+          "compile_ok": false,
+          "public_ok": false,
+          "hidden_ok": false,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "error[E1101]: expected lower name\n   ╭─[ src/lib.emel:1:4 ]\n   │\n 1 │ fn loop(xs: List[Int], marker: Int, start: Int, idx: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n   │    ──┬─  \n   │      ╰─── \n───╯\n\nerror[E1101]: expected lower name\n   ╭─[ src/lib.emel:6:13 ]\n   │\n 6 │         loop(rest, marker, idx, idx + 1, [(start, idx), ..acc])\n   │             ┬  \n   │             ╰── \n───╯\n\nerror[E1101]: expected `:`\n   ╭─[ src/lib.emel:6:18 ]\n   │\n 6 │         loop(rest, marker, idx, idx + 1, [(start, idx), ..acc])\n   │                  ┬  \n   │                  ╰── \n───╯\n   = help: write `rest:` to start `rest` from the value of `rest`\n\nerror[E1101]: expected `:`\n   ╭─[ src/lib.emel:6:26 ]\n   │\n 6 │         loop(rest, marker, idx, idx + 1, [(start, idx), ..acc])\n   │                          ┬  \n   │                          ╰── \n───╯\n   = help: write `marker:` to start `marker` from the value of `marker`\n\nerror[E1101]: expected `:`\n   ╭─[ src/lib.emel:6:31 ]\n   │\n 6 │         loop(rest, marker, idx, idx + 1, [(start, idx), ..acc])\n   │                               ┬  \n   │                               ╰── \n───╯\n   = help: write `idx:` to start `idx` from the value of `idx`\n\nerror[E1101]: expected `:`\n   ╭─[ src/lib.emel:6:37 ]\n   │\n 6 │         loop(rest, marker, idx, idx + 1, [(start, idx), ..acc])\n   │                                     ┬  \n   │                                     ╰── \n───╯\n   = help: give it a name: `name: idx + 1`\n\nerror[E1101]: expected parameter name\n   ╭─[ src/lib.emel:6:42 ]\n   │\n 6 │         loop(rest, marker, idx, idx + 1, [(start, idx), ..acc])\n   │                                          ──────────┬──────────  \n   │                                                    ╰──────────── \n───╯\n   = help: give it a name: `name: [(start, idx), ..acc]`\n\nerror[E1101]: expected `{`\n   ╭─[ src/lib.emel:6:64 ]\n   │\n 6 │         loop(rest, marker, idx, idx + 1, [(start, idx), ..acc])\n   │                                                                ┬  \n   │                                                                ╰── \n───╯\n\nerror[E1101]: expected lower name\n   ╭─[ src/lib.emel:8:13 ]\n   │\n 8 │         loop(rest, marker, start, idx + 1, acc)\n   │             ┬  \n   │             ╰── \n───╯\n\nerror[E1101]: expected `:`\n   ╭─[ src/lib.emel:8:18 ]\n   │\n 8 │         loop(rest, marker, start, idx + 1, acc)\n   │                  ┬  \n   │                  ╰── \n───╯\n   = help: write `rest:` to start `rest` from the value of `rest`\n\nerror[E1101]: expected `:`\n   ╭─[ src/lib.emel:8:26 ]\n   │\n 8 │         loop(rest, marker, start, idx + 1, acc)\n   │                          ┬  \n   │                          ╰── \n───╯\n   = help: write `marker:` to start `marker` from the value of `marker`\n\nerror[E1101]: expected `:`\n   ╭─[ src/lib.emel:8:33 ]\n   │\n 8 │         loop(rest, marker, start, idx + 1, acc)\n   │                                 ┬  \n   │                                 ╰── \n───╯\n   = help: write `start:` to start `start` from the value of `start`\n\nerror[E1101]: expected `:`\n   ╭─[ src/lib.emel:8:39 ]\n   │\n 8 │         loop(rest, marker, start, idx + 1, acc)\n   │                                       ┬  \n   │                                       ╰── \n───╯\n   = help: give it a name: `name: idx + 1`\n\nerror[E1101]: expected `:`\n   ╭─[ src/lib.emel:8:47 ]\n   │\n 8 │         loop(rest, marker, start, idx + 1, acc)\n   │                                               ┬  \n   │                                               ╰── \n───╯\n   = help: write `acc:` to start `acc` from the value of `acc`\n\nerror[E1101]: expected `{`\n   ╭─[ src/lib.emel:8:48 ]\n   │\n 8 │         loop(rest, marker, start, idx + 1, acc)\n   │                                                ┬  \n   │                                                ╰── \n───╯\n\nerror[E1101]: expected lower name\n    ╭─[ src/lib.emel:17:24 ]\n    │\n 17 │     [_, ..rest] -> loop(rest, marker, 0, 1, [])\n    │                        ┬  \n    │                        ╰── \n────╯\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:17:29 ]\n    │\n 17 │     [_, ..rest] -> loop(rest, marker, 0, 1, [])\n    │                             ┬  \n    │                             ╰── \n────╯\n   = help: write `rest:` to start `rest` from the value of `rest`\n\nerror[E1101]: expected `:`\n    ╭─[ src/lib.emel:17:37 ]\n    │\n 17 │     [_, ..rest] -> loop(rest, marker, 0, 1, [])\n    │                                     ┬  \n    │                                     ╰── \n────╯\n   = help: write `marker:` to start `marker` from the value of `marker`\n\nerror[E1101]: expected parameter name\n    ╭─[ src/lib.emel:17:39 ]\n    │\n 17 │     [_, ..rest] -> loop(rest, marker, 0, 1, [])\n    │                                       ┬  \n    │                                       ╰── \n────╯\n   = help: give it a name: `name: 0`\n\nerror[E1101]: expected parameter name\n    ╭─[ src/lib.emel:17:42 ]\n    │\n 17 │     [_, ..rest] -> loop(rest, marker, 0, 1, [])\n    │                                          ┬  \n    │                                          ╰── \n────╯\n   = help: give it a name: `name: 1`\n\nerror[E1101]: expected parameter name\n    ╭─[ src/lib.emel:17:45 ]\n    │\n 17 │     [_, ..rest] -> loop(rest, marker, 0, 1, [])\n    │                                             ─┬  \n    │                                              ╰── \n────╯\n   = help: give it a name: `name: []`\n\nerror[E1101]: expected `{`\n    ╭─[ src/lib.emel:17:48 ]\n    │\n 17 │     [_, ..rest] -> loop(rest, marker, 0, 1, [])\n    │                                                ┬  \n    │                                                ╰── \n────╯\n\n22 errors",
+          "feedback_chars": 5624,
+          "error_codes": [
+            "E1101"
+          ],
+          "code": "fn loop(xs: List[Int], marker: Int, start: Int, idx: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n  xs match {\n    [] -> List.reverse([(start, idx), ..acc])\n    [x, ..rest] -> {\n      if x == marker {\n        loop(rest, marker, idx, idx + 1, [(start, idx), ..acc])\n      } else {\n        loop(rest, marker, start, idx + 1, acc)\n      }\n    }\n  }\n}\n\npub fn partition_by_breaks(xs: List[Int], marker: Int) -> List[(Int, Int)] {\n  xs match {\n    [] -> []\n    [_, ..rest] -> loop(rest, marker, 0, 1, [])\n  }\n}"
+        },
+        {
+          "attempt": 2,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "fn step(xs: List[Int], marker: Int, start: Int, idx: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {\n  xs match {\n    [] -> List.reverse([(start, idx), ..acc])\n    [x, ..rest] -> {\n      if x == marker {\n        step(rest, marker, idx, idx + 1, [(start, idx), ..acc])\n      } else {\n        step(rest, marker, start, idx + 1, acc)\n      }\n    }\n  }\n}\n\npub fn partition_by_breaks(xs: List[Int], marker: Int) -> List[(Int, Int)] {\n  xs match {\n    [] -> []\n    [_, ..rest] -> step(rest, marker, 0, 1, [])\n  }\n}"
+        }
+      ]
+    },
+    {
+      "task": "partition_by_breaks",
+      "mode": "enhanced",
+      "attempts": [
+        {
+          "attempt": 1,
+          "stage": "pass",
+          "compile_ok": true,
+          "public_ok": true,
+          "hidden_ok": true,
+          "timed_out": false,
+          "infra_error": false,
+          "explicit_type_args": false,
+          "feedback": "",
+          "feedback_chars": 0,
+          "error_codes": [],
+          "code": "fn collect_ranges(\n  rest: List[Int],\n  marker: Int,\n  idx: Int,\n  start: Int,\n  acc: List[(Int, Int)],\n) -> List[(Int, Int)] {\n  rest match {\n    [] -> List.reverse([(start, idx), ..acc])\n    [h, ..t] -> {\n      if h == marker {\n        collect_ranges(t, marker, idx + 1, idx, [(start, idx), ..acc])\n      } else {\n        collect_ranges(t, marker, idx + 1, start, acc)\n      }\n    }\n  }\n}\n\npub fn partition_by_breaks(xs: List[Int], marker: Int) -> List[(Int, Int)] {\n  xs match {\n    [] -> []\n    [_, ..rest] -> collect_ranges(rest, marker, 1, 0, [])\n  }\n}"
+        }
+      ]
+    }
+  ]
+}

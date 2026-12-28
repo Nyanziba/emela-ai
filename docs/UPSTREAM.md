@@ -9,7 +9,7 @@
 | 照合中の旧スナップショット | [8f97d96](https://github.com/emela-lang/emela/tree/8f97d967f9156ca1f568ceeedcc8768b1d9bca08)、[d9a7064](https://github.com/emela-lang/emela/tree/d9a7064447c0ed3b7debae038975162e99bf07db)、[4fe285d](https://github.com/emela-lang/emela/tree/4fe285d3ee815328ae8397669f5d07f9cbd9ea83) | ライブラリ、利用例、保存済みの回答 |
 | 手元の配布版 | `0.29.2+aa404b0` | 同じ照合に加え、モデルを呼び出す測定と入力文の復元 |
 
-Data の基準は `emela-data-0.1.0.zip`（SHA-256 `77f9d236310db606a8b613dd539b3df050b90f4c12d97901a8a9cdd822892c9a`）です。`src` の 2 ファイルと `test` の 4 ファイルは配布済みの内容を保持しています。作業フォルダに後から追加された関数はこの 14 関数に含めていません。別の版の公開 API は `./api --pome /path/to/pome 関数名 --brief` で調べられます。
+Data の基準は `emela-data-0.1.0.zip`（SHA-256 `77f9d236310db606a8b613dd539b3df050b90f4c12d97901a8a9cdd822892c9a`）です。この基準の 14 関数に区間検査の `Data.check_ranges` を加えた 15 関数（Grid の 6 関数と合わせて計 21 関数）を Lean モデルの検証対象とし、別途 `src/contract.emel`（`test/contract_test.emel` を含む）にテスト時契約補助の `Data.Contract` 群を追加しています。`Data.Contract` の補助関数は Lean モデルの集計には含めません。別の版の公開 API は `./api --pome /path/to/pome 関数名 --brief` で調べられます。
 
 ## 変更を検出する
 

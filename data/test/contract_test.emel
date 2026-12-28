@@ -1,0 +1,213 @@
+import Contract.{PreconditionFailed, PostconditionFailed, CaseFailed}
+import Lib.{RangeGap}
+
+error BodyRan derive Show
+error Boom(at: String) derive Show
+
+# Plan derives nothing, so its values cannot be shown. Only check_with takes it as the output.
+type Plan(spans: List[(Int, Int)])
+
+fn one_or_boom(s: String, at: String) -> String fails Boom {
+  if s == "1" { "ok" } else { fail Boom(at:) }
+}
+
+fn ok_or_boom(out: String, at: String) -> Bool fails Boom {
+  if out == "ok" { True } else { fail Boom(at:) }
+}
+
+@test
+fn require_passes_when_ok_holds() {
+  assert Contract.require("positive", "requires", 5, 5 > 0) == ()
+}
+
+@test
+fn require_failures_report_name_label_and_shown_input() {
+  failed = {
+    Contract.require("positive", "requires", -1, -1 > 0)
+    None
+  } escape { PreconditionFailed(name:, label:, input:) -> Some((name, label, input)) }
+  assert failed == Some(("positive", "requires", "-1"))
+  blank = {
+    Contract.require("nonempty", "requires", "", String.length("") > 0)
+    None
+  } escape {
+    PreconditionFailed(name:, label:, input:) -> Some((name, label, input))
+  }
+  assert blank == Some(("nonempty", "requires", ""))
+}
+
+@test
+fn guarantee_returns_the_output_when_ok_holds() {
+  assert Contract.guarantee("double", "ensures", 3, 6, 6 == 3 * 2) == 6
+}
+
+@test
+fn guarantee_failures_report_name_label_input_and_output() {
+  failed = {
+    Contract.guarantee("double", "ensures", 3, 7, 7 == 6)
+    None
+  } escape {
+    PostconditionFailed(name:, label:, input:, output:) -> Some((name, label, input, output))
+  }
+  assert failed == Some(("double", "ensures", "3", "7"))
+}
+
+@test
+fn check_returns_the_output_when_both_conditions_hold() {
+  assert Contract.check("double", 3, |n| n > 0, |n| n * 2, |n, out| out == n * 2) == 6
+}
+
+@test
+fn check_never_runs_the_body_when_the_precondition_fails() {
+  failed = {
+    Contract.check("double", -1, |n| n > 0, |n| fail BodyRan, |n, out| out == n * 2)
+    None
+  } escape {
+    PreconditionFailed(name:, label:, input:) -> Some((name, label, input))
+    BodyRan                                   -> None
+  }
+  assert failed == Some(("double", "requires", "-1"))
+}
+
+@test
+fn check_failures_report_the_postcondition_with_the_output() {
+  failed = {
+    Contract.check("double", 3, |n| n > 0, |n| n * 2, |n, out| out == n * 3)
+    None
+  } escape {
+    PostconditionFailed(name:, label:, input:, output:) -> Some((name, label, input, output))
+  }
+  assert failed == Some(("double", "ensures", "3", "6"))
+}
+
+@test
+fn check_with_verifies_chunk_ranges_with_check_ranges() {
+  spans = Contract.check_with(
+    "spans",
+    5,
+    |n| n >= 0,
+    |n| Lib.chunk_ranges(n, 2),
+    |n, out| Lib.check_ranges(out, n),
+  )
+  assert spans == [(0, 2), (2, 4), (4, 5)]
+}
+
+@test
+fn check_with_accepts_outputs_that_cannot_be_shown() {
+  plan = Contract.check_with(
+    "plan",
+    5,
+    |n| n >= 0,
+    |n| Plan(spans: Lib.chunk_ranges(n, 2)),
+    |n, out| Lib.check_ranges(out.spans, n),
+  )
+  assert plan.spans == [(0, 2), (2, 4), (4, 5)]
+}
+
+@test
+fn check_with_propagates_verifier_errors_without_wrapping() {
+  gap = {
+    Contract.check_with(
+      "spans",
+      5,
+      |n| n >= 0,
+      |n| [(0, 2), (3, 5)],
+      |n, out| Lib.check_ranges(out, n),
+    )
+    None
+  } escape { RangeGap(index:, from:, to:) -> Some((index, from, to)) }
+  assert gap == Some((1, 2, 3))
+}
+
+@test
+fn check_with_checks_the_precondition_before_the_body() {
+  failed = {
+    Contract.check_with(
+      "spans",
+      -1,
+      |n| n >= 0,
+      |n| Lib.chunk_ranges(n, 2),
+      |n, out| Lib.check_ranges(out, n),
+    )
+    None
+  } escape { PreconditionFailed(name:, label:, input:) -> Some((name, label, input)) }
+  assert failed == Some(("spans", "requires", "-1"))
+}
+
+@test
+fn check_all_counts_only_the_cases_that_ran() {
+  checked = Contract.check_all(
+    "double",
+    List.range(0, 6),
+    |n| n % 2 == 0,
+    |n| n * 2,
+    |n, out| out == n * 2,
+  )
+  assert checked == 3
+}
+
+@test
+fn check_all_reports_zero_for_a_vacuous_precondition() {
+  checked = Contract.check_all(
+    "double",
+    [1, 3, 5],
+    |n| n % 2 == 0,
+    |n| n * 2,
+    |n, out| out == n * 2,
+  )
+  assert checked == 0
+  empty: List[Int] = []
+  assert Contract.check_all("double", empty, |n| True, |n| n, |n, out| True) == 0
+}
+
+@test
+fn check_all_never_runs_body_for_skipped_cases() {
+  checked = Contract.check_all(
+    "only_two",
+    [1, 2],
+    |n| n == 2,
+    |n| if n == 1 { fail BodyRan } else { n },
+    |n, out| out == n,
+  )
+  assert checked == 1
+}
+
+@test
+fn check_all_keeps_the_original_index_of_the_first_violation() {
+  failed = {
+    Contract.check_all("double", [1, 2, 3, 4, 6], |n| n % 2 == 0, |n| n + 1, |n, out| out <= 4)
+    None
+  } escape {
+    CaseFailed(name:, index:, input:, output:) -> Some((name, index, input, output))
+  }
+  # 1 and 3 are skipped by pre, 2 passes, and 4 (index 3) fails before 6 (index 4).
+  assert failed == Some(("double", 3, "4", "5"))
+}
+
+@test
+fn errors_of_body_and_post_reach_the_caller_of_check_unchanged() {
+  from_body = {
+    Contract.check("parse", "2", |s| True, |s| one_or_boom(s, "body"), |s, out| True)
+    None
+  } escape { Boom(at:) -> Some(at) }
+  assert from_body == Some("body")
+  from_post = {
+    Contract.check("parse", "1", |s| True, |s| "no", |s, out| ok_or_boom(out, "post"))
+    None
+  } escape { Boom(at:) -> Some(at) }
+  assert from_post == Some("post")
+}
+
+@test
+fn errors_of_body_reach_the_caller_of_check_with_and_check_all() {
+  from_check_with = {
+    Contract.check_with("parse", "2", |s| True, |s| one_or_boom(s, "body"), |s, out| ())
+    None
+  } escape { Boom(at:) -> Some(at) }
+  assert from_check_with == Some("body")
+  from_check_all = {
+    Contract.check_all("parse", ["0", "1"], |s| True, |s| one_or_boom(s, "body"), |s, out| True)
+    None
+  } escape { Boom(at:) -> Some(at) }
+  assert from_check_all == Some("body")
+}

@@ -15,6 +15,15 @@ import evidence
 from catalog import ROOT, TARGET, output
 
 CONSUMER = ROOT / "examples"
+ALLOWED_TEST_HELPERS = {"data": ("Data.Contract.",)}
+ALLOWED_SPILLOVER = {
+    ("data", "count_by"): {"counts"},
+    ("data", "unique_by"): {"unique"},
+    ("data", "JsonLines.encode"): {"JsonLines.to_string"},
+    ("grid", "size"): {"offset", "position", "row_range", "transpose_index"},
+    ("grid", "offset"): {"get"},
+    ("grid", "position"): {"transpose_index"},
+}
 
 
 def log(text):
@@ -128,7 +137,37 @@ FAULTS = {
         ),
         ("windows", "List.drop(xs, size - 1)", "List.drop(xs, size)"),
         ("chunk_ranges", "[(start, stop), ..acc]", "[(start, stop - 1), ..acc]"),
-        ("slice_exact", "from <= to &&", "from < to &&"),
+        (
+            "slice_exact",
+            "if valid_range(from, to, length) {",
+            "if valid_range(from, to, length) && from < to {",
+        ),
+        ("check_ranges", "if expected < length", "if expected < length - 1"),
+        ("check_ranges", "if expected < from", "if expected < from - 1"),
+        ("check_ranges", "if from < expected", "if from + 1 < expected"),
+        ("check_ranges", "if from == to", "if from > to"),
+        (
+            "check_ranges",
+            "check_ranges_loop(rest, to, index + 1, length)",
+            "check_ranges_loop(rest, to, index, length)",
+        ),
+        (
+            "check_ranges",
+            "if length < 0 { fail InvalidLength(length:) }\n  check_ranges_loop",
+            "if length < -1 { fail InvalidLength(length:) }\n  check_ranges_loop",
+        ),
+        (
+            "check_ranges",
+            "if !valid_range(from, to, length) {",
+            "if !valid_range(from, to, length + 1) {",
+        ),
+        (
+            "check_ranges",
+            "      if from == to { fail EmptyRange(index:, at: from) }\n"
+            "      if expected < from { fail RangeGap(index:, from: expected, to: from) }",
+            "      if expected < from { fail RangeGap(index:, from: expected, to: from) }\n"
+            "      if from == to { fail EmptyRange(index:, at: from) }",
+        ),
         ("zip_exact", "index: List.length(acc)", "index: List.length(acc) + 1"),
         ("counts", "count_by(xs, |x| x)", "count_by(List.drop(xs, 1), |x| x)"),
         ("count_by", "Option.or(n, 0) + 1", "Option.or(n, 0) + 2"),
@@ -183,6 +222,14 @@ def mutations(emela, project, reference):
             got = cases(output([emela, "run", "--target", "js"], runner), name)
             if reference.keys() != got.keys():
                 raise ValueError(f"{name}: fault changed the inputs")
+
+            affected = {k.split()[0] for k in reference if got[k] != reference[k]}
+            allowed = {name} | ALLOWED_SPILLOVER.get((project.root.name, name), set())
+            unexpected = affected - allowed
+            if unexpected:
+                raise ValueError(f"{name}: fault spilled over to {sorted(unexpected)}")
+            if name not in affected:
+                raise ValueError(f"{name}: injected fault not detected")
 
             # For row/column reversal look for an in-bounds but wrong value.
             numeric = name == "get" and old.startswith("index =")
@@ -326,11 +373,28 @@ def verify(args):
         if backed and not modeled:
             raise ValueError("Proof links need verification/contract.json")
         if project.root in catalog.DEFAULT:
+            allowed = ALLOWED_TEST_HELPERS.get(project.root.name, ())
+            helpers = set()
+            for name, c in cards.items():
+                if name.startswith(project.module + ".") and c.get("test_helper"):
+                    if not name.startswith(allowed):
+                        raise ValueError(f"{name}: test_helper is not allowed outside {allowed}")
+                    helpers.add(name)
             functions = {
-                row["name"] for row in rows if row["pome"] == project and row["kind"] == "fn"
+                row["name"]
+                for row in rows
+                if row["pome"] == project and row["kind"] == "fn" and row["name"] not in helpers
             }
             if backed != functions:
                 raise ValueError(f"Missing proof or API: {functions ^ backed}")
+            if modeled:
+                expected_backed = {
+                    project.module + "." + k for k in evidence.contract(project)["cases"]
+                }
+                if backed != expected_backed:
+                    raise ValueError(
+                        f"Proof cards and case sets differ: {backed ^ expected_backed}"
+                    )
         consumer = project.root == CONSUMER
         for path in [project.root] + (
             [project.verification / "runner"] if modeled and not consumer else []
