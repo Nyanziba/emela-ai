@@ -1,0 +1,65 @@
+import Std.Console.{Console, SystemConsole}
+import Std.Semaphore.{Semaphore}
+
+error Retry
+
+effect Level {
+  fn number() -> Int
+}
+
+handler Outer: Level {
+  release {
+    c <- Console
+    c.print_line("outer")
+  }
+  fn number() { 1 }
+}
+
+handler Inner: Level {
+  release {
+    c <- Console
+    c.print_line("inner")
+  }
+  fn number() { 2 }
+}
+
+fn nested() -> Int fails Retry uses { Console } {
+  with Outer() {
+    with Inner() {
+      current <- Level
+      c <- Console
+      c.print_line("level #{current.number()}")
+      fail Retry
+    }
+  }
+}
+
+fn read_bool(s: String) -> String {
+  Bool.to_string(Bool.parse(s)) escape {
+    ParseError(input: original) -> "rejected<#{original}>"
+  }
+}
+
+fn main() {
+  with SystemConsole {
+    c <- Console
+    value = nested() escape {
+      Retry where False -> -1
+      Retry -> 42
+    }
+    c.print_line("caught #{value}")
+    c.print_line("#{read_bool("False")},#{read_bool("True")},#{read_bool(" true ")}")
+    ok: Result[Int, Retry] = Ok(4)
+    err: Result[Int, Retry] = Err(Retry)
+    c.print_line("#{Result.ok(ok)},#{Result.ok(err)},#{Result.or(err, 9)}")
+    c.print_line("#{Result.is_ok(ok)},#{Result.is_err(err)},#{Result.err(err).is_some()}")
+    with s = Semaphore(permits: 2) {
+      c.print_line("free #{s.available()}")
+      taken = Semaphore.try_with_permits(s, 2, || {
+        c.print_line("held #{s.available()}")
+        Semaphore.try_with_permit(s, || s.available())
+      })
+      c.print_line("#{taken},free #{s.available()}")
+    }
+  }
+}

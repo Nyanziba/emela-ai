@@ -1,0 +1,11 @@
+fn positive(x: Int) -> Int {
+  x match {
+    n if n > 0 -> n
+    _ -> 0
+  }
+}
+
+fn main() {
+  dbg(positive(3))
+  ()
+}

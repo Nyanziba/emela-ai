@@ -1,0 +1,155 @@
+{
+  "sources": {
+    "bench/results/concise.json": "a806dc7808a729f7c20e316eb413421abe4576301e7b3a51376d6f1bcafb9776",
+    "bench/results/guided.json": "a8f98e80839abe720dd544bc43afe958cda5522abee8abd0eed7ec1a891eac53",
+    "bench/results/plan.json": "987e88e4be63f7227da3f202b783cd57fa644b4368af753913c9a8bb7378a028",
+    "bench/results/raw.json": "789b4de1f5051a14d9563bd24727104bf115efb223fbec1da0d75f436341e157",
+    "bench/results/structured.json": "734fc2963282fad03e4b2b8b68323abbf3a89fb3c02de765322d959abcf92021",
+    "bench/results/typed.json": "40ae519110642a9e8f643e2b2cf087ea417d574f449a184de3330f6dbbfd5b51",
+    "bench/results/usage.json": "29617ccea2c83c28dd250bd6d794db7995b5cceb8a939db445ff14834b599479",
+    "bench/tasks.json": "ed611dbea1e7e73f684d1ada3ff5276c3332a49dae0d65bcd5b27dfeff885338",
+    "tools/axes.py": "157684c5154debbe87e69e4ab30f7026f70715096bfadc29bc1dd4e30b95a495",
+    "tools/axes_study.py": "8623249c0c2b783d4d762e62e5d5add9d37953ee9e75b1aa57075cd7d89198d8",
+    "tools/grade.py": "32cfafcb942dde8111314183aca4099e881f917757f8c840a8b69284cc0bc36a"
+  },
+  "aligned": 42,
+  "final_answers": 570,
+  "changes": {
+    "raw-brief": {
+      "transpose": {
+        "original": "Grid.transpose_index(width, height, source)",
+        "candidate": "Grid.transpose_index(height, width, source)",
+        "before": "example",
+        "after": "pass"
+      },
+      "transposed_pixel": {
+        "original": "Grid.offset(width, height, x, y)",
+        "candidate": "Grid.offset(height, width, y, x)",
+        "before": "hidden",
+        "after": "example"
+      }
+    },
+    "structured-brief": {
+      "coords": {
+        "original": "Grid.position(width, height, i)",
+        "candidate": "Grid.position(height, width, i)",
+        "before": "example",
+        "after": "pass"
+      }
+    },
+    "structured-card": {
+      "transposed_pixel": {
+        "original": "Grid.offset(width, height, y, x)",
+        "candidate": "Grid.offset(height, width, y, x)",
+        "before": "example",
+        "after": "example"
+      }
+    },
+    "structured-usage": {
+      "transposed_pixel": {
+        "original": "Grid.offset(width, height, y, x)",
+        "candidate": "Grid.offset(height, width, y, x)",
+        "before": "example",
+        "after": "example"
+      }
+    },
+    "guided-hint": {
+      "coords": {
+        "original": "Grid.position(width, height, i)",
+        "candidate": "Grid.position(height, width, i)",
+        "before": "example",
+        "after": "pass"
+      },
+      "transposed_pixel": {
+        "original": "Grid.offset(width, height, y, x)",
+        "candidate": "Grid.offset(height, width, y, x)",
+        "before": "example",
+        "after": "example"
+      }
+    },
+    "guided-brief": {
+      "transposed_pixel": {
+        "original": "Grid.transpose_index(width, height, Grid.offset(height, width, y, x))",
+        "candidate": "Grid.transpose_index(height, width, Grid.offset(height, width, y, x))",
+        "before": "example",
+        "after": "pass"
+      }
+    },
+    "concise-hint": {
+      "coords": {
+        "original": "Grid.position(width, height, i)",
+        "candidate": "Grid.position(height, width, i)",
+        "before": "example",
+        "after": "pass"
+      },
+      "read_cell": {
+        "original": "Grid.get(buffer, height, width, x, y)",
+        "candidate": "Grid.get(buffer, height, width, y, x)",
+        "before": "hidden",
+        "after": "pass"
+      }
+    },
+    "concise-brief": {
+      "coords": {
+        "original": "Grid.position(width, height, i)",
+        "candidate": "Grid.position(height, width, i)",
+        "before": "example",
+        "after": "pass"
+      }
+    },
+    "typed-hint": {
+      "coords": {
+        "original": "Grid.position(width, height, i)",
+        "candidate": "Grid.position(height, width, i)",
+        "before": "example",
+        "after": "pass"
+      },
+      "transposed_pixel": {
+        "original": "Grid.transpose_index(width, height, Grid.offset(height, width, y, x))",
+        "candidate": "Grid.transpose_index(height, width, Grid.offset(height, width, y, x))",
+        "before": "example",
+        "after": "pass"
+      }
+    },
+    "typed-brief": {
+      "coords": {
+        "original": "Grid.position(width, height, i)",
+        "candidate": "Grid.position(height, width, i)",
+        "before": "example",
+        "after": "pass"
+      },
+      "transposed_pixel": {
+        "original": "Grid.transpose_index(width, height, Grid.offset(height, width, y, x))",
+        "candidate": "Grid.transpose_index(height, width, Grid.offset(height, width, y, x))",
+        "before": "example",
+        "after": "pass"
+      }
+    },
+    "plan-plan": {
+      "pixel": {
+        "original": "Grid.offset(width, height, y, x)",
+        "candidate": "Grid.offset(height, width, y, x)",
+        "before": "example",
+        "after": "pass"
+      },
+      "coords": {
+        "original": "Grid.position(width, height, i)",
+        "candidate": "Grid.position(height, width, i)",
+        "before": "example",
+        "after": "pass"
+      },
+      "read_cell": {
+        "original": "Grid.get(buffer, width, height, x, y)",
+        "candidate": "Grid.get(buffer, height, width, y, x)",
+        "before": "example",
+        "after": "pass"
+      },
+      "transposed_pixel": {
+        "original": "Grid.transpose_index(width, height, Grid.offset(height, width, y, x))",
+        "candidate": "Grid.transpose_index(height, width, Grid.offset(height, width, y, x))",
+        "before": "example",
+        "after": "pass"
+      }
+    }
+  }
+}

@@ -1,0 +1,1010 @@
+[
+  {
+    "id": "storage_1",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "height: Int, width: Int",
+    "type": "Int",
+    "goal": "高さ height、幅 width の画像。全要素数を求め、負の寸法や Int の上限超過なら失敗する。",
+    "reference": "Grid.size(height, width)",
+    "cases": [
+      [
+        "6, 2",
+        "12"
+      ],
+      [
+        "0, 9",
+        "0"
+      ],
+      [
+        "-2, 5",
+        "!InvalidShape(-2,5)"
+      ],
+      [
+        "46341, 46341",
+        "!InvalidShape(46341,46341)"
+      ]
+    ]
+  },
+  {
+    "id": "storage_2",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "cols: Int, rows: Int",
+    "type": "Int",
+    "goal": "高さ rows、幅 cols の画像。全要素数を求め、負の寸法や Int の上限超過なら失敗する。",
+    "reference": "Grid.size(rows, cols)",
+    "cases": [
+      [
+        "2, 6",
+        "12"
+      ],
+      [
+        "9, 0",
+        "0"
+      ],
+      [
+        "5, -2",
+        "!InvalidShape(-2,5)"
+      ],
+      [
+        "46341, 46341",
+        "!InvalidShape(46341,46341)"
+      ]
+    ]
+  },
+  {
+    "id": "storage_3",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "h: Int, w: Int",
+    "type": "Int",
+    "goal": "高さ h、幅 w の画像。全要素数を求め、負の寸法や Int の上限超過なら失敗する。",
+    "reference": "Grid.size(h, w)",
+    "cases": [
+      [
+        "6, 2",
+        "12"
+      ],
+      [
+        "0, 9",
+        "0"
+      ],
+      [
+        "-2, 5",
+        "!InvalidShape(-2,5)"
+      ],
+      [
+        "46341, 46341",
+        "!InvalidShape(46341,46341)"
+      ]
+    ]
+  },
+  {
+    "id": "storage_4",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "nx: Int, ny: Int",
+    "type": "Int",
+    "goal": "高さ ny、幅 nx の画像。全要素数を求め、負の寸法や Int の上限超過なら失敗する。",
+    "reference": "Grid.size(ny, nx)",
+    "cases": [
+      [
+        "2, 6",
+        "12"
+      ],
+      [
+        "9, 0",
+        "0"
+      ],
+      [
+        "5, -2",
+        "!InvalidShape(-2,5)"
+      ],
+      [
+        "46341, 46341",
+        "!InvalidShape(46341,46341)"
+      ]
+    ]
+  },
+  {
+    "id": "at_1",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "x: Int, width: Int, y: Int, height: Int",
+    "type": "Int",
+    "goal": "高さ height、幅 width の画像。列 x、行 y の行優先の添字を求める。",
+    "reference": "Grid.offset(height, width, y, x)",
+    "cases": [
+      [
+        "2, 5, 2, 3",
+        "12"
+      ],
+      [
+        "3, 5, 1, 3",
+        "8"
+      ],
+      [
+        "4, 4, 0, 1",
+        "!InvalidCell(0,4)"
+      ],
+      [
+        "0, 0, 0, 3",
+        "!InvalidCell(0,0)"
+      ]
+    ]
+  },
+  {
+    "id": "at_2",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "rows: Int, col: Int, cols: Int, row: Int",
+    "type": "Int",
+    "goal": "高さ rows、幅 cols の画像。列 col、行 row の行優先の添字を求める。",
+    "reference": "Grid.offset(rows, cols, row, col)",
+    "cases": [
+      [
+        "3, 2, 5, 2",
+        "12"
+      ],
+      [
+        "3, 3, 5, 1",
+        "8"
+      ],
+      [
+        "1, 4, 4, 0",
+        "!InvalidCell(0,4)"
+      ],
+      [
+        "3, 0, 0, 0",
+        "!InvalidCell(0,0)"
+      ]
+    ]
+  },
+  {
+    "id": "at_3",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "h: Int, w: Int, y: Int, x: Int",
+    "type": "Int",
+    "goal": "高さ h、幅 w の画像。列 x、行 y の行優先の添字を求める。",
+    "reference": "Grid.offset(h, w, y, x)",
+    "cases": [
+      [
+        "3, 5, 2, 2",
+        "12"
+      ],
+      [
+        "3, 5, 1, 3",
+        "8"
+      ],
+      [
+        "1, 4, 0, 4",
+        "!InvalidCell(0,4)"
+      ],
+      [
+        "3, 0, 0, 0",
+        "!InvalidCell(0,0)"
+      ]
+    ]
+  },
+  {
+    "id": "at_4",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "v: Int, u: Int, ny: Int, nx: Int",
+    "type": "Int",
+    "goal": "高さ ny、幅 nx の画像。列 u、行 v の行優先の添字を求める。",
+    "reference": "Grid.offset(ny, nx, v, u)",
+    "cases": [
+      [
+        "2, 2, 3, 5",
+        "12"
+      ],
+      [
+        "1, 3, 3, 5",
+        "8"
+      ],
+      [
+        "0, 4, 1, 4",
+        "!InvalidCell(0,4)"
+      ],
+      [
+        "0, 0, 3, 0",
+        "!InvalidCell(0,0)"
+      ]
+    ]
+  },
+  {
+    "id": "sample_1",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "width: Int, y: Int, x: Int, height: Int, samples: Array[Int]",
+    "type": "Int",
+    "goal": "高さ height、幅 width の画像。行優先の samples から列 x、行 y の値を読む。要素数も検査する。",
+    "reference": "Grid.get(samples, height, width, y, x)",
+    "cases": [
+      [
+        "2, 0, 1, 3, Array.from_list([5, 4, 1, 2, 7, 9])",
+        "4"
+      ],
+      [
+        "3, 1, 2, 2, Array.from_list([0, 1, 2, 3, 4, 5])",
+        "5"
+      ],
+      [
+        "3, 0, 0, 2, Array.from_list([8])",
+        "!WrongLength(6,1)"
+      ],
+      [
+        "2, 1, 0, 1, Array.from_list([9, 7])",
+        "!InvalidCell(1,0)"
+      ]
+    ]
+  },
+  {
+    "id": "sample_2",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "col: Int, samples: Array[Int], rows: Int, cols: Int, row: Int",
+    "type": "Int",
+    "goal": "高さ rows、幅 cols の画像。行優先の samples から列 col、行 row の値を読む。要素数も検査する。",
+    "reference": "Grid.get(samples, rows, cols, row, col)",
+    "cases": [
+      [
+        "1, Array.from_list([5, 4, 1, 2, 7, 9]), 3, 2, 0",
+        "4"
+      ],
+      [
+        "2, Array.from_list([0, 1, 2, 3, 4, 5]), 2, 3, 1",
+        "5"
+      ],
+      [
+        "0, Array.from_list([8]), 2, 3, 0",
+        "!WrongLength(6,1)"
+      ],
+      [
+        "0, Array.from_list([9, 7]), 1, 2, 1",
+        "!InvalidCell(1,0)"
+      ]
+    ]
+  },
+  {
+    "id": "sample_3",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "samples: Array[Int], w: Int, y: Int, x: Int, h: Int",
+    "type": "Int",
+    "goal": "高さ h、幅 w の画像。行優先の samples から列 x、行 y の値を読む。要素数も検査する。",
+    "reference": "Grid.get(samples, h, w, y, x)",
+    "cases": [
+      [
+        "Array.from_list([5, 4, 1, 2, 7, 9]), 2, 0, 1, 3",
+        "4"
+      ],
+      [
+        "Array.from_list([0, 1, 2, 3, 4, 5]), 3, 1, 2, 2",
+        "5"
+      ],
+      [
+        "Array.from_list([8]), 3, 0, 0, 2",
+        "!WrongLength(6,1)"
+      ],
+      [
+        "Array.from_list([9, 7]), 2, 1, 0, 1",
+        "!InvalidCell(1,0)"
+      ]
+    ]
+  },
+  {
+    "id": "sample_4",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "v: Int, u: Int, nx: Int, ny: Int, samples: Array[Int]",
+    "type": "Int",
+    "goal": "高さ ny、幅 nx の画像。行優先の samples から列 u、行 v の値を読む。要素数も検査する。",
+    "reference": "Grid.get(samples, ny, nx, v, u)",
+    "cases": [
+      [
+        "0, 1, 2, 3, Array.from_list([5, 4, 1, 2, 7, 9])",
+        "4"
+      ],
+      [
+        "1, 2, 3, 2, Array.from_list([0, 1, 2, 3, 4, 5])",
+        "5"
+      ],
+      [
+        "0, 0, 3, 2, Array.from_list([8])",
+        "!WrongLength(6,1)"
+      ],
+      [
+        "1, 0, 2, 1, Array.from_list([9, 7])",
+        "!InvalidCell(1,0)"
+      ]
+    ]
+  },
+  {
+    "id": "locate_1",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "width: Int, i: Int, height: Int",
+    "type": "(Int, Int)",
+    "goal": "高さ height、幅 width の画像。行優先の添字 i を (行, 列) に直す。",
+    "reference": "Grid.position(height, width, i)",
+    "cases": [
+      [
+        "6, 3, 2",
+        "(0,3)"
+      ],
+      [
+        "2, 4, 3",
+        "(2,0)"
+      ],
+      [
+        "5, 0, 0",
+        "!InvalidIndex(0)"
+      ],
+      [
+        "2, -3, 4",
+        "!InvalidIndex(-3)"
+      ]
+    ]
+  },
+  {
+    "id": "locate_2",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "rows: Int, cols: Int, index: Int",
+    "type": "(Int, Int)",
+    "goal": "高さ rows、幅 cols の画像。行優先の添字 index を (行, 列) に直す。",
+    "reference": "Grid.position(rows, cols, index)",
+    "cases": [
+      [
+        "2, 6, 3",
+        "(0,3)"
+      ],
+      [
+        "3, 2, 4",
+        "(2,0)"
+      ],
+      [
+        "0, 5, 0",
+        "!InvalidIndex(0)"
+      ],
+      [
+        "4, 2, -3",
+        "!InvalidIndex(-3)"
+      ]
+    ]
+  },
+  {
+    "id": "locate_3",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "idx: Int, h: Int, w: Int",
+    "type": "(Int, Int)",
+    "goal": "高さ h、幅 w の画像。行優先の添字 idx を (行, 列) に直す。",
+    "reference": "Grid.position(h, w, idx)",
+    "cases": [
+      [
+        "3, 2, 6",
+        "(0,3)"
+      ],
+      [
+        "4, 3, 2",
+        "(2,0)"
+      ],
+      [
+        "0, 0, 5",
+        "!InvalidIndex(0)"
+      ],
+      [
+        "-3, 4, 2",
+        "!InvalidIndex(-3)"
+      ]
+    ]
+  },
+  {
+    "id": "locate_4",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "nx: Int, ny: Int, k: Int",
+    "type": "(Int, Int)",
+    "goal": "高さ ny、幅 nx の画像。行優先の添字 k を (行, 列) に直す。",
+    "reference": "Grid.position(ny, nx, k)",
+    "cases": [
+      [
+        "6, 2, 3",
+        "(0,3)"
+      ],
+      [
+        "2, 3, 4",
+        "(2,0)"
+      ],
+      [
+        "5, 0, 0",
+        "!InvalidIndex(0)"
+      ],
+      [
+        "2, 4, -3",
+        "!InvalidIndex(-3)"
+      ]
+    ]
+  },
+  {
+    "id": "rotate_1",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "width: Int, i: Int, height: Int",
+    "type": "Int",
+    "goal": "高さ height、幅 width の画像。元の行優先の添字 i を、転置後の行優先の添字に直す。",
+    "reference": "Grid.transpose_index(height, width, i)",
+    "cases": [
+      [
+        "5, 3, 2",
+        "6"
+      ],
+      [
+        "3, 6, 4",
+        "2"
+      ],
+      [
+        "4, 8, 2",
+        "!InvalidIndex(8)"
+      ],
+      [
+        "-2, 0, 1",
+        "!InvalidShape(1,-2)"
+      ]
+    ]
+  },
+  {
+    "id": "rotate_2",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "index: Int, rows: Int, cols: Int",
+    "type": "Int",
+    "goal": "高さ rows、幅 cols の画像。元の行優先の添字 index を、転置後の行優先の添字に直す。",
+    "reference": "Grid.transpose_index(rows, cols, index)",
+    "cases": [
+      [
+        "3, 2, 5",
+        "6"
+      ],
+      [
+        "6, 4, 3",
+        "2"
+      ],
+      [
+        "8, 2, 4",
+        "!InvalidIndex(8)"
+      ],
+      [
+        "0, 1, -2",
+        "!InvalidShape(1,-2)"
+      ]
+    ]
+  },
+  {
+    "id": "rotate_3",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "h: Int, w: Int, idx: Int",
+    "type": "Int",
+    "goal": "高さ h、幅 w の画像。元の行優先の添字 idx を、転置後の行優先の添字に直す。",
+    "reference": "Grid.transpose_index(h, w, idx)",
+    "cases": [
+      [
+        "2, 5, 3",
+        "6"
+      ],
+      [
+        "4, 3, 6",
+        "2"
+      ],
+      [
+        "2, 4, 8",
+        "!InvalidIndex(8)"
+      ],
+      [
+        "1, -2, 0",
+        "!InvalidShape(1,-2)"
+      ]
+    ]
+  },
+  {
+    "id": "rotate_4",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "k: Int, nx: Int, ny: Int",
+    "type": "Int",
+    "goal": "高さ ny、幅 nx の画像。元の行優先の添字 k を、転置後の行優先の添字に直す。",
+    "reference": "Grid.transpose_index(ny, nx, k)",
+    "cases": [
+      [
+        "3, 5, 2",
+        "6"
+      ],
+      [
+        "6, 3, 4",
+        "2"
+      ],
+      [
+        "8, 4, 2",
+        "!InvalidIndex(8)"
+      ],
+      [
+        "0, -2, 1",
+        "!InvalidShape(1,-2)"
+      ]
+    ]
+  },
+  {
+    "id": "span_1",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "width: Int, height: Int, y: Int",
+    "type": "(Int, Int)",
+    "goal": "高さ height、幅 width の画像。行 y が占める行優先の半開区間 (先頭, 終端) を返す。",
+    "reference": "Grid.row_range(height, width, y)",
+    "cases": [
+      [
+        "3, 4, 0",
+        "(0,3)"
+      ],
+      [
+        "6, 2, 1",
+        "(6,12)"
+      ],
+      [
+        "0, 3, 2",
+        "(0,0)"
+      ],
+      [
+        "6, 2, 2",
+        "!InvalidRow(2)"
+      ]
+    ]
+  },
+  {
+    "id": "span_2",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "rows: Int, cols: Int, row: Int",
+    "type": "(Int, Int)",
+    "goal": "高さ rows、幅 cols の画像。行 row が占める行優先の半開区間 (先頭, 終端) を返す。",
+    "reference": "Grid.row_range(rows, cols, row)",
+    "cases": [
+      [
+        "4, 3, 0",
+        "(0,3)"
+      ],
+      [
+        "2, 6, 1",
+        "(6,12)"
+      ],
+      [
+        "3, 0, 2",
+        "(0,0)"
+      ],
+      [
+        "2, 6, 2",
+        "!InvalidRow(2)"
+      ]
+    ]
+  },
+  {
+    "id": "span_3",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "h: Int, y: Int, w: Int",
+    "type": "(Int, Int)",
+    "goal": "高さ h、幅 w の画像。行 y が占める行優先の半開区間 (先頭, 終端) を返す。",
+    "reference": "Grid.row_range(h, w, y)",
+    "cases": [
+      [
+        "4, 0, 3",
+        "(0,3)"
+      ],
+      [
+        "2, 1, 6",
+        "(6,12)"
+      ],
+      [
+        "3, 2, 0",
+        "(0,0)"
+      ],
+      [
+        "2, 2, 6",
+        "!InvalidRow(2)"
+      ]
+    ]
+  },
+  {
+    "id": "span_4",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "v: Int, nx: Int, ny: Int",
+    "type": "(Int, Int)",
+    "goal": "高さ ny、幅 nx の画像。行 v が占める行優先の半開区間 (先頭, 終端) を返す。",
+    "reference": "Grid.row_range(ny, nx, v)",
+    "cases": [
+      [
+        "0, 3, 4",
+        "(0,3)"
+      ],
+      [
+        "1, 6, 2",
+        "(6,12)"
+      ],
+      [
+        "2, 0, 3",
+        "(0,0)"
+      ],
+      [
+        "2, 6, 2",
+        "!InvalidRow(2)"
+      ]
+    ]
+  },
+  {
+    "id": "moved_1",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "x: Int, y: Int, width: Int, height: Int",
+    "type": "Int",
+    "goal": "高さ height、幅 width の画像。元の列 x、行 y の点を転置した後の行優先の添字を返す。",
+    "reference": "Grid.transpose_index(height, width, Grid.offset(height, width, y, x))",
+    "cases": [
+      [
+        "3, 1, 4, 2",
+        "7"
+      ],
+      [
+        "1, 2, 3, 4",
+        "6"
+      ],
+      [
+        "-1, 0, 3, 2",
+        "!InvalidCell(0,-1)"
+      ],
+      [
+        "3, 1, 3, 2",
+        "!InvalidCell(1,3)"
+      ]
+    ]
+  },
+  {
+    "id": "moved_2",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "col: Int, rows: Int, row: Int, cols: Int",
+    "type": "Int",
+    "goal": "高さ rows、幅 cols の画像。元の列 col、行 row の点を転置した後の行優先の添字を返す。",
+    "reference": "Grid.transpose_index(rows, cols, Grid.offset(rows, cols, row, col))",
+    "cases": [
+      [
+        "3, 2, 1, 4",
+        "7"
+      ],
+      [
+        "1, 4, 2, 3",
+        "6"
+      ],
+      [
+        "-1, 2, 0, 3",
+        "!InvalidCell(0,-1)"
+      ],
+      [
+        "3, 2, 1, 3",
+        "!InvalidCell(1,3)"
+      ]
+    ]
+  },
+  {
+    "id": "moved_3",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "y: Int, w: Int, x: Int, h: Int",
+    "type": "Int",
+    "goal": "高さ h、幅 w の画像。元の列 x、行 y の点を転置した後の行優先の添字を返す。",
+    "reference": "Grid.transpose_index(h, w, Grid.offset(h, w, y, x))",
+    "cases": [
+      [
+        "1, 4, 3, 2",
+        "7"
+      ],
+      [
+        "2, 3, 1, 4",
+        "6"
+      ],
+      [
+        "0, 3, -1, 2",
+        "!InvalidCell(0,-1)"
+      ],
+      [
+        "1, 3, 3, 2",
+        "!InvalidCell(1,3)"
+      ]
+    ]
+  },
+  {
+    "id": "moved_4",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "ny: Int, nx: Int, u: Int, v: Int",
+    "type": "Int",
+    "goal": "高さ ny、幅 nx の画像。元の列 u、行 v の点を転置した後の行優先の添字を返す。",
+    "reference": "Grid.transpose_index(ny, nx, Grid.offset(ny, nx, v, u))",
+    "cases": [
+      [
+        "2, 4, 3, 1",
+        "7"
+      ],
+      [
+        "4, 3, 1, 2",
+        "6"
+      ],
+      [
+        "2, 3, -1, 0",
+        "!InvalidCell(0,-1)"
+      ],
+      [
+        "2, 3, 3, 1",
+        "!InvalidCell(1,3)"
+      ]
+    ]
+  },
+  {
+    "id": "moved_pair_1",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "i: Int, height: Int, width: Int",
+    "type": "(Int, Int)",
+    "goal": "高さ height、幅 width の画像。行優先の添字 i の点を転置した後の (行, 列) を返す。",
+    "reference": "Grid.position(width, height, Grid.transpose_index(height, width, i))",
+    "cases": [
+      [
+        "5, 2, 7",
+        "(5,0)"
+      ],
+      [
+        "6, 5, 2",
+        "(0,3)"
+      ],
+      [
+        "0, 3, 0",
+        "!InvalidIndex(0)"
+      ],
+      [
+        "-1, 3, 1",
+        "!InvalidIndex(-1)"
+      ]
+    ]
+  },
+  {
+    "id": "moved_pair_2",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "rows: Int, index: Int, cols: Int",
+    "type": "(Int, Int)",
+    "goal": "高さ rows、幅 cols の画像。行優先の添字 index の点を転置した後の (行, 列) を返す。",
+    "reference": "Grid.position(cols, rows, Grid.transpose_index(rows, cols, index))",
+    "cases": [
+      [
+        "2, 5, 7",
+        "(5,0)"
+      ],
+      [
+        "5, 6, 2",
+        "(0,3)"
+      ],
+      [
+        "3, 0, 0",
+        "!InvalidIndex(0)"
+      ],
+      [
+        "3, -1, 1",
+        "!InvalidIndex(-1)"
+      ]
+    ]
+  },
+  {
+    "id": "moved_pair_3",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "idx: Int, w: Int, h: Int",
+    "type": "(Int, Int)",
+    "goal": "高さ h、幅 w の画像。行優先の添字 idx の点を転置した後の (行, 列) を返す。",
+    "reference": "Grid.position(w, h, Grid.transpose_index(h, w, idx))",
+    "cases": [
+      [
+        "5, 7, 2",
+        "(5,0)"
+      ],
+      [
+        "6, 2, 5",
+        "(0,3)"
+      ],
+      [
+        "0, 0, 3",
+        "!InvalidIndex(0)"
+      ],
+      [
+        "-1, 1, 3",
+        "!InvalidIndex(-1)"
+      ]
+    ]
+  },
+  {
+    "id": "moved_pair_4",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "ny: Int, nx: Int, k: Int",
+    "type": "(Int, Int)",
+    "goal": "高さ ny、幅 nx の画像。行優先の添字 k の点を転置した後の (行, 列) を返す。",
+    "reference": "Grid.position(nx, ny, Grid.transpose_index(ny, nx, k))",
+    "cases": [
+      [
+        "2, 7, 5",
+        "(5,0)"
+      ],
+      [
+        "5, 2, 6",
+        "(0,3)"
+      ],
+      [
+        "3, 0, 0",
+        "!InvalidIndex(0)"
+      ],
+      [
+        "3, 1, -1",
+        "!InvalidIndex(-1)"
+      ]
+    ]
+  },
+  {
+    "id": "restored_1",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "height: Int, i: Int, width: Int",
+    "type": "Int",
+    "goal": "高さ height、幅 width の画像。行優先の添字 i を 2 回転置した添字にする。元の範囲外は失敗する。",
+    "reference": "Grid.transpose_index(width, height, Grid.transpose_index(height, width, i))",
+    "cases": [
+      [
+        "3, 9, 5",
+        "9"
+      ],
+      [
+        "2, 1, 3",
+        "1"
+      ],
+      [
+        "0, 0, 2",
+        "!InvalidIndex(0)"
+      ],
+      [
+        "-1, 4, 2",
+        "!InvalidShape(-1,2)"
+      ]
+    ]
+  },
+  {
+    "id": "restored_2",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "cols: Int, rows: Int, index: Int",
+    "type": "Int",
+    "goal": "高さ rows、幅 cols の画像。行優先の添字 index を 2 回転置した添字にする。元の範囲外は失敗する。",
+    "reference": "Grid.transpose_index(cols, rows, Grid.transpose_index(rows, cols, index))",
+    "cases": [
+      [
+        "5, 3, 9",
+        "9"
+      ],
+      [
+        "3, 2, 1",
+        "1"
+      ],
+      [
+        "2, 0, 0",
+        "!InvalidIndex(0)"
+      ],
+      [
+        "2, -1, 4",
+        "!InvalidShape(-1,2)"
+      ]
+    ]
+  },
+  {
+    "id": "restored_3",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "w: Int, idx: Int, h: Int",
+    "type": "Int",
+    "goal": "高さ h、幅 w の画像。行優先の添字 idx を 2 回転置した添字にする。元の範囲外は失敗する。",
+    "reference": "Grid.transpose_index(w, h, Grid.transpose_index(h, w, idx))",
+    "cases": [
+      [
+        "5, 9, 3",
+        "9"
+      ],
+      [
+        "3, 1, 2",
+        "1"
+      ],
+      [
+        "2, 0, 0",
+        "!InvalidIndex(0)"
+      ],
+      [
+        "2, 4, -1",
+        "!InvalidShape(-1,2)"
+      ]
+    ]
+  },
+  {
+    "id": "restored_4",
+    "groups": [
+      "grid"
+    ],
+    "parameters": "k: Int, ny: Int, nx: Int",
+    "type": "Int",
+    "goal": "高さ ny、幅 nx の画像。行優先の添字 k を 2 回転置した添字にする。元の範囲外は失敗する。",
+    "reference": "Grid.transpose_index(nx, ny, Grid.transpose_index(ny, nx, k))",
+    "cases": [
+      [
+        "9, 3, 5",
+        "9"
+      ],
+      [
+        "1, 2, 3",
+        "1"
+      ],
+      [
+        "0, 0, 2",
+        "!InvalidIndex(0)"
+      ],
+      [
+        "4, -1, 2",
+        "!InvalidShape(-1,2)"
+      ]
+    ]
+  }
+]

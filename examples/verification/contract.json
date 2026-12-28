@@ -1,0 +1,17 @@
+{
+  "module": "ExampleProof",
+  "spec": "47c373e26e09dc0f3d816dd233759e9ce6121cd5",
+  "cases": {"read_row": 6080},
+  "tests": [
+    "second_row_of_nonsquare", "reject_incomplete_image_before_reading_a_valid_prefix",
+    "reject_outside_and_incorrect_type", "distinguish_axes_away_from_the_diagonal",
+    "distinguish_dimensions_below_the_first_row", "transpose_changes_dimensions",
+    "probe_avoids_the_last_cell"
+  ],
+  "theorems": [
+    "shape_first", "first_decoder_error", "after_decode", "length_before_row", "row_error",
+    "row_cells", "read_row_exact", "encoded_row", "first_bad_line", "encoded_batches", "axes_matter",
+    "xy_swap_iff", "shape_swap_iff", "machine_transpose_twice",
+    "transpose_fixed_iff", "last_cell_fixed", "transpose_pair_iff", "probe_distinguishes"
+  ]
+}

@@ -1,0 +1,88 @@
+import Grid.{InvalidShape, InvalidCell, InvalidRow, InvalidIndex, WrongLength}
+import Std.Array
+import Std.Console.{Console, SystemConsole}
+
+const HIGH: Int = 2147483647
+const LOW: Int = -2147483647 - 1
+
+fn emit(key: String, value: String) -> () uses { Console } {
+  out <- Console
+  out.print_line("#{key}\t#{value}")
+}
+
+fn pair(point: (Int, Int)) -> String {
+  (x, y) = point
+  "[#{x},#{y}]"
+}
+
+fn shape(h: Int, w: Int) -> () uses { Console } {
+  n = Int.to_string(Grid.size(h, w)) escape { InvalidShape(a, b) -> "InvalidShape #{a} #{b}" }
+  emit("size #{h} #{w}", n)
+  probes = [LOW, -1, ..List.append(List.range(0, 27), [2147395599, 2147395600, HIGH - 1, HIGH])]
+  List.each(probes, |i| {
+    p = pair(Grid.position(h, w, i)) escape {
+      InvalidShape(a, b) -> "InvalidShape #{a} #{b}"
+      InvalidIndex(x)    -> "InvalidIndex #{x}"
+    }
+    emit("position #{h} #{w} #{i}", p)
+    t = Int.to_string(Grid.transpose_index(h, w, i)) escape {
+      InvalidShape(a, b) -> "InvalidShape #{a} #{b}"
+      InvalidIndex(x)    -> "InvalidIndex #{x}"
+    }
+    emit("transpose_index #{h} #{w} #{i}", t)
+  })
+  coords = [LOW, -1, ..List.append(List.range(0, 6), [46339, 46340, HIGH - 1, HIGH])]
+  List.each(coords, |r| {
+    span = pair(Grid.row_range(h, w, r)) escape {
+      InvalidShape(a, b) -> "InvalidShape #{a} #{b}"
+      InvalidRow(x)      -> "InvalidRow #{x}"
+    }
+    emit("row_range #{h} #{w} #{r}", span)
+    List.each(coords, |c| {
+      flat = Int.to_string(Grid.offset(h, w, r, c)) escape {
+        InvalidShape(a, b) -> "InvalidShape #{a} #{b}"
+        InvalidCell(a, b)  -> "InvalidCell #{a} #{b}"
+      }
+      emit("offset #{h} #{w} #{r} #{c}", flat)
+    })
+  })
+}
+
+fn main() {
+  with SystemConsole {
+    small = List.range(-1, 6)
+    List.each(small, |h| {
+      List.each(small, |w| {
+        shape(h, w)
+        List.each([0, 1, 2, 4, 6, 9, 12, 20, 25], |n| {
+          xs = Array.from_list(List.range(50, 50 + n))
+          List.each(small, |r| {
+            List.each(small, |c| {
+              result = Int.to_string(Grid.get(xs, h, w, r, c)) escape {
+                InvalidShape(a, b) -> "InvalidShape #{a} #{b}"
+                WrongLength(a, b)  -> "WrongLength #{a} #{b}"
+                InvalidCell(a, b)  -> "InvalidCell #{a} #{b}"
+              }
+              emit("get #{n} #{h} #{w} #{r} #{c}", result)
+            })
+          })
+        })
+      })
+    })
+    List.each(
+      [
+        (LOW, 0),
+        (HIGH, 0),
+        (0, HIGH),
+        (1, HIGH),
+        (HIGH, 1),
+        (HIGH, 2),
+        (2, HIGH),
+        (46340, 46340),
+        (46341, 46341),
+        (HIGH, HIGH),
+      ],
+      |(h, w)| shape(h, w),
+    )
+  }
+}

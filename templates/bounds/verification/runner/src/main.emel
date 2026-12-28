@@ -1,0 +1,15 @@
+import Bounds
+import Std.Console.{Console, SystemConsole}
+
+fn main() {
+  with SystemConsole {
+    out <- Console
+    inputs = [-1, 0, 1, 2, 3, 2147483647]
+    List.each(inputs, |n| {
+      List.each(inputs, |i| {
+        value = Bool.to_string(Bounds.contains(n, i))
+        out.print_line("contains #{n} #{i}\t#{value}")
+      })
+    })
+  }
+}

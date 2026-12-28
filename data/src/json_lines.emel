@@ -1,0 +1,61 @@
+import Std.Dynamic.{Dynamic, Decode, Encode, Segment, DecodeError}
+import Std.Json.{SyntaxError}
+
+## One-based physical line. Offset is a zero-based code point position within that line.
+pub error LineSyntax(line: Int, offset: Int, message: String) derive Show
+
+## One-based physical line and a path relative to the record. Actual is the kind of the value.
+pub error LineDecode(line: Int, path: List[Segment], expected: String, actual: String) derive Show
+
+## Read one JSON value per line. Accept LF, CRLF and an optional final newline.
+## An empty file has no rows. Blank lines and a leading BOM are errors.
+pub fn parse(text: String) -> List[Dynamic] fails LineSyntax {
+  read_lines(String.split(text, "\n"), 1, [], parse_one)
+}
+
+## Decode each line to the requested type. Stop at the first syntax or decoding error.
+pub fn decode[A: Decode](text: String) -> List[A] fails LineSyntax | LineDecode {
+  read_lines(String.split(text, "\n"), 1, [], decode_one)
+}
+
+fn read_lines[A](lines: List[String], line: Int, acc: List[A], f: fn(String, Int) -> A) -> List[A] {
+  lines match {
+    []   -> List.reverse(acc)
+    [""] -> List.reverse(acc)
+    [s, ..rest] -> {
+      value = f(s, line)
+      read_lines(rest, line + 1, [value, ..acc], f)
+    }
+  }
+}
+
+fn parse_one(s: String, line: Int) -> Dynamic fails LineSyntax {
+  Json.parse(s) escape {
+    SyntaxError(message:, offset:) -> fail LineSyntax(line:, offset:, message:)
+  }
+}
+
+fn decode_one[A: Decode](s: String, line: Int) -> A fails LineSyntax | LineDecode {
+  Decode.from_dynamic(parse_one(s, line)) escape {
+    DecodeError(expected:, actual:, path:) -> fail LineDecode(
+      line:,
+      path:,
+      expected:,
+      actual: Dynamic.kind(actual),
+    )
+  }
+}
+
+## Write a single LF after each JSON value. An empty list produces empty text.
+pub fn to_string(rows: List[Dynamic]) -> String {
+  render(rows, Json.to_string)
+}
+
+## Encode each record as one JSON value followed by LF.
+pub fn encode[A: Encode](rows: List[A]) -> String {
+  render(rows, Json.encode)
+}
+
+fn render[A](rows: List[A], f: fn(A) -> String) -> String {
+  rows |> List.map(|x| String.append(f(x), "\n")) |> String.concat()
+}

@@ -1,0 +1,10 @@
+level 2
+inner
+outer
+caught 42
+False,True,rejected< true >
+Some(4),None,9
+True,True,True
+free 2
+held 0
+Some(None),free 2

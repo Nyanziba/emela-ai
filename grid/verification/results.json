@@ -1,0 +1,457 @@
+{
+  "fingerprint": "b7b026b4689ceca907b12ebb99c1032f429b1d18b2be26fd0032d4deccece4bb",
+  "runs": {
+    "emela 0.29.2+aa404b0": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 5,
+        "native": 5,
+        "wasm": 5
+      },
+      "fresh": true,
+      "counterexamples": {
+        "size": [
+          {
+            "target": "js",
+            "input": "size 1 2147483647",
+            "expected": "2147483647",
+            "actual": "InvalidShape 1 2147483647",
+            "before": "total > Int64.from_int",
+            "after": "total >= Int64.from_int"
+          }
+        ],
+        "offset": [
+          {
+            "target": "js",
+            "input": "offset 1 0 0 0",
+            "expected": "InvalidCell 0 0",
+            "actual": "0",
+            "before": "col >= cols",
+            "after": "col > cols"
+          }
+        ],
+        "position": [
+          {
+            "target": "js",
+            "input": "position 1 2 1",
+            "expected": "[0,1]",
+            "actual": "[1,0]",
+            "before": "index / cols, index % cols",
+            "after": "index % cols, index / cols"
+          }
+        ],
+        "row_range": [
+          {
+            "target": "js",
+            "input": "row_range 1 0 0",
+            "expected": "[0,0]",
+            "actual": "[0,-1]",
+            "before": "start + cols",
+            "after": "start + cols - 1"
+          }
+        ],
+        "transpose_index": [
+          {
+            "target": "js",
+            "input": "transpose_index 1 2 1",
+            "expected": "1",
+            "actual": "2",
+            "before": "col * rows + row",
+            "after": "col * cols + row"
+          }
+        ],
+        "get": [
+          {
+            "target": "js",
+            "input": "get 1 0 0 -1 -1",
+            "expected": "WrongLength 0 1",
+            "actual": "InvalidCell -1 -1",
+            "before": "actual != expected",
+            "after": "actual < expected"
+          },
+          {
+            "target": "js",
+            "input": "get 4 2 2 0 1",
+            "expected": "51",
+            "actual": "52",
+            "before": "index = checked_offset(rows, cols, row, col)",
+            "after": "index = checked_offset(rows, cols, col, row)"
+          }
+        ]
+      }
+    },
+    "emela 0.29.3+d9a7064": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 5,
+        "native": 5,
+        "wasm": 5
+      },
+      "fresh": true,
+      "counterexamples": {
+        "size": [
+          {
+            "target": "js",
+            "input": "size 1 2147483647",
+            "expected": "2147483647",
+            "actual": "InvalidShape 1 2147483647",
+            "before": "total > Int64.from_int",
+            "after": "total >= Int64.from_int"
+          }
+        ],
+        "offset": [
+          {
+            "target": "js",
+            "input": "offset 1 0 0 0",
+            "expected": "InvalidCell 0 0",
+            "actual": "0",
+            "before": "col >= cols",
+            "after": "col > cols"
+          }
+        ],
+        "position": [
+          {
+            "target": "js",
+            "input": "position 1 2 1",
+            "expected": "[0,1]",
+            "actual": "[1,0]",
+            "before": "index / cols, index % cols",
+            "after": "index % cols, index / cols"
+          }
+        ],
+        "row_range": [
+          {
+            "target": "js",
+            "input": "row_range 1 0 0",
+            "expected": "[0,0]",
+            "actual": "[0,-1]",
+            "before": "start + cols",
+            "after": "start + cols - 1"
+          }
+        ],
+        "transpose_index": [
+          {
+            "target": "js",
+            "input": "transpose_index 1 2 1",
+            "expected": "1",
+            "actual": "2",
+            "before": "col * rows + row",
+            "after": "col * cols + row"
+          }
+        ],
+        "get": [
+          {
+            "target": "js",
+            "input": "get 1 0 0 -1 -1",
+            "expected": "WrongLength 0 1",
+            "actual": "InvalidCell -1 -1",
+            "before": "actual != expected",
+            "after": "actual < expected"
+          },
+          {
+            "target": "js",
+            "input": "get 4 2 2 0 1",
+            "expected": "51",
+            "actual": "52",
+            "before": "index = checked_offset(rows, cols, row, col)",
+            "after": "index = checked_offset(rows, cols, col, row)"
+          }
+        ]
+      }
+    },
+    "emela 0.29.3+8f97d96": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 5,
+        "native": 5,
+        "wasm": 5
+      },
+      "fresh": true,
+      "counterexamples": {
+        "size": [
+          {
+            "target": "js",
+            "input": "size 1 2147483647",
+            "expected": "2147483647",
+            "actual": "InvalidShape 1 2147483647",
+            "before": "total > Int64.from_int",
+            "after": "total >= Int64.from_int"
+          }
+        ],
+        "offset": [
+          {
+            "target": "js",
+            "input": "offset 1 0 0 0",
+            "expected": "InvalidCell 0 0",
+            "actual": "0",
+            "before": "col >= cols",
+            "after": "col > cols"
+          }
+        ],
+        "position": [
+          {
+            "target": "js",
+            "input": "position 1 2 1",
+            "expected": "[0,1]",
+            "actual": "[1,0]",
+            "before": "index / cols, index % cols",
+            "after": "index % cols, index / cols"
+          }
+        ],
+        "row_range": [
+          {
+            "target": "js",
+            "input": "row_range 1 0 0",
+            "expected": "[0,0]",
+            "actual": "[0,-1]",
+            "before": "start + cols",
+            "after": "start + cols - 1"
+          }
+        ],
+        "transpose_index": [
+          {
+            "target": "js",
+            "input": "transpose_index 1 2 1",
+            "expected": "1",
+            "actual": "2",
+            "before": "col * rows + row",
+            "after": "col * cols + row"
+          }
+        ],
+        "get": [
+          {
+            "target": "js",
+            "input": "get 1 0 0 -1 -1",
+            "expected": "WrongLength 0 1",
+            "actual": "InvalidCell -1 -1",
+            "before": "actual != expected",
+            "after": "actual < expected"
+          },
+          {
+            "target": "js",
+            "input": "get 4 2 2 0 1",
+            "expected": "51",
+            "actual": "52",
+            "before": "index = checked_offset(rows, cols, row, col)",
+            "after": "index = checked_offset(rows, cols, col, row)"
+          }
+        ]
+      }
+    },
+    "emela 0.29.3+4fe285d": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 5,
+        "native": 5,
+        "wasm": 5
+      },
+      "fresh": true,
+      "counterexamples": {
+        "size": [
+          {
+            "target": "js",
+            "input": "size 1 2147483647",
+            "expected": "2147483647",
+            "actual": "InvalidShape 1 2147483647",
+            "before": "total > Int64.from_int",
+            "after": "total >= Int64.from_int"
+          }
+        ],
+        "offset": [
+          {
+            "target": "js",
+            "input": "offset 1 0 0 0",
+            "expected": "InvalidCell 0 0",
+            "actual": "0",
+            "before": "col >= cols",
+            "after": "col > cols"
+          }
+        ],
+        "position": [
+          {
+            "target": "js",
+            "input": "position 1 2 1",
+            "expected": "[0,1]",
+            "actual": "[1,0]",
+            "before": "index / cols, index % cols",
+            "after": "index % cols, index / cols"
+          }
+        ],
+        "row_range": [
+          {
+            "target": "js",
+            "input": "row_range 1 0 0",
+            "expected": "[0,0]",
+            "actual": "[0,-1]",
+            "before": "start + cols",
+            "after": "start + cols - 1"
+          }
+        ],
+        "transpose_index": [
+          {
+            "target": "js",
+            "input": "transpose_index 1 2 1",
+            "expected": "1",
+            "actual": "2",
+            "before": "col * rows + row",
+            "after": "col * cols + row"
+          }
+        ],
+        "get": [
+          {
+            "target": "js",
+            "input": "get 1 0 0 -1 -1",
+            "expected": "WrongLength 0 1",
+            "actual": "InvalidCell -1 -1",
+            "before": "actual != expected",
+            "after": "actual < expected"
+          },
+          {
+            "target": "js",
+            "input": "get 4 2 2 0 1",
+            "expected": "51",
+            "actual": "52",
+            "before": "index = checked_offset(rows, cols, row, col)",
+            "after": "index = checked_offset(rows, cols, col, row)"
+          }
+        ]
+      }
+    },
+    "emela 0.29.3+8e113a0": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 5,
+        "native": 5,
+        "wasm": 5
+      },
+      "fresh": true,
+      "counterexamples": {
+        "size": [
+          {
+            "target": "js",
+            "input": "size 1 2147483647",
+            "expected": "2147483647",
+            "actual": "InvalidShape 1 2147483647",
+            "before": "total > Int64.from_int",
+            "after": "total >= Int64.from_int"
+          }
+        ],
+        "offset": [
+          {
+            "target": "js",
+            "input": "offset 1 0 0 0",
+            "expected": "InvalidCell 0 0",
+            "actual": "0",
+            "before": "col >= cols",
+            "after": "col > cols"
+          }
+        ],
+        "position": [
+          {
+            "target": "js",
+            "input": "position 1 2 1",
+            "expected": "[0,1]",
+            "actual": "[1,0]",
+            "before": "index / cols, index % cols",
+            "after": "index % cols, index / cols"
+          }
+        ],
+        "row_range": [
+          {
+            "target": "js",
+            "input": "row_range 1 0 0",
+            "expected": "[0,0]",
+            "actual": "[0,-1]",
+            "before": "start + cols",
+            "after": "start + cols - 1"
+          }
+        ],
+        "transpose_index": [
+          {
+            "target": "js",
+            "input": "transpose_index 1 2 1",
+            "expected": "1",
+            "actual": "2",
+            "before": "col * rows + row",
+            "after": "col * cols + row"
+          }
+        ],
+        "get": [
+          {
+            "target": "js",
+            "input": "get 1 0 0 -1 -1",
+            "expected": "WrongLength 0 1",
+            "actual": "InvalidCell -1 -1",
+            "before": "actual != expected",
+            "after": "actual < expected"
+          },
+          {
+            "target": "js",
+            "input": "get 4 2 2 0 1",
+            "expected": "51",
+            "actual": "52",
+            "before": "index = checked_offset(rows, cols, row, col)",
+            "after": "index = checked_offset(rows, cols, col, row)"
+          }
+        ]
+      }
+    }
+  },
+  "theorems": {
+    "GridProof.checked_cell": "verification/GridProof/Laws.lean:49",
+    "GridProof.get_accepts": "verification/GridProof/Refinement.lean:95",
+    "GridProof.get_exact": "verification/GridProof/Laws.lean:120",
+    "GridProof.get_wrong_length": "verification/GridProof/Laws.lean:130",
+    "GridProof.machine_cell_agrees": "verification/GridProof/Refinement.lean:21",
+    "GridProof.machine_get_agrees": "verification/GridProof/Refinement.lean:82",
+    "GridProof.machine_offset_agrees": "verification/GridProof/Refinement.lean:30",
+    "GridProof.machine_position_agrees": "verification/GridProof/Refinement.lean:37",
+    "GridProof.machine_row_agrees": "verification/GridProof/Refinement.lean:64",
+    "GridProof.machine_size_agrees": "verification/GridProof/Refinement.lean:6",
+    "GridProof.machine_transpose_agrees": "verification/GridProof/Refinement.lean:49",
+    "GridProof.narrow_safe": "verification/GridProof/Laws.lean:13",
+    "GridProof.offset_accepts": "verification/GridProof/Laws.lean:60",
+    "GridProof.offset_bounds": "verification/GridProof/Laws.lean:40",
+    "GridProof.offset_checked": "verification/GridProof/Laws.lean:55",
+    "GridProof.offset_position": "verification/GridProof/Laws.lean:95",
+    "GridProof.position_bounds": "verification/GridProof/Laws.lean:80",
+    "GridProof.position_checked": "verification/GridProof/Laws.lean:67",
+    "GridProof.position_offset": "verification/GridProof/Laws.lean:86",
+    "GridProof.positive_width": "verification/GridProof/Laws.lean:72",
+    "GridProof.product_machine": "verification/GridProof/Laws.lean:5",
+    "GridProof.row_bounds": "verification/GridProof/Laws.lean:34",
+    "GridProof.row_checked": "verification/GridProof/Laws.lean:115",
+    "GridProof.size_accepts": "verification/GridProof/Laws.lean:25",
+    "GridProof.size_checked": "verification/GridProof/Laws.lean:20",
+    "GridProof.size_overflow_example": "verification/GridProof/Laws.lean:30",
+    "GridProof.transpose_involution": "verification/GridProof/Laws.lean:104"
+  },
+  "cases": {
+    "get": 21609,
+    "offset": 8496,
+    "position": 1947,
+    "row_range": 708,
+    "size": 59,
+    "transpose_index": 1947
+  }
+}

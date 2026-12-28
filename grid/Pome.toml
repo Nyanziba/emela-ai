@@ -1,0 +1,5 @@
+[pome]
+name = "github.com/Nyanziba/emela-grid"
+module = "Grid"
+version = "0.1.0"
+emela = "0.29.2"

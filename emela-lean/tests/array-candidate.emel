@@ -1,0 +1,20 @@
+import Std.Array.{Array}
+import Std.Console.{Console, SystemConsole}
+
+fn inspect(a: Array[Int], x: Int) -> () uses { Console } {
+  c <- Console
+  c.print_line("#{Array.lower_bound(a, x)},#{Array.binary_search(a, x)}")
+}
+
+fn main() {
+  with SystemConsole {
+    a = Array.from_list([2, 2, 3, 5])
+    inspect(Array.from_list([]), 1)
+    inspect(a, 0)
+    inspect(a, 2)
+    inspect(a, 3)
+    inspect(a, 4)
+    inspect(a, 5)
+    inspect(a, 6)
+  }
+}

@@ -1,0 +1,57 @@
+import JsonLines.{LineSyntax, LineDecode}
+import Std.Dynamic.{Decode, Encode, Key, Index, Null, Text, Bool}
+
+type Item(tag: String, values: List[Int]) derive Eq, Decode, Encode
+
+@test
+fn typed_rows_round_trip_unicode_and_escaped_newlines() {
+  xs = [Item(tag: "猫\n犬", values: [0, 1]), Item(tag: "📦", values: [])]
+  text = JsonLines.encode(xs)
+  assert text == "{\"tag\":\"猫\\n犬\",\"values\":[0,1]}\n{\"tag\":\"📦\",\"values\":[]}\n"
+  ys: List[Item] = JsonLines.decode(text)
+  assert ys == xs
+}
+
+@test
+fn empty_input_has_no_records() {
+  empty: List[Int] = JsonLines.decode("")
+  assert empty == []
+  assert JsonLines.encode(empty) == ""
+  assert JsonLines.to_string([]) == ""
+  assert JsonLines.parse("") == []
+}
+
+@test
+fn both_line_endings_and_unterminated_final_record() {
+  xs: List[Int] = JsonLines.decode(" 1 \r\n2\r\n 3")
+  assert xs == [1, 2, 3]
+  assert JsonLines.parse("null\ntrue\n\"x\"\r\n") == [Null, Bool(True), Text("x")]
+  assert JsonLines.to_string([Null, Text("x")]) == "null\n\"x\"\n"
+}
+
+fn bad_line(text: String) -> (Int, Int) {
+  {
+    JsonLines.parse(text)
+    (0, 0)
+  } escape { LineSyntax(line:, offset:, message: _) -> (line, offset) }
+}
+
+@test
+fn error_locations_use_one_based_lines_and_zero_based_code_points() {
+  assert bad_line("0\n\n2") == (2, 0)
+  assert bad_line("0\n\n") == (2, 0)
+  assert bad_line("\n") == (1, 0)
+  assert bad_line("true\n\"猫📦\" x\n") == (2, 5)
+  assert bad_line("0\n1 2") == (2, 2)
+  assert bad_line("﻿0") == (1, 0)
+}
+
+@test
+fn schema_failure_keeps_the_first_path_before_a_later_syntax_error() {
+  text = "{\"tag\":\"ok\",\"values\":[]}\n{\"tag\":\"no\",\"values\":[0,\"bad\"]}\n!\n"
+  got = {
+    rows: List[Item] = JsonLines.decode(text)
+    (List.length(rows), [])
+  } escape { LineDecode(line:, path:, expected: _, actual: _) -> (line, path) }
+  assert got == (2, [Key("values"), Index(1)])
+}

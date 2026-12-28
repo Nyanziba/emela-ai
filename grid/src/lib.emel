@@ -1,0 +1,66 @@
+import Std.Array.{Array}
+
+## A negative dimension, or a cell count larger than 2147483647.
+pub error InvalidShape(rows: Int, cols: Int) derive Show
+
+## The zero-based row or column is outside the shape.
+pub error InvalidCell(row: Int, col: Int) derive Show
+
+## A flat index must be less than the number of cells.
+pub error InvalidIndex(index: Int) derive Show
+
+## A row number outside the range from zero to rows exclusive.
+pub error InvalidRow(row: Int) derive Show
+
+## The array must contain exactly rows * cols elements.
+pub error WrongLength(expected: Int, actual: Int) derive Show
+
+## Check both dimensions and the product before narrowing. Zero is allowed.
+pub fn size(rows: Int, cols: Int) -> Int fails InvalidShape {
+  if rows < 0 || cols < 0 { fail InvalidShape(rows:, cols:) }
+  total = Int64.from_int(rows) * Int64.from_int(cols)
+  if total > Int64.from_int(2147483647) { fail InvalidShape(rows:, cols:) }
+  Int64.to_int(total)
+}
+
+fn checked_offset(rows: Int, cols: Int, row: Int, col: Int) -> Int fails InvalidCell {
+  if row < 0 || row >= rows || col < 0 || col >= cols { fail InvalidCell(row:, col:) }
+  row * cols + col
+}
+
+## Convert zero-based coordinates to a row-major index. Check both axes.
+pub fn offset(rows: Int, cols: Int, row: Int, col: Int) -> Int fails InvalidShape | InvalidCell {
+  size(rows, cols)
+  checked_offset(rows, cols, row, col)
+}
+
+## Recover (row, col). Empty shapes have no valid indices.
+pub fn position(rows: Int, cols: Int, index: Int) -> (Int, Int) fails InvalidShape | InvalidIndex {
+  total = size(rows, cols)
+  if index < 0 || index >= total { fail InvalidIndex(index:) }
+  (index / cols, index % cols)
+}
+
+## Flat index in the transposed shape (cols, rows). No allocation of the grid.
+pub fn transpose_index(rows: Int, cols: Int, index: Int) -> Int fails InvalidShape | InvalidIndex {
+  (row, col) = position(rows, cols, index)
+  col * rows + row
+}
+
+## Half-open interval of one row. Zero columns give an empty interval.
+pub fn row_range(rows: Int, cols: Int, row: Int) -> (Int, Int) fails InvalidShape | InvalidRow {
+  size(rows, cols)
+  if row < 0 || row >= rows { fail InvalidRow(row:) }
+  start = row * cols
+  (start, start + cols)
+}
+
+## Read one cell, checking shape, exact storage length, then coordinates.
+pub fn get[A](cells: Array[A], rows: Int, cols: Int, row: Int, col: Int) -> A
+  fails InvalidShape | WrongLength | InvalidCell {
+  expected = size(rows, cols)
+  actual = Array.size(cells)
+  if actual != expected { fail WrongLength(expected:, actual:) }
+  index = checked_offset(rows, cols, row, col)
+  Option.or_fail(Array.get(cells, index), InvalidCell(row:, col:))
+}

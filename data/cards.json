@@ -1,0 +1,431 @@
+{
+  "Data.chunks": {
+    "tags": [
+      "分割",
+      "バッチ",
+      "小分け",
+      "batched",
+      "batch",
+      "batches",
+      "itertools.batched",
+      "views::chunk",
+      "chunks"
+    ],
+    "note": "正の幅で分割。末尾の端数を残し、連結で元の列に戻る。",
+    "example": "Data.chunks([1, 2, 3], 2) == [[1, 2], [3]]",
+    "failure": [
+      "Data.chunks([1], 0)",
+      "InvalidSize(0)"
+    ],
+    "proofs": [
+      "chunks_join",
+      "chunks_at",
+      "chunks_width",
+      "chunks_bad_size",
+      "chunk_ranges_agree"
+    ],
+    "sections": [
+      "api.list"
+    ],
+    "using": [
+      "InvalidSize"
+    ],
+    "scope": "整数は符号付き32ビット。配列長と対応済みの件数はInt内。ループを手でモデル化し、条件式と一部の計算をソースから抽出。"
+  },
+  "Data.windows": {
+    "tags": [
+      "移動窓",
+      "スライド",
+      "窓",
+      "部分列",
+      "rolling",
+      "sliding window",
+      "slide",
+      "views::slide"
+    ],
+    "note": "幅を満たす窓だけを1つずつずらす。幅が入力長を超えると空。",
+    "example": "Data.windows([1, 2, 3], 2) == [[1, 2], [2, 3]]",
+    "failure": [
+      "Data.windows([1], -1)",
+      "InvalidSize(-1)"
+    ],
+    "proofs": [
+      "windows_count",
+      "windows_at",
+      "windows_bad_size"
+    ],
+    "sections": [
+      "api.list",
+      "target.number"
+    ],
+    "using": [
+      "InvalidSize"
+    ],
+    "scope": "整数は符号付き32ビット。配列長と対応済みの件数はInt内。ループを手でモデル化し、条件式と一部の計算をソースから抽出。"
+  },
+  "Data.chunk_ranges": {
+    "tags": [
+      "区間分割",
+      "範囲分割",
+      "添字範囲",
+      "境界",
+      "ranges",
+      "batch indices",
+      "overflow",
+      "添字"
+    ],
+    "note": "[0, length) を重複なく分割。幅、長さの順に検査し、Intの加算を保護。",
+    "example": "Data.chunk_ranges(5, 2) == [(0, 2), (2, 4), (4, 5)]",
+    "failure": [
+      "Data.chunk_ranges(-1, 2)",
+      "InvalidLength(-1)"
+    ],
+    "proofs": [
+      "endpoint_exact",
+      "endpoint_progress",
+      "ranges_bad_size",
+      "ranges_bad_length",
+      "ranges_correct",
+      "ranges_cover_once",
+      "unsafe_addition",
+      "chunk_ranges_agree"
+    ],
+    "sections": [
+      "target.number",
+      "api.std.array"
+    ],
+    "using": [
+      "InvalidLength"
+    ],
+    "scope": "整数は符号付き32ビット。配列長と対応済みの件数はInt内。ループを手でモデル化し、条件式と一部の計算をソースから抽出。"
+  },
+  "Data.slice_exact": {
+    "tags": [
+      "切り出し",
+      "範囲外",
+      "厳密スライス",
+      "添字",
+      "slice",
+      "checked slice",
+      "bounds"
+    ],
+    "note": "0 ≤ from ≤ to ≤ 配列長なら [from, to) を返す。範囲外と逆順は失敗。",
+    "example": "Data.slice_exact(Array.from_list([5, 6]), 1, 2).to_list() == [6]",
+    "failure": [
+      "Data.slice_exact(Array.from_list([5]), 0, 2)",
+      "InvalidRange(0, 2, 1)"
+    ],
+    "proofs": [
+      "slice_accepts",
+      "slice_rejects",
+      "slice_size",
+      "slice_index",
+      "chunk_ranges_agree"
+    ],
+    "extra": [
+      "Std.Array"
+    ],
+    "sections": [
+      "api.std.array"
+    ],
+    "using": [
+      "InvalidRange"
+    ],
+    "scope": "整数は符号付き32ビット。配列長と対応済みの件数はInt内。ループを手でモデル化し、条件式と一部の計算をソースから抽出。"
+  },
+  "Data.zip_exact": {
+    "tags": [
+      "ペア",
+      "対応",
+      "長さ不一致",
+      "strict zip",
+      "zip strict",
+      "zip_eq",
+      "zip(strict=True)"
+    ],
+    "note": "同じ長さの2列だけを結合。失敗時は最初に相手がいない0始まりの位置。",
+    "example": "Data.zip_exact([1, 2], [3, 4]) == [(1, 3), (2, 4)]",
+    "failure": [
+      "Data.zip_exact([1], [2, 3])",
+      "LengthMismatch(1)"
+    ],
+    "proofs": [
+      "zip_accepts",
+      "zip_roundtrip",
+      "zip_first_missing"
+    ],
+    "sections": [
+      "api.list",
+      "target.number"
+    ],
+    "using": [
+      "LengthMismatch"
+    ],
+    "scope": "整数は符号付き32ビット。配列長と対応済みの件数はInt内。ループを手でモデル化し、条件式と一部の計算をソースから抽出。"
+  },
+  "Data.counts": {
+    "tags": [
+      "集計",
+      "出現数",
+      "頻度",
+      "度数",
+      "カウント",
+      "counter",
+      "collections.Counter",
+      "histogram",
+      "frequencies",
+      "value_counts"
+    ],
+    "note": "値ごとの件数をキー順のMapで返す。各件数はIntの範囲内。",
+    "example": "Map.to_list(Data.counts([2, 1, 2])) == [(1, 1), (2, 2)]",
+    "extra": [
+      "Std.Map"
+    ],
+    "proofs": [
+      "counts_run_exact",
+      "counts_exact",
+      "count_by_exact"
+    ],
+    "sections": [
+      "api.list",
+      "api.std.map"
+    ],
+    "scope": "キーの等値とOrdが一致し、キー関数が同じ値に同じ結果を返す。各キーの件数はInt内。",
+    "edge": "Map.is_empty(Data.counts(List.range(0, 0)))"
+  },
+  "Data.count_by": {
+    "tags": [
+      "キー別集計",
+      "分類集計",
+      "counts_by",
+      "count by",
+      "キーごとの件数"
+    ],
+    "note": "キーごとに件数を集計。fは入力順に1回ずつ。各件数はIntの範囲内。",
+    "example": "Map.get(Data.count_by([\"a\", \"bb\", \"x\"], String.length), 1) == Some(2)",
+    "failure": [
+      "Data.count_by([\"x\"], Int.parse)",
+      "ParseError(\"x\")"
+    ],
+    "extra": [
+      "Std.Map"
+    ],
+    "proofs": [
+      "count_run_exact",
+      "selectors_first_failure",
+      "count_by_exact",
+      "count_group_agree",
+      "selector_stops",
+      "selector_success"
+    ],
+    "sections": [
+      "api.list",
+      "api.std.map"
+    ],
+    "scope": "キーの等値とOrdが一致し、キー関数が同じ値に同じ結果を返す。各キーの件数はInt内。"
+  },
+  "Data.group_by": {
+    "tags": [
+      "グループ化",
+      "分類",
+      "キー別",
+      "group by",
+      "groupby",
+      "into_group_map_by",
+      "defaultdict"
+    ],
+    "note": "離れた同じキーもまとめる。グループ内は入力順、キーはOrd順。",
+    "example": "Map.get(Data.group_by([\"a\", \"bb\", \"c\"], String.length), 1) == Some([\"a\", \"c\"])",
+    "failure": [
+      "Data.group_by([\"x\"], Int.parse)",
+      "ParseError(\"x\")"
+    ],
+    "extra": [
+      "Std.Map"
+    ],
+    "proofs": [
+      "group_run_exact",
+      "selectors_first_failure",
+      "group_by_in_order",
+      "count_group_agree",
+      "selector_stops",
+      "selector_success"
+    ],
+    "sections": [
+      "api.list",
+      "api.std.map"
+    ],
+    "scope": "キーの等値とOrdが一致し、キー関数が同じ値に同じ結果を返す。各キーの件数はInt内。"
+  },
+  "Data.unique": {
+    "tags": [
+      "重複除去",
+      "重複排除",
+      "ユニーク",
+      "dedup",
+      "distinct",
+      "stable unique"
+    ],
+    "note": "離れた重複も除き、最初の出現順を保つ。",
+    "example": "Data.unique([3, 1, 3, 2]) == [3, 1, 2]",
+    "proofs": [
+      "unique_identity_agrees",
+      "unique_first",
+      "unique_by_first"
+    ],
+    "sections": [
+      "api.list",
+      "api.std.set"
+    ],
+    "scope": "キーの等値とOrdが一致し、キー関数が同じ値に同じ結果を返す。各キーの件数はInt内。",
+    "edge": "Data.unique(List.range(0, 0)) == []"
+  },
+  "Data.unique_by": {
+    "tags": [
+      "キーで重複除去",
+      "dedup_by",
+      "distinct_by"
+    ],
+    "note": "キーごとに最初の要素を残す。fは入力順に1回ずつ。",
+    "example": "Data.unique_by([\"a\", \"bb\", \"c\"], String.length) == [\"a\", \"bb\"]",
+    "failure": [
+      "Data.unique_by([\"x\"], Int.parse)",
+      "ParseError(\"x\")"
+    ],
+    "proofs": [
+      "unique_run_agrees",
+      "selectors_first_failure",
+      "unique_by_first",
+      "firsts_order",
+      "firsts_once",
+      "selector_stops",
+      "selector_success"
+    ],
+    "sections": [
+      "api.list",
+      "api.std.set"
+    ],
+    "scope": "キーの等値とOrdが一致し、キー関数が同じ値に同じ結果を返す。各キーの件数はInt内。"
+  },
+  "Data.JsonLines.decode": {
+    "tags": [
+      "jsonl",
+      "ndjson",
+      "JSON Lines",
+      "jsonl 読み込み",
+      "jsonl decode",
+      "型付きJSONL",
+      "構造化出力"
+    ],
+    "note": "型指定で読み、最初の不正行で停止。行は1始まり、構文エラーの位置は0始まり。",
+    "example": "JsonLines.decode(\"1\\n2\\n\") == [1, 2]",
+    "failure": [
+      "JsonLines.decode(\"1\\n\\n\") == [1]",
+      "LineSyntax(2, 0, _)"
+    ],
+    "proofs": [
+      "decode_run_agrees",
+      "codec_run_roundtrip",
+      "lines_in_order",
+      "lines_first_error",
+      "line_counter_fits",
+      "lines_roundtrip",
+      "machine_lines_agree"
+    ],
+    "sections": [
+      "api.string",
+      "api.std.json",
+      "api.std.dynamic"
+    ],
+    "scope": "行の区切り・順序・失敗位置。JSONの構文と各型の変換は標準実装に依存。往復は各行がLFを含まず、個別に元へ戻せる場合。行数はInt内。",
+    "using": [
+      "LineSyntax"
+    ]
+  },
+  "Data.JsonLines.parse": {
+    "tags": [
+      "jsonl parse",
+      "json lines parse",
+      "JSONL構文",
+      "jsonl dynamic"
+    ],
+    "note": "1行1個のJSONをDynamicで返す。末尾の改行は任意。空行は失敗。",
+    "example": "JsonLines.parse(\"null\\n\") == [Null]",
+    "failure": [
+      "JsonLines.parse(\"0\\n\\n\")",
+      "LineSyntax(2, 0, _)"
+    ],
+    "extra": [
+      "Std.Dynamic.{Null}"
+    ],
+    "proofs": [
+      "parse_run_agrees",
+      "codec_run_roundtrip",
+      "lines_in_order",
+      "lines_first_error",
+      "line_counter_fits",
+      "empty_file",
+      "blank_line",
+      "machine_lines_agree"
+    ],
+    "sections": [
+      "api.string",
+      "api.std.json",
+      "api.std.dynamic"
+    ],
+    "scope": "行の区切り・順序・失敗位置。JSONの構文と各型の変換は標準実装に依存。往復は各行がLFを含まず、個別に元へ戻せる場合。行数はInt内。",
+    "using": [
+      "LineSyntax"
+    ]
+  },
+  "Data.JsonLines.encode": {
+    "tags": [
+      "jsonl encode",
+      "jsonl 出力",
+      "jsonl 書き込み",
+      "write jsonl",
+      "jsonl 書き出し"
+    ],
+    "note": "各値を1行のJSONにしてLFを付ける。空の列なら空文字。",
+    "example": "JsonLines.encode([1, 2]) == \"1\\n2\\n\"",
+    "proofs": [
+      "render_run_records",
+      "codec_run_roundtrip",
+      "render_split",
+      "render_records",
+      "lines_roundtrip"
+    ],
+    "sections": [
+      "api.string",
+      "api.std.json",
+      "api.std.dynamic"
+    ],
+    "scope": "書き出しの順序とLF付与。各行が生のLFを含まず、個別の変換が可逆なら往復できる。",
+    "edge": "JsonLines.encode(List.range(0, 0)) == \"\""
+  },
+  "Data.JsonLines.to_string": {
+    "tags": [
+      "jsonl stringify",
+      "JSONL文字列"
+    ],
+    "note": "Dynamicの列を1行1個のJSONにする。各行の末尾はLF。",
+    "example": "JsonLines.to_string([Null]) == \"null\\n\"",
+    "extra": [
+      "Std.Dynamic.{Null}"
+    ],
+    "proofs": [
+      "render_run_records",
+      "codec_run_roundtrip",
+      "render_split",
+      "render_records",
+      "lines_roundtrip"
+    ],
+    "sections": [
+      "api.string",
+      "api.std.json",
+      "api.std.dynamic"
+    ],
+    "scope": "書き出しの順序とLF付与。各行が生のLFを含まず、個別の変換が可逆なら往復できる。",
+    "edge": "JsonLines.to_string([]) == \"\""
+  }
+}

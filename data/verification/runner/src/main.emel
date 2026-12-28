@@ -1,0 +1,150 @@
+import Data.{InvalidSize, InvalidLength, InvalidRange, LengthMismatch}
+import Std.Array
+import Data.JsonLines.{LineSyntax, LineDecode}
+import Std.Dynamic.{Encode}
+import Std.Map
+import Std.Console.{Console, SystemConsole}
+import Std.Json
+
+# Generate keys independently of Cases.lean so the comparison can detect missing cases.
+const LARGEST: Int = 2147483647
+const SMALLEST: Int = -2147483647 - 1
+
+fn tested(n: Int) -> List[Int] {
+  [SMALLEST, -2, -1, ..List.append(List.range(0, n + 1), [LARGEST])]
+}
+
+fn pairs(xs: List[(Int, Int)]) -> String {
+  Json.encode(xs.map(|(a, b)| [a, b]))
+}
+
+fn emit(key: String, value: String) -> () uses { Console } {
+  output <- Console
+  output.print_line("#{key}\t#{value}")
+}
+
+fn ranges(n: Int, w: Int) -> () uses { Console } {
+  result = pairs(Data.chunk_ranges(n, w)) escape {
+    InvalidSize(size:)     -> "InvalidSize #{size}"
+    InvalidLength(length:) -> "InvalidLength #{length}"
+  }
+  emit("chunk_ranges #{n} #{w}", result)
+}
+
+fn sequences[A](symbols: List[A], n: Int) -> List[List[A]] {
+  if n == 0 {
+    [[]]
+  } else {
+    tails = sequences(symbols, n - 1)
+    List.flat_map(symbols, |s| List.map(tails, |tail| [s, ..tail]))
+  }
+}
+
+error RejectedKey(value: Int) derive Show
+
+fn checked(x: Int) -> Int fails RejectedKey {
+  if x >= 2 { fail RejectedKey(value: x) }
+  x
+}
+
+fn selector_cases(key: String, xs: List[Int]) -> () uses { Console } {
+  a = {
+    Data.count_by(xs, checked)
+    "ok"
+  } escape { RejectedKey(value:) -> "bad #{value}" }
+  b = {
+    Data.group_by(xs, checked)
+    "ok"
+  } escape { RejectedKey(value:) -> "bad #{value}" }
+  c = {
+    Data.unique_by(xs, checked)
+    "ok"
+  } escape { RejectedKey(value:) -> "bad #{value}" }
+  emit("count_by checked #{key}", a)
+  emit("group_by checked #{key}", b)
+  emit("unique_by checked #{key}", c)
+}
+
+fn aggregation_cases() -> () uses { Console } {
+  List.each(List.range(0, 6), |n| {
+    List.each(sequences([0, 1, 2, 3], n), |xs| {
+      key = Json.encode(xs)
+      selector_cases(key, xs)
+      emit("counts #{key}", pairs(Map.to_list(Data.counts(xs))))
+      emit("count_by #{key}", pairs(Map.to_list(Data.count_by(xs, |x| x % 2))))
+      g = Map.to_list(Data.group_by(xs, |x| x % 2))
+      emit("group_by #{key}", Json.encode(List.map(g, |(k, ys)| [k, ..ys])))
+      emit("unique #{key}", Json.encode(Data.unique(xs)))
+      emit("unique_by #{key}", Json.encode(Data.unique_by(xs, |x| x % 2)))
+      emit("JsonLines.encode #{key}", Json.encode(JsonLines.encode(xs)))
+      emit(
+        "JsonLines.to_string #{key}",
+        Json.encode(JsonLines.to_string(List.map(xs, Encode.to_dynamic))),
+      )
+    })
+  })
+}
+
+fn read_cases() -> () uses { Console } {
+  tokens = ["", "0", "1", "-2", "null", "true", "\"猫\"", "!", "3\r", " 4 ", "\"猫\" x", "1 2"]
+  List.each(List.range(1, 4), |n| {
+    List.each(sequences(tokens, n), |parts| {
+      key = Json.encode(parts)
+      text = List.join(parts, "\n")
+      dynamic = Json.encode(List.map(JsonLines.parse(text), Json.to_string)) escape {
+        LineSyntax(line:, offset:, message: _) -> "LineSyntax #{line} #{offset}"
+      }
+      emit("JsonLines.parse #{key}", dynamic)
+      numbers = {
+        xs: List[Int] = JsonLines.decode(text)
+        Json.encode(xs)
+      } escape {
+        LineSyntax(line:, offset:, message: _)             -> "LineSyntax #{line} #{offset}"
+        LineDecode(line:, path: _, expected: _, actual: _) -> "LineDecode #{line}"
+      }
+      emit("JsonLines.decode #{key}", numbers)
+    })
+  })
+}
+
+fn main() {
+  with SystemConsole {
+    aggregation_cases()
+    read_cases()
+    List.each(List.range(0, 17), |n| {
+      xs = List.range(0, n)
+      array = Array.from_list(xs)
+      List.each(tested(20), |w| {
+        chunks = Json.encode(Data.chunks(xs, w)) escape {
+          InvalidSize(size:) -> "InvalidSize #{size}"
+        }
+        emit("chunks #{n} #{w}", chunks)
+        windows = Json.encode(Data.windows(xs, w)) escape {
+          InvalidSize(size:) -> "InvalidSize #{size}"
+        }
+        emit("windows #{n} #{w}", windows)
+      })
+      List.each(List.range(0, 17), |m| {
+        zipped = pairs(Data.zip_exact(xs, List.range(42, 42 + m))) escape {
+          LengthMismatch(index:) -> "LengthMismatch #{index}"
+        }
+        emit("zip_exact #{n} #{m}", zipped)
+      })
+      indices = tested(n + 2)
+      List.each(indices, |i| {
+        List.each(indices, |j| {
+          row = Json.encode(Data.slice_exact(array, i, j).to_list()) escape {
+            InvalidRange(from:, to:, length:) -> "InvalidRange #{from} #{to} #{length}"
+          }
+          emit("slice_exact #{n} #{i} #{j}", row)
+        })
+      })
+    })
+    List.each([SMALLEST, -1, ..List.range(0, 17)], |n| {
+      List.each(tested(20), |w| ranges(n, w))
+    })
+    lengths = [1073741823, 1073741824, 1073741825, 1500000000, LARGEST - 1, LARGEST]
+    widths = [0, 536870912, 1073741823, 1073741824, 1073741825, 1500000000, LARGEST - 1, LARGEST]
+    List.each(lengths, |n| List.each(widths, |w| ranges(n, w)))
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "suite": "images",
+  "mode": "plan",
+  "typed": true,
+  "concise": true,
+  "attempts": 2,
+  "seed": 42,
+  "model": "qwen2.5-coder:3b",
+  "inputs": {
+    "bench/images/tasks.json": "151f964016fe90214251da59833bc843ee3d3f742291f4963c0ef6654e6aeb87",
+    "tools/axes.py": "157684c5154debbe87e69e4ab30f7026f70715096bfadc29bc1dd4e30b95a495",
+    "tools/evaluate.py": "5d4230171e151d481c8840220d0b19f631220dac56016fbc3ab1f06c9842a257",
+    "tools/forms.py": "f1fa382b3c9d5848897e1f3f6a20bd980f18ab71192a4622051dc68ddf7d8903",
+    "tools/grade.py": "32cfafcb942dde8111314183aca4099e881f917757f8c840a8b69284cc0bc36a",
+    "tools/images.py": "ca59021fd4c114cb8d8df3a0fdfba1a50377f7866d0032502dfea3e11685b50a",
+    "tools/search.py": "caafd1422b0263ce76b0c60121fe5de0260880710a1a1b76727fd0bf8ab322b6",
+    "tools/vocabulary.py": "b95f82a5c9d83e9eaf07c5861e0773c92f4bf95bee962d1f0115d471cd46a871"
+  }
+}

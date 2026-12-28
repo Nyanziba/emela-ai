@@ -1,0 +1,9 @@
+fn main() {
+  xs = []
+  ys = []
+  _ = if True { xs } else { ys }
+  _ = if True { ([1], True) } else { (xs, "a") }
+  test: List[Bool] = xs
+  dbg(test)
+  ()
+}

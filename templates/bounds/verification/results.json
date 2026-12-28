@@ -1,0 +1,83 @@
+{
+  "fingerprint": "2b0268ed67734b1c3d69ac566a5dfe83fa535107873e65a79751c0a11a7d2dd7",
+  "runs": {
+    "emela 0.29.2+aa404b0": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 1,
+        "native": 1,
+        "wasm": 1
+      },
+      "fresh": false,
+      "counterexamples": {}
+    },
+    "emela 0.29.3+d9a7064": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 1,
+        "native": 1,
+        "wasm": 1
+      },
+      "fresh": false,
+      "counterexamples": {}
+    },
+    "emela 0.29.3+8f97d96": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 1,
+        "native": 1,
+        "wasm": 1
+      },
+      "fresh": false,
+      "counterexamples": {}
+    },
+    "emela 0.29.3+4fe285d": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 1,
+        "native": 1,
+        "wasm": 1
+      },
+      "fresh": false,
+      "counterexamples": {}
+    },
+    "emela 0.29.3+8e113a0": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 1,
+        "native": 1,
+        "wasm": 1
+      },
+      "fresh": false,
+      "counterexamples": {}
+    }
+  },
+  "theorems": {
+    "BoundsProof.contains_iff": "verification/BoundsProof.lean:7",
+    "BoundsProof.no_negative": "verification/BoundsProof.lean:13",
+    "BoundsProof.past_end": "verification/BoundsProof.lean:10"
+  },
+  "cases": {
+    "contains": 36
+  }
+}

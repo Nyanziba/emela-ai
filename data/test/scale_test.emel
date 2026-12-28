@@ -1,0 +1,38 @@
+import Lib
+import JsonLines
+import Std.Array
+import Std.Map
+
+@test
+fn independent_slice_and_chunk_paths_agree_on_repeated_values() {
+  xs = List.map(List.range(0, 16385), |i| i % 7)
+  array = Array.from_list(xs)
+  List.each([64, 4096, 16385, 2147483647], |width| {
+    slices = Lib.chunk_ranges(Array.size(array), width) |> List.map(|(lo, hi)| {
+      Lib.slice_exact(array, lo, hi).to_list()
+    })
+    assert slices == Lib.chunks(xs, width)
+    assert List.flatten(slices) == xs
+  })
+  assert Lib.unique(xs) == List.range(0, 7)
+  assert Map.get(Lib.counts(xs), 0) == Some(2341)
+}
+
+@test
+fn many_frames_and_pairs_have_the_expected_last_item() {
+  xs = List.range(0, 16385)
+  frames = Lib.windows(xs, 3)
+  assert List.length(frames) == 16383
+  assert List.last(frames) == Some([16382, 16383, 16384])
+  paired = Lib.zip_exact(xs, List.reverse(xs))
+  assert List.length(paired) == 16385
+  assert List.last(paired) == Some((16384, 0))
+}
+
+@test
+fn many_json_lines_round_trip() {
+  rows = List.range(0, 4097)
+  text = JsonLines.encode(rows)
+  decoded: List[Int] = JsonLines.decode(text)
+  assert decoded == rows
+}

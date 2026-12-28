@@ -1,0 +1,9 @@
+import Lib
+
+@test
+fn reject_both_edges() {
+  assert Lib.contains(3, 2)
+  assert !Lib.contains(3, 3)
+  assert !Lib.contains(0, 0)
+  assert !Lib.contains(3, -1)
+}

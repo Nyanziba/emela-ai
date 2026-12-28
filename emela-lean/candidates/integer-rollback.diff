@@ -1,0 +1,18 @@
+--- a/crates/emela-types/src/infer.rs
++++ b/crates/emela-types/src/infer.rs
+@@ -808,13 +808,10 @@
+         };
+         match (&e, &a) {
+             (Ty::Var(x), Ty::Var(y)) => {
+-                let int = self.is_int_var(*x) || self.is_int_var(*y);
++                // is_int_var follows the table. Keeping only original literal variables
++                // lets rollback remove a temporary integer constraint with the union.
+                 self.table.union(*x, *y);
+                 self.pending_unions.push((*x, *y));
+-                if int {
+-                    let root = self.table.find(*x);
+-                    self.int_vars.push(root);
+-                }
+                 Ok(())
+             }
+             (Ty::Var(v), t) | (t, Ty::Var(v)) => {

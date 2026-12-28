@@ -1,0 +1,185 @@
+{
+  "Grid.size": {
+    "tags": [
+      "セル数",
+      "要素数",
+      "形状",
+      "サイズ検査",
+      "overflow",
+      "shape",
+      "grid size"
+    ],
+    "note": "縦横は非負、積はInt内。0を許し、積を64ビットで検査。",
+    "example": "Grid.size(2, 3) == 6",
+    "failure": [
+      "Grid.size(46341, 46341)",
+      "InvalidShape(46341, 46341)"
+    ],
+    "using": [
+      "InvalidShape"
+    ],
+    "proofs": [
+      "machine_size_agrees",
+      "size_checked",
+      "size_accepts",
+      "product_machine",
+      "narrow_safe",
+      "size_overflow_example"
+    ],
+    "sections": [
+      "target.number"
+    ],
+    "scope": "符号付き32ビットの添字。実装から取り出した条件・計算と数学的な仕様を照合。抽出器は証明の対象外。"
+  },
+  "Grid.offset": {
+    "tags": [
+      "座標から添字",
+      "平坦化",
+      "行優先",
+      "二次元添字",
+      "ravel_multi_index",
+      "flatten index",
+      "row major"
+    ],
+    "note": "0始まり。行と列を別々に検査し、行×列数＋列を返す。",
+    "example": "Grid.offset(2, 3, 1, 1) == 4",
+    "failure": [
+      "Grid.offset(2, 3, 0, 3)",
+      "InvalidCell(0, 3)"
+    ],
+    "using": [
+      "InvalidCell"
+    ],
+    "proofs": [
+      "machine_offset_agrees",
+      "offset_checked",
+      "offset_accepts",
+      "offset_bounds",
+      "position_offset"
+    ],
+    "sections": [
+      "target.number"
+    ],
+    "scope": "符号付き32ビットの添字。実装から取り出した条件・計算と数学的な仕様を照合。抽出器は証明の対象外。"
+  },
+  "Grid.position": {
+    "tags": [
+      "添字から座標",
+      "逆変換",
+      "行列座標",
+      "unravel_index",
+      "divmod"
+    ],
+    "note": "有効な添字を(行, 列)に戻す。空の表は失敗し、0で割らない。",
+    "example": "Grid.position(2, 3, 4) == (1, 1)",
+    "failure": [
+      "Grid.position(2, 0, 0)",
+      "InvalidIndex(0)"
+    ],
+    "using": [
+      "InvalidIndex"
+    ],
+    "proofs": [
+      "machine_position_agrees",
+      "positive_width",
+      "position_checked",
+      "position_bounds",
+      "offset_position"
+    ],
+    "sections": [
+      "target.number"
+    ],
+    "scope": "符号付き32ビットの添字。実装から取り出した条件・計算と数学的な仕様を照合。抽出器は証明の対象外。"
+  },
+  "Grid.transpose_index": {
+    "tags": [
+      "転置",
+      "転置添字",
+      "transpose",
+      "transpose index"
+    ],
+    "note": "行と列を入れ替えた表での添字。縦横を交換して再度転置すると元に戻る。",
+    "example": "Grid.transpose_index(2, 3, 4) == 3",
+    "failure": [
+      "Grid.transpose_index(2, 3, 6)",
+      "InvalidIndex(6)"
+    ],
+    "using": [
+      "InvalidIndex"
+    ],
+    "proofs": [
+      "machine_transpose_agrees",
+      "transpose_involution",
+      "position_checked",
+      "offset_bounds"
+    ],
+    "sections": [
+      "target.number"
+    ],
+    "scope": "符号付き32ビットの添字。実装から取り出した条件・計算と数学的な仕様を照合。抽出器は証明の対象外。"
+  },
+  "Grid.row_range": {
+    "tags": [
+      "行範囲",
+      "行の切り出し",
+      "行区間",
+      "row slice",
+      "行スライス"
+    ],
+    "note": "指定行の半開区間。列数0なら有効行の区間は(0, 0)。",
+    "example": "Grid.row_range(2, 3, 1) == (3, 6)",
+    "failure": [
+      "Grid.row_range(2, 3, 2)",
+      "InvalidRow(2)"
+    ],
+    "using": [
+      "InvalidRow"
+    ],
+    "proofs": [
+      "machine_row_agrees",
+      "row_checked",
+      "row_bounds"
+    ],
+    "sections": [
+      "target.number"
+    ],
+    "scope": "符号付き32ビットの添字。実装から取り出した条件・計算と数学的な仕様を照合。抽出器は証明の対象外。"
+  },
+  "Grid.get": {
+    "tags": [
+      "セル",
+      "セル取得",
+      "画像",
+      "画素",
+      "二次元配列",
+      "ピクセル",
+      "at2d",
+      "cell",
+      "pixel"
+    ],
+    "note": "形状、配列長の完全一致、行と列の順に検査してセルを読む。",
+    "example": "Grid.get(Array.from_list([3, 5, 7, 9]), 2, 2, 1, 0) == 7",
+    "failure": [
+      "Grid.get(Array.from_list([1]), 2, 2, 0, 0)",
+      "WrongLength(4, 1)"
+    ],
+    "using": [
+      "WrongLength"
+    ],
+    "proofs": [
+      "machine_get_agrees",
+      "get_accepts",
+      "get_exact",
+      "get_wrong_length",
+      "offset_bounds"
+    ],
+    "sections": [
+      "target.number",
+      "api.std.array"
+    ],
+    "scope": "符号付き32ビットの添字。実装から取り出した条件・計算と数学的な仕様を照合。抽出器は証明の対象外。配列長がIntに収まる場合。",
+    "extra": [
+      "Std.Array"
+    ]
+  }
+}

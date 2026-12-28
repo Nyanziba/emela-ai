@@ -1,0 +1,21 @@
+{
+  "module": "DataProof",
+  "bridge": true,
+  "spec": "47c373e26e09dc0f3d816dd233759e9ce6121cd5",
+  "cases": {
+    "JsonLines.decode": 1884,
+    "JsonLines.encode": 1365,
+    "JsonLines.parse": 1884,
+    "JsonLines.to_string": 1365,
+    "chunk_ranges": 523,
+    "chunks": 425,
+    "count_by": 2730,
+    "counts": 1365,
+    "group_by": 2730,
+    "slice_exact": 4233,
+    "unique": 1365,
+    "unique_by": 2730,
+    "windows": 425,
+    "zip_exact": 289
+  }
+}

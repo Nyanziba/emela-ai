@@ -1,0 +1,12 @@
+[pome]
+name = "github.com/Nyanziba/emela-ai/examples"
+version = "0.1.0"
+emela = "0.29.2"
+
+[dependencies]
+"github.com/Nyanziba/emela-data" = "v0.2.0"
+"github.com/Nyanziba/emela-grid" = "v0.1.0"
+
+[replace]
+"github.com/Nyanziba/emela-data" = { path = "../data" }
+"github.com/Nyanziba/emela-grid" = { path = "../grid" }

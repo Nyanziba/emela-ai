@@ -1,0 +1,28 @@
+import Std.Console.{Console, SystemConsole}
+
+fn bytes(n: Int) -> () uses { Console } {
+  if n < 65536 {
+    c <- Console
+    a = UInt8.from_int_bits(n / 256)
+    b = UInt8.from_int_bits(n % 256)
+    c.print_line("#{UInt8.checked_add(a, b)},#{UInt8.checked_sub(a, b)}")
+    bytes(n + 1)
+  }
+}
+
+fn midpoint(lo: Int, hi: Int) -> String {
+  mid = Int.checked_sub(hi, lo) match {
+    None -> None
+    Some(span) -> Int.checked_add(lo, span / 2)
+  }
+  "#{Int.checked_add(lo, hi)},#{mid}"
+}
+
+# CHECKED_FUNCTIONS
+
+fn main() {
+  with SystemConsole {
+    c <- Console
+    # CHECKED_CALLS
+  }
+}

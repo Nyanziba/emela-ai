@@ -1,0 +1,127 @@
+import DataProof
+import Lean.Data.Json
+
+open DataProof Lean
+
+def problemText : Problem → String
+  | .invalidSize s => s!"InvalidSize {s}"
+  | .invalidLength n => s!"InvalidLength {n}"
+  | .mismatch i => s!"LengthMismatch {i}"
+  | .invalidRange a b n => s!"InvalidRange {a} {b} {n}"
+  | .exhausted => "UNREACHABLE"
+
+def emit {α : Type} [ToJson α] (request : String) (result : Except Problem α) : IO Unit := do
+  let text := match result with
+    | .ok v => (toJson v).compress
+    | .error e => problemText e
+  if text == "UNREACHABLE" then throw (IO.userError s!"exhausted at {request}")
+  IO.println s!"{request}\t{text}"
+
+def tested (n : Nat) : List Int :=
+  [-2147483648, -2, -1] ++ (List.range (n+1)).map Int.ofNat ++ [maxInt]
+
+
+def sequences {α : Type} (symbols : List α) : Nat → List (List α)
+  | 0 => [[]]
+  | n + 1 => symbols.flatMap fun s => (sequences symbols n).map (s :: ·)
+
+def buckets (xs : List Nat) (f : Nat → Nat) : List (List Nat) :=
+  (List.range 4).filterMap fun k =>
+    match countBy f xs k with
+    | none => none
+    | some n => some [k, n.toNat]
+
+def groups (xs : List Nat) : List (List Nat) :=
+  (List.range 2).filterMap fun k =>
+    match groupBy (fun x => x % 2) xs k with
+    | [] => none
+    | g => some (k :: g)
+
+def printCase {α : Type} [ToJson α] (key : String) (value : α) : IO Unit :=
+  IO.println s!"{key}\t{(toJson value).compress}"
+
+def checkedKey (x : Nat) : Except Nat Nat := if x < 2 then .ok x else .error x
+
+def selection {α : Type} (key : String) (value : Except Nat α) : IO Unit := do
+  match value with
+  | .ok _ => IO.println s!"{key}\tok"
+  | .error x => IO.println s!"{key}\tbad {x}"
+
+def aggregationCases : IO Unit := do
+  for n in List.range 6 do
+    for xs in sequences [0, 1, 2, 3] n do
+      let key := (toJson xs).compress
+      selection s!"count_by checked {key}" (runCountBy checkedKey xs 0)
+      selection s!"group_by checked {key}" (runGroupBy checkedKey xs 0)
+      selection s!"unique_by checked {key}" (runUniqueBy checkedKey xs)
+      printCase s!"counts {key}" (buckets xs id)
+      printCase s!"count_by {key}" (buckets xs (· % 2))
+      printCase s!"group_by {key}" (groups xs)
+      printCase s!"unique {key}" (uniqueBy id xs)
+      printCase s!"unique_by {key}" (uniqueBy (· % 2) xs)
+      let text := String.ofList (runRender (fun (x : Nat) => (toString x).toList) xs)
+      printCase s!"JsonLines.encode {key}" text
+      printCase s!"JsonLines.to_string {key}" text
+
+inductive ParseIssue where
+  | syntaxAt (offset : Nat)
+  | wrongType
+
+-- A finite oracle for the selected physical rows. This is not a second JSON parser.
+def sampleParse (s : Line) : Except ParseIssue String :=
+  match String.ofList s with
+  | "0" => .ok "0"
+  | "1" => .ok "1"
+  | "-2" => .ok "-2"
+  | "3\r" => .ok "3"
+  | " 4 " => .ok "4"
+  | "null" => .ok "null"
+  | "true" => .ok "true"
+  | "\"猫\"" => .ok "\"猫\""
+  | "\"猫\" x" => .error (.syntaxAt 4)
+  | "1 2" => .error (.syntaxAt 2)
+  | _ => .error (.syntaxAt 0)
+
+def sampleDecode (s : Line) : Except ParseIssue Int := do
+  let word ← sampleParse s
+  match word.toInt? with
+  | some n => return n
+  | none => throw .wrongType
+
+def lineAnswer {α : Type} [ToJson α] (key : String) (value : Except (Int × ParseIssue) α) :
+    IO Unit := do
+  match value with
+  | .ok xs => printCase key xs
+  | .error (n, .syntaxAt pos) => IO.println s!"{key}\tLineSyntax {n} {pos}"
+  | .error (n, .wrongType) => IO.println s!"{key}\tLineDecode {n}"
+
+def readCases : IO Unit := do
+  let tokens := ["", "0", "1", "-2", "null", "true", "\"猫\"", "!", "3\r", " 4 ", "\"猫\" x", "1 2"]
+  for n in [1, 2, 3] do
+    for parts in sequences tokens n do
+      let key := (toJson parts).compress
+      let text := (String.intercalate "\n" parts).toList
+      lineAnswer s!"JsonLines.parse {key}" (runParse sampleParse text)
+      lineAnswer s!"JsonLines.decode {key}" (runDecode sampleDecode text)
+
+def main : IO Unit := do
+  aggregationCases
+  readCases
+  for n in List.range 17 do
+    let xs := (List.range n).map Int.ofNat
+    for w in tested 20 do
+      emit s!"chunks {n} {w}" (chunks xs w)
+      emit s!"windows {n} {w}" (windows xs w)
+    for m in List.range 17 do
+      let ys := (List.range m).map fun i => Int.ofNat i + 42
+      emit s!"zip_exact {n} {m}" (zipExact xs ys)
+    for i in tested (n+2) do
+      for j in tested (n+2) do
+        emit s!"slice_exact {n} {i} {j}" (sliceExact xs.toArray i j)
+  for n in [-2147483648, -1] ++ (List.range 17).map Int.ofNat do
+    for w in tested 20 do
+      emit s!"chunk_ranges {n} {w}" (chunkRanges n w)
+  -- Only a handful of intervals is needed to cross the signed 32-bit boundary.
+  for n in [1073741823, 1073741824, 1073741825, 1500000000, maxInt - 1, maxInt] do
+    for w in [0, 536870912, 1073741823, 1073741824, 1073741825, 1500000000, maxInt - 1, maxInt] do
+      emit s!"chunk_ranges {n} {w}" (chunkRanges n w)

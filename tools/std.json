@@ -1,0 +1,203 @@
+{
+  "List.zip": {
+    "tags": [
+      "zip",
+      "ペア作成"
+    ],
+    "note": "短い列の末尾で止まる。余りを検出するなら Data.zip_exact。",
+    "example": "List.zip([1, 2], [3]) == [(1, 3)]"
+  },
+  "List.enumerate": {
+    "tags": [
+      "添字付き",
+      "番号付け",
+      "添字",
+      "enumerate",
+      "index pairs"
+    ],
+    "note": "添字は0始まり。各要素を添字と組にする。",
+    "example": "List.enumerate([\"x\", \"y\"]) == [(0, \"x\"), (1, \"y\")]"
+  },
+  "List.range": {
+    "tags": [
+      "連番",
+      "整数列",
+      "range"
+    ],
+    "note": "始点を含み、終点を含まない。逆順は空。",
+    "example": "List.range(1, 4) == [1, 2, 3]"
+  },
+  "List.fold": {
+    "tags": [
+      "畳み込み",
+      "合計",
+      "reduce",
+      "sum",
+      "accumulate"
+    ],
+    "note": "左から畳み込む。空なら初期値を返す。",
+    "example": "List.fold([1, 2, 3], 0, |n, x| n + x) == 6"
+  },
+  "List.get": {
+    "tags": [
+      "リスト添字",
+      "リスト要素",
+      "list index"
+    ],
+    "note": "0始まり。負の添字と範囲外はNone。",
+    "example": "List.get([1, 2], 2) == None"
+  },
+  "List.map": {
+    "tags": [
+      "写像",
+      "変換",
+      "map"
+    ],
+    "note": "入力順に変換。最初の失敗で止まる。",
+    "example": "List.map([1, 2], |x| x * 2) == [2, 4]"
+  },
+  "List.flatten": {
+    "tags": [
+      "平坦化",
+      "連結",
+      "flatten"
+    ],
+    "note": "内側の列を順番につなぐ。",
+    "example": "List.flatten([[1], [], [2, 3]]) == [1, 2, 3]"
+  },
+  "List.filter_map": {
+    "tags": [
+      "選別",
+      "filter map",
+      "欠損除外"
+    ],
+    "note": "Someの値だけを入力順に集める。",
+    "example": "List.filter_map([Some(1), None], |x| x) == [1]"
+  },
+  "Std.Array.get": {
+    "tags": [
+      "配列添字",
+      "添字",
+      "インデックス",
+      "配列要素",
+      "array index",
+      "配列アクセス"
+    ],
+    "note": "0始まり。負の添字と範囲外はNone。",
+    "example": "Array.get(Array.from_list([1]), 1) == None"
+  },
+  "Std.Array.slice": {
+    "tags": [
+      "配列スライス",
+      "切り取り",
+      "部分配列"
+    ],
+    "note": "半開区間を配列の範囲に丸める。範囲外を検出するなら Data.slice_exact。",
+    "example": "Array.slice(Array.from_list([1]), 0, 2).to_list() == [1]"
+  },
+  "Std.Array.size": {
+    "tags": [
+      "配列長",
+      "array length",
+      "array.len",
+      "array.length"
+    ],
+    "note": "配列の要素数を返す。末尾の有効な添字は長さから1を引いた値。",
+    "example": "Array.size(Array.from_list([4, 5])) == 2"
+  },
+  "Std.Map.get": {
+    "tags": [
+      "辞書",
+      "dict.get",
+      "lookup"
+    ],
+    "note": "キーに対応する値を取得。キーがなければNone。",
+    "example": "Map.get(Map.from_list([(\"a\", 1)]), \"b\") == None"
+  },
+  "Std.Map.update": {
+    "tags": [
+      "辞書更新",
+      "map update",
+      "entry"
+    ],
+    "note": "現在値をOptionで受け、Someで挿入か置換、Noneで削除。",
+    "example": "Map.to_list(Map.update(Map.empty(), \"a\", |n| Some(Option.or(n, 0) + 1))) == [(\"a\", 1)]"
+  },
+  "Std.Json.decode": {
+    "tags": [
+      "json decode",
+      "json.loads",
+      "from_str",
+      "json読み込み",
+      "デシリアライズ"
+    ],
+    "note": "型を指定して1個のJSONを読む。複数行の独立した値は JsonLines.decode。",
+    "example": "Json.decode(\"[1,2]\") == [1, 2]"
+  },
+  "Std.Json.encode": {
+    "tags": [
+      "json encode",
+      "json.dumps",
+      "json出力",
+      "シリアライズ"
+    ],
+    "note": "Encodeを実装した値をJSONにする。",
+    "example": "Json.encode([1, 2]) == \"[1,2]\""
+  },
+  "Std.Json.parse": {
+    "tags": [
+      "json parse",
+      "json構文"
+    ],
+    "note": "型を決めずに1つのJSONをDynamicへ変換。構文エラーの位置はコードポイント数。",
+    "example": "Json.parse(\"null\") == Null",
+    "extra": [
+      "Std.Dynamic.{Null}"
+    ]
+  },
+  "Int.parse": {
+    "tags": [
+      "整数変換",
+      "parse int",
+      "stoi"
+    ],
+    "note": "整数として読み取れない値はParseError。",
+    "example": "Int.parse(\"42\") == 42",
+    "failure": [
+      "Int.parse(\"x\")",
+      "ParseError(\"x\")"
+    ]
+  },
+  "String.split": {
+    "tags": [
+      "文字列分割",
+      "split"
+    ],
+    "note": "区切りが空文字なら書記素クラスタ単位に分ける。",
+    "example": "String.split(\"a,,b\", \",\") == [\"a\", \"\", \"b\"]"
+  },
+  "Std.FileSystem.read_text": {
+    "tags": [
+      "ファイル読み込み",
+      "read file",
+      "read_to_string",
+      "path.read_text"
+    ],
+    "note": "fs <- FileSystem の後で fs.read_text(path) を呼ぶ。ハンドラが必要。"
+  },
+  "Std.Console.print_line": {
+    "tags": [
+      "print",
+      "println",
+      "標準出力"
+    ],
+    "note": "console <- Console の後で console.print_line(text) を呼ぶ。ハンドラが必要。"
+  },
+  "Std.Http.post": {
+    "tags": [
+      "http post",
+      "post request"
+    ],
+    "note": "HTTPエラー応答もResponseで返る。ステータスを確認する。"
+  }
+}

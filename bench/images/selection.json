@@ -1,0 +1,228 @@
+{
+  "selection": {
+    "storage_1": {
+      "status": "direct",
+      "tried": 1,
+      "candidate": "Grid.size(height, width)",
+      "outcome": "pass"
+    },
+    "storage_2": {
+      "status": "direct",
+      "tried": 1,
+      "candidate": "Grid.size(rows, cols)",
+      "outcome": "pass"
+    },
+    "storage_3": {
+      "status": "direct",
+      "tried": 1,
+      "candidate": "Grid.size(h, w)",
+      "outcome": "pass"
+    },
+    "storage_4": {
+      "status": "unknown",
+      "tried": 0,
+      "outcome": "hidden"
+    },
+    "at_1": {
+      "status": "direct",
+      "tried": 2,
+      "candidate": "Grid.offset(height, width, y, x)",
+      "outcome": "pass"
+    },
+    "at_2": {
+      "status": "direct",
+      "tried": 2,
+      "candidate": "Grid.offset(rows, cols, row, col)",
+      "outcome": "pass"
+    },
+    "at_3": {
+      "status": "direct",
+      "tried": 2,
+      "candidate": "Grid.offset(h, w, y, x)",
+      "outcome": "pass"
+    },
+    "at_4": {
+      "status": "unknown",
+      "tried": 0,
+      "outcome": "example"
+    },
+    "sample_1": {
+      "status": "direct",
+      "tried": 1,
+      "candidate": "Grid.get(samples, height, width, y, x)",
+      "outcome": "pass"
+    },
+    "sample_2": {
+      "status": "direct",
+      "tried": 1,
+      "candidate": "Grid.get(samples, rows, cols, row, col)",
+      "outcome": "pass"
+    },
+    "sample_3": {
+      "status": "direct",
+      "tried": 1,
+      "candidate": "Grid.get(samples, h, w, y, x)",
+      "outcome": "pass"
+    },
+    "sample_4": {
+      "status": "unknown",
+      "tried": 0,
+      "outcome": "pass"
+    },
+    "locate_1": {
+      "status": "direct",
+      "tried": 2,
+      "candidate": "Grid.position(height, width, i)",
+      "outcome": "pass"
+    },
+    "locate_2": {
+      "status": "direct",
+      "tried": 2,
+      "candidate": "Grid.position(rows, cols, index)",
+      "outcome": "pass"
+    },
+    "locate_3": {
+      "status": "direct",
+      "tried": 2,
+      "candidate": "Grid.position(h, w, idx)",
+      "outcome": "pass"
+    },
+    "locate_4": {
+      "status": "unknown",
+      "tried": 0,
+      "outcome": "example"
+    },
+    "rotate_1": {
+      "status": "direct",
+      "tried": 2,
+      "candidate": "Grid.transpose_index(height, width, i)",
+      "outcome": "pass"
+    },
+    "rotate_2": {
+      "status": "direct",
+      "tried": 2,
+      "candidate": "Grid.transpose_index(rows, cols, index)",
+      "outcome": "pass"
+    },
+    "rotate_3": {
+      "status": "direct",
+      "tried": 2,
+      "candidate": "Grid.transpose_index(h, w, idx)",
+      "outcome": "pass"
+    },
+    "rotate_4": {
+      "status": "unknown",
+      "tried": 0,
+      "outcome": "pass"
+    },
+    "span_1": {
+      "status": "direct",
+      "tried": 1,
+      "candidate": "Grid.row_range(height, width, y)",
+      "outcome": "pass"
+    },
+    "span_2": {
+      "status": "direct",
+      "tried": 1,
+      "candidate": "Grid.row_range(rows, cols, row)",
+      "outcome": "pass"
+    },
+    "span_3": {
+      "status": "direct",
+      "tried": 1,
+      "candidate": "Grid.row_range(h, w, y)",
+      "outcome": "pass"
+    },
+    "span_4": {
+      "status": "unknown",
+      "tried": 0,
+      "outcome": "pass"
+    },
+    "moved_1": {
+      "status": "ambiguous",
+      "tried": 2,
+      "choices": [
+        "Grid.offset(height, width, y, x)",
+        "Grid.transpose_index(height, width, Grid.offset(height, width, y, x))"
+      ],
+      "outcome": "example"
+    },
+    "moved_2": {
+      "status": "ambiguous",
+      "tried": 2,
+      "choices": [
+        "Grid.offset(rows, cols, row, col)",
+        "Grid.transpose_index(rows, cols, Grid.offset(rows, cols, row, col))"
+      ],
+      "outcome": "pass"
+    },
+    "moved_3": {
+      "status": "ambiguous",
+      "tried": 2,
+      "choices": [
+        "Grid.offset(h, w, y, x)",
+        "Grid.transpose_index(h, w, Grid.offset(h, w, y, x))"
+      ],
+      "outcome": "example"
+    },
+    "moved_4": {
+      "status": "unknown",
+      "tried": 0,
+      "outcome": "pass"
+    },
+    "moved_pair_1": {
+      "status": "direct",
+      "tried": 2,
+      "candidate": "Grid.position(width, height, Grid.transpose_index(height, width, i))",
+      "outcome": "pass"
+    },
+    "moved_pair_2": {
+      "status": "direct",
+      "tried": 2,
+      "candidate": "Grid.position(cols, rows, Grid.transpose_index(rows, cols, index))",
+      "outcome": "pass"
+    },
+    "moved_pair_3": {
+      "status": "direct",
+      "tried": 2,
+      "candidate": "Grid.position(w, h, Grid.transpose_index(h, w, idx))",
+      "outcome": "pass"
+    },
+    "moved_pair_4": {
+      "status": "unknown",
+      "tried": 0,
+      "outcome": "example"
+    },
+    "restored_1": {
+      "status": "direct",
+      "tried": 2,
+      "candidate": "Grid.transpose_index(width, height, Grid.transpose_index(height, width, i))",
+      "outcome": "pass"
+    },
+    "restored_2": {
+      "status": "direct",
+      "tried": 2,
+      "candidate": "Grid.transpose_index(cols, rows, Grid.transpose_index(rows, cols, index))",
+      "outcome": "pass"
+    },
+    "restored_3": {
+      "status": "direct",
+      "tried": 2,
+      "candidate": "Grid.transpose_index(w, h, Grid.transpose_index(h, w, idx))",
+      "outcome": "pass"
+    },
+    "restored_4": {
+      "status": "unknown",
+      "tried": 0,
+      "outcome": "example"
+    }
+  },
+  "tested": 45,
+  "direct": 24,
+  "model": 12,
+  "model_calls": 18,
+  "passed": 29,
+  "input": 2718,
+  "output": 358,
+  "total": 3076
+}

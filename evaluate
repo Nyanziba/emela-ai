@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+tools=$(CDPATH='' cd -P "$(dirname "$0")/tools" && pwd)
+exec "$tools/run" "$tools/evaluate.py" "$@"

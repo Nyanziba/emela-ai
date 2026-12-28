@@ -1,0 +1,2226 @@
+path	role	pairs	explicit_section_mentions
+crates/emela-cli/Cargo.toml	other		
+crates/emela-cli/build.rs	source		
+crates/emela-cli/src/main.rs	source	format manifest-code targets	cmd cmd.build cmd.compiler cmd.doctor cmd.profile cmd.test cmd.test.output cmd.test.reporter test
+crates/emela-cli/src/pome.rs	source	manifest-code manifest-overlap	test
+crates/emela-cli/src/progress.rs	source		test
+crates/emela-cli/tests/cli.rs	test		
+crates/emela-cli/tests/compiler_command.rs	test		
+crates/emela-cli/tests/direct_entry.rs	test		
+crates/emela-cli/tests/doc_command.rs	test		
+crates/emela-cli/tests/doctor_command.rs	test		
+crates/emela-cli/tests/fmt_command.rs	test		
+crates/emela-cli/tests/host_files.rs	test		
+crates/emela-cli/tests/main.rs	test		
+crates/emela-cli/tests/pome_command.rs	test		
+crates/emela-cli/tests/process.rs	test		
+crates/emela-cli/tests/process/args.emel	test		
+crates/emela-cli/tests/process/closed_stderr.emel	test		
+crates/emela-cli/tests/process/closed_stdout.emel	test		
+crates/emela-cli/tests/process/closed_stdout_immediate.emel	test		
+crates/emela-cli/tests/process/closed_stdout_suspend.emel	test		
+crates/emela-cli/tests/process/interleave.emel	test		
+crates/emela-cli/tests/process/open_stdin.emel	test		
+crates/emela-cli/tests/process/prompt.emel	test		
+crates/emela-cli/tests/process/quote.emel	test		
+crates/emela-cli/tests/process/stdin.emel	test		
+crates/emela-cli/tests/process/stdout.emel	test		
+crates/emela-cli/tests/process/system_stdin.emel	test		
+crates/emela-cli/tests/process/test_stdin.emel	test		
+crates/emela-cli/tests/process/test_stdout.emel	test		
+crates/emela-cli/tests/readme.rs	test		
+crates/emela-cli/tests/snapshots/tests__cli__check_reports_all_errors.snap	test		
+crates/emela-cli/tests/snapshots/tests__cli__check_reports_error_set_errors.snap	test		
+crates/emela-cli/tests/snapshots/tests__cli__check_reports_name_resolution_errors.snap	test		
+crates/emela-cli/tests/snapshots/tests__cli__check_reports_syntax_and_import_errors.snap	test		
+crates/emela-cli/tests/snapshots/tests__cli__directory_needs_pome_toml.snap	test		
+crates/emela-cli/tests/snapshots/tests__cli__single_file_reads_only_imported_files.snap	test		
+crates/emela-cli/tests/snapshots/tests__fmt_command__syntax_errors_are_reported_and_other_files_are_formatted.snap	test		
+crates/emela-cli/tests/snapshots/tests__test_command__invalid_test_functions_are_errors.snap	test		
+crates/emela-cli/tests/suspend.rs	test		
+crates/emela-cli/tests/target_selection.rs	test		
+crates/emela-cli/tests/test_command.rs	test		
+crates/emela-cli/tests/test_root.rs	test		
+crates/emela-codegen-c/Cargo.toml	other		
+crates/emela-codegen-c/src/check.rs	source		ext.boundary target.native.unsupported
+crates/emela-codegen-c/src/emela.h	source		
+crates/emela-codegen-c/src/emela_runtime.c	source	array-bounds array-update checked-arithmetic main search-targets	api.std.array api.std.bytes api.std.process dyn.error ext.boundary target.native.export target.native.run task.cause
+crates/emela-codegen-c/src/emela_runtime.h	source	backend-words index-expression pipeline search-targets text-expression	api.std.array api.std.bytes api.std.process api.uint api.uint64 api.uint8 cmd.profile cmd.test.output target.native.cc target.native.export task.interrupt
+crates/emela-codegen-c/src/emela_unicode.c	source		
+crates/emela-codegen-c/src/emela_unicode_tables.c	source		
+crates/emela-codegen-c/src/emit/builtin.rs	source	checked-arithmetic	api.std.array
+crates/emela-codegen-c/src/emit/entry.rs	source		cmd.test.output ext.boundary target.native.export
+crates/emela-codegen-c/src/emit/external.rs	source		ext.boundary
+crates/emela-codegen-c/src/emit/mod.rs	source	backend-words index-expression pipeline search-targets text-expression	target.native.export
+crates/emela-codegen-c/src/emit/value.rs	source		
+crates/emela-codegen-c/src/layout.rs	source		target.unspecified test
+crates/emela-codegen-c/src/lib.rs	source		cmd.profile ext.boundary target.native target.native.cc target.native.export target.unspecified test.assert
+crates/emela-codegen-c/src/names.rs	source		test
+crates/emela-codegen-c/src/symbols.rs	source		cmd.profile test
+crates/emela-codegen-c/src/writer.rs	source		test
+crates/emela-codegen-c/tests/alloc.rs	test		
+crates/emela-codegen-c/tests/common/mod.rs	test		
+crates/emela-codegen-c/tests/programs/array.emel	test		
+crates/emela-codegen-c/tests/programs/array.expected	test		
+crates/emela-codegen-c/tests/programs/array_captured_reads.emel	test		
+crates/emela-codegen-c/tests/programs/array_captured_reads.expected	test		
+crates/emela-codegen-c/tests/programs/array_compose.emel	test		
+crates/emela-codegen-c/tests/programs/array_compose.expected	test		
+crates/emela-codegen-c/tests/programs/array_effects.emel	test		
+crates/emela-codegen-c/tests/programs/array_effects.expected	test		
+crates/emela-codegen-c/tests/programs/array_generic_reads.emel	test		
+crates/emela-codegen-c/tests/programs/array_generic_reads.expected	test		
+crates/emela-codegen-c/tests/programs/array_loops_fills.emel	test		
+crates/emela-codegen-c/tests/programs/array_loops_fills.expected	test		
+crates/emela-codegen-c/tests/programs/array_loops_reads.emel	test		
+crates/emela-codegen-c/tests/programs/array_loops_reads.expected	test		
+crates/emela-codegen-c/tests/programs/array_loops_writes.emel	test		
+crates/emela-codegen-c/tests/programs/array_loops_writes.expected	test		
+crates/emela-codegen-c/tests/programs/array_map_range.emel	test		
+crates/emela-codegen-c/tests/programs/array_map_range.expected	test		
+crates/emela-codegen-c/tests/programs/array_map_range_defect.emel	test		
+crates/emela-codegen-c/tests/programs/array_map_range_defect.expected	test		
+crates/emela-codegen-c/tests/programs/array_map_range_defect_edges.emel	test		
+crates/emela-codegen-c/tests/programs/array_map_range_defect_edges.expected	test		
+crates/emela-codegen-c/tests/programs/array_repeat.emel	test		
+crates/emela-codegen-c/tests/programs/array_repeat.expected	test		
+crates/emela-codegen-c/tests/programs/array_set_defect.emel	test		
+crates/emela-codegen-c/tests/programs/array_set_defect.expected	test		
+crates/emela-codegen-c/tests/programs/array_set_negative.emel	test		
+crates/emela-codegen-c/tests/programs/array_set_negative.expected	test		
+crates/emela-codegen-c/tests/programs/ascii_case.emel	test		
+crates/emela-codegen-c/tests/programs/ascii_case.expected	test		
+crates/emela-codegen-c/tests/programs/attempt_cause.emel	test		
+crates/emela-codegen-c/tests/programs/attempt_cause.expected	test		
+crates/emela-codegen-c/tests/programs/attempt_interrupted.emel	test		
+crates/emela-codegen-c/tests/programs/attempt_interrupted.expected	test		
+crates/emela-codegen-c/tests/programs/attempt_unwinding.emel	test		
+crates/emela-codegen-c/tests/programs/attempt_unwinding.expected	test		
+crates/emela-codegen-c/tests/programs/borrow_checked_reads.emel	test		
+crates/emela-codegen-c/tests/programs/borrow_checked_reads.expected	test		
+crates/emela-codegen-c/tests/programs/borrow_read_only_builtins.emel	test		
+crates/emela-codegen-c/tests/programs/borrow_read_only_builtins.expected	test		
+crates/emela-codegen-c/tests/programs/bound_items_not_by_name.emel	test		
+crates/emela-codegen-c/tests/programs/bound_items_not_by_name.expected	test		
+crates/emela-codegen-c/tests/programs/break_in_a_typed_loop.emel	test		
+crates/emela-codegen-c/tests/programs/break_in_a_typed_loop.expected	test		
+crates/emela-codegen-c/tests/programs/builtin_handlers.emel	test		
+crates/emela-codegen-c/tests/programs/builtin_handlers.expected	test		
+crates/emela-codegen-c/tests/programs/bytes.emel	test		
+crates/emela-codegen-c/tests/programs/bytes.expected	test		
+crates/emela-codegen-c/tests/programs/bytes_get.emel	test		
+crates/emela-codegen-c/tests/programs/bytes_get.expected	test		
+crates/emela-codegen-c/tests/programs/bytes_hex_defect.emel	test		
+crates/emela-codegen-c/tests/programs/bytes_hex_defect.expected	test		
+crates/emela-codegen-c/tests/programs/call_order.emel	test		
+crates/emela-codegen-c/tests/programs/call_order.expected	test		
+crates/emela-codegen-c/tests/programs/capability_handlers.emel	test		
+crates/emela-codegen-c/tests/programs/capability_handlers.expected	test		
+crates/emela-codegen-c/tests/programs/capability_trait.emel	test		
+crates/emela-codegen-c/tests/programs/capability_trait.expected	test		
+crates/emela-codegen-c/tests/programs/capability_values.emel	test		
+crates/emela-codegen-c/tests/programs/capability_values.expected	test		
+crates/emela-codegen-c/tests/programs/captured_capabilities.emel	test		
+crates/emela-codegen-c/tests/programs/captured_capabilities.expected	test		
+crates/emela-codegen-c/tests/programs/cause_shown_again.emel	test		
+crates/emela-codegen-c/tests/programs/cause_shown_again.expected	test		
+crates/emela-codegen-c/tests/programs/closures.emel	test		
+crates/emela-codegen-c/tests/programs/closures.expected	test		
+crates/emela-codegen-c/tests/programs/const_defect_notes.emel	test		
+crates/emela-codegen-c/tests/programs/const_defect_notes.expected	test		
+crates/emela-codegen-c/tests/programs/const_self_release.emel	test		
+crates/emela-codegen-c/tests/programs/const_self_release.expected	test		
+crates/emela-codegen-c/tests/programs/consts.emel	test		
+crates/emela-codegen-c/tests/programs/consts.expected	test		
+crates/emela-codegen-c/tests/programs/core_bool.emel	test		
+crates/emela-codegen-c/tests/programs/core_bool.expected	test		
+crates/emela-codegen-c/tests/programs/core_numeric.emel	test		
+crates/emela-codegen-c/tests/programs/core_numeric.expected	test		
+crates/emela-codegen-c/tests/programs/data.emel	test		
+crates/emela-codegen-c/tests/programs/data.expected	test		
+crates/emela-codegen-c/tests/programs/deep.emel	test		
+crates/emela-codegen-c/tests/programs/deep.expected	test		
+crates/emela-codegen-c/tests/programs/defect_assert.emel	test		
+crates/emela-codegen-c/tests/programs/defect_assert.expected	test		
+crates/emela-codegen-c/tests/programs/defect_release.emel	test		
+crates/emela-codegen-c/tests/programs/defect_release.expected	test		
+crates/emela-codegen-c/tests/programs/defect_shift.emel	test		
+crates/emela-codegen-c/tests/programs/defect_shift.expected	test		
+crates/emela-codegen-c/tests/programs/derive_encode_decode.emel	test		
+crates/emela-codegen-c/tests/programs/derive_encode_decode.expected	test		
+crates/emela-codegen-c/tests/programs/each.emel	test		
+crates/emela-codegen-c/tests/programs/each.expected	test		
+crates/emela-codegen-c/tests/programs/effect_alias.emel	test		
+crates/emela-codegen-c/tests/programs/effect_alias.expected	test		
+crates/emela-codegen-c/tests/programs/effect_alias_task.emel	test		
+crates/emela-codegen-c/tests/programs/effect_alias_task.expected	test		
+crates/emela-codegen-c/tests/programs/effect_labels.emel	test		
+crates/emela-codegen-c/tests/programs/effect_labels.expected	test		
+crates/emela-codegen-c/tests/programs/effects.emel	test		
+crates/emela-codegen-c/tests/programs/effects.expected	test		
+crates/emela-codegen-c/tests/programs/ensure.emel	test		
+crates/emela-codegen-c/tests/programs/ensure.expected	test		
+crates/emela-codegen-c/tests/programs/error_without_show.emel	test		
+crates/emela-codegen-c/tests/programs/error_without_show.expected	test		
+crates/emela-codegen-c/tests/programs/errors.emel	test		
+crates/emela-codegen-c/tests/programs/errors.expected	test		
+crates/emela-codegen-c/tests/programs/escape_wildcard.emel	test		
+crates/emela-codegen-c/tests/programs/escape_wildcard.expected	test		
+crates/emela-codegen-c/tests/programs/escape_wildcard_interrupt.emel	test		
+crates/emela-codegen-c/tests/programs/escape_wildcard_interrupt.expected	test		
+crates/emela-codegen-c/tests/programs/exhaustion_background.emel	test		
+crates/emela-codegen-c/tests/programs/exhaustion_background.expected	test		
+crates/emela-codegen-c/tests/programs/exhaustion_group.emel	test		
+crates/emela-codegen-c/tests/programs/exhaustion_group.expected	test		
+crates/emela-codegen-c/tests/programs/exhaustion_host.emel	test		
+crates/emela-codegen-c/tests/programs/exhaustion_host.expected	test		
+crates/emela-codegen-c/tests/programs/exhaustion_host_release.emel	test		
+crates/emela-codegen-c/tests/programs/exhaustion_host_release.expected	test		
+crates/emela-codegen-c/tests/programs/exhaustion_host_turn.emel	test		
+crates/emela-codegen-c/tests/programs/exhaustion_host_turn.expected	test		
+crates/emela-codegen-c/tests/programs/exhaustion_immediate.emel	test		
+crates/emela-codegen-c/tests/programs/exhaustion_immediate.expected	test		
+crates/emela-codegen-c/tests/programs/exhaustion_join.emel	test		
+crates/emela-codegen-c/tests/programs/exhaustion_join.expected	test		
+crates/emela-codegen-c/tests/programs/exhaustion_local.emel	test		
+crates/emela-codegen-c/tests/programs/exhaustion_local.expected	test		
+crates/emela-codegen-c/tests/programs/exhaustion_notes.emel	test		
+crates/emela-codegen-c/tests/programs/exhaustion_notes.expected	test		
+crates/emela-codegen-c/tests/programs/exhaustion_order.emel	test		
+crates/emela-codegen-c/tests/programs/exhaustion_order.expected	test		
+crates/emela-codegen-c/tests/programs/exhaustion_release.emel	test		
+crates/emela-codegen-c/tests/programs/exhaustion_release.expected	test		
+crates/emela-codegen-c/tests/programs/exhaustion_release_waits.emel	test		
+crates/emela-codegen-c/tests/programs/exhaustion_release_waits.expected	test		
+crates/emela-codegen-c/tests/programs/exhaustion_std.emel	test		
+crates/emela-codegen-c/tests/programs/exhaustion_std.expected	test		
+crates/emela-codegen-c/tests/programs/exhaustion_with.emel	test		
+crates/emela-codegen-c/tests/programs/exhaustion_with.expected	test		
+crates/emela-codegen-c/tests/programs/exit_code.emel	test		
+crates/emela-codegen-c/tests/programs/exit_code.expected	test		
+crates/emela-codegen-c/tests/programs/exit_code_discarded.emel	test		
+crates/emela-codegen-c/tests/programs/exit_code_discarded.expected	test		
+crates/emela-codegen-c/tests/programs/exit_code_error.emel	test		
+crates/emela-codegen-c/tests/programs/exit_code_error.expected	test		
+crates/emela-codegen-c/tests/programs/exit_code_escape.emel	test		
+crates/emela-codegen-c/tests/programs/exit_code_escape.expected	test		
+crates/emela-codegen-c/tests/programs/exit_code_negative.emel	test		
+crates/emela-codegen-c/tests/programs/exit_code_negative.expected	test		
+crates/emela-codegen-c/tests/programs/exit_code_out_of_range.emel	test		
+crates/emela-codegen-c/tests/programs/exit_code_out_of_range.expected	test		
+crates/emela-codegen-c/tests/programs/exit_code_runtime_numbers.emel	test		
+crates/emela-codegen-c/tests/programs/exit_code_runtime_numbers.expected	test		
+crates/emela-codegen-c/tests/programs/exit_code_suspend.emel	test		
+crates/emela-codegen-c/tests/programs/exit_code_suspend.expected	test		
+crates/emela-codegen-c/tests/programs/external_effect.emel	test		
+crates/emela-codegen-c/tests/programs/external_effect.expected	test		
+crates/emela-codegen-c/tests/programs/field_presence.emel	test		
+crates/emela-codegen-c/tests/programs/field_presence.expected	test		
+crates/emela-codegen-c/tests/programs/float_floor_edges.emel	test		
+crates/emela-codegen-c/tests/programs/float_floor_edges.expected	test		
+crates/emela-codegen-c/tests/programs/float_loops.emel	test		
+crates/emela-codegen-c/tests/programs/float_loops.expected	test		
+crates/emela-codegen-c/tests/programs/float_negated_constant.emel	test		
+crates/emela-codegen-c/tests/programs/float_negated_constant.expected	test		
+crates/emela-codegen-c/tests/programs/float_show.emel	test		
+crates/emela-codegen-c/tests/programs/float_show.expected	test		
+crates/emela-codegen-c/tests/programs/float_show_digits.emel	test		
+crates/emela-codegen-c/tests/programs/float_show_digits.expected	test		
+crates/emela-codegen-c/tests/programs/fold_copied_arm.emel	test		
+crates/emela-codegen-c/tests/programs/fold_copied_arm.expected	test		
+crates/emela-codegen-c/tests/programs/for_break.emel	test		
+crates/emela-codegen-c/tests/programs/for_break.expected	test		
+crates/emela-codegen-c/tests/programs/generator_nested_yield.emel	test		
+crates/emela-codegen-c/tests/programs/generator_nested_yield.expected	test		
+crates/emela-codegen-c/tests/programs/generator_tasks.emel	test		
+crates/emela-codegen-c/tests/programs/generator_tasks.expected	test		
+crates/emela-codegen-c/tests/programs/generic_handler.emel	test		
+crates/emela-codegen-c/tests/programs/generic_handler.expected	test		
+crates/emela-codegen-c/tests/programs/generic_handler_capability_field.emel	test		
+crates/emela-codegen-c/tests/programs/generic_handler_capability_field.expected	test		
+crates/emela-codegen-c/tests/programs/generic_handler_loop.emel	test		
+crates/emela-codegen-c/tests/programs/generic_handler_loop.expected	test		
+crates/emela-codegen-c/tests/programs/generic_handler_loop_bounds.emel	test		
+crates/emela-codegen-c/tests/programs/generic_handler_loop_bounds.expected	test		
+crates/emela-codegen-c/tests/programs/generic_handler_member.emel	test		
+crates/emela-codegen-c/tests/programs/generic_handler_member.expected	test		
+crates/emela-codegen-c/tests/programs/generic_handler_member_capability.emel	test		
+crates/emela-codegen-c/tests/programs/generic_handler_member_capability.expected	test		
+crates/emela-codegen-c/tests/programs/generic_handler_opens_member.emel	test		
+crates/emela-codegen-c/tests/programs/generic_handler_opens_member.expected	test		
+crates/emela-codegen-c/tests/programs/generic_handler_queue_field.emel	test		
+crates/emela-codegen-c/tests/programs/generic_handler_queue_field.expected	test		
+crates/emela-codegen-c/tests/programs/generic_main.emel	test		
+crates/emela-codegen-c/tests/programs/generic_main.expected	test		
+crates/emela-codegen-c/tests/programs/generic_type_capability_field.emel	test		
+crates/emela-codegen-c/tests/programs/generic_type_capability_field.expected	test		
+crates/emela-codegen-c/tests/programs/given_before_interrupt.emel	test		
+crates/emela-codegen-c/tests/programs/given_before_interrupt.expected	test		
+crates/emela-codegen-c/tests/programs/graphemes.emel	test		
+crates/emela-codegen-c/tests/programs/graphemes.expected	test		
+crates/emela-codegen-c/tests/programs/handler_field_capability.emel	test		
+crates/emela-codegen-c/tests/programs/handler_field_capability.expected	test		
+crates/emela-codegen-c/tests/programs/handler_init_args.emel	test		
+crates/emela-codegen-c/tests/programs/handler_init_args.expected	test		
+crates/emela-codegen-c/tests/programs/handler_member_argument_names.emel	test		
+crates/emela-codegen-c/tests/programs/handler_member_argument_names.expected	test		
+crates/emela-codegen-c/tests/programs/handler_member_capability_arguments.emel	test		
+crates/emela-codegen-c/tests/programs/handler_member_capability_arguments.expected	test		
+crates/emela-codegen-c/tests/programs/handler_member_failure.emel	test		
+crates/emela-codegen-c/tests/programs/handler_member_failure.expected	test		
+crates/emela-codegen-c/tests/programs/handler_member_suspend.emel	test		
+crates/emela-codegen-c/tests/programs/handler_member_suspend.expected	test		
+crates/emela-codegen-c/tests/programs/handler_members.emel	test		
+crates/emela-codegen-c/tests/programs/handler_members.expected	test		
+crates/emela-codegen-c/tests/programs/handler_self.emel	test		
+crates/emela-codegen-c/tests/programs/handler_self.expected	test		
+crates/emela-codegen-c/tests/programs/held_captures.emel	test		
+crates/emela-codegen-c/tests/programs/held_captures.expected	test		
+crates/emela-codegen-c/tests/programs/hidden_capability_sets.emel	test		
+crates/emela-codegen-c/tests/programs/hidden_capability_sets.expected	test		
+crates/emela-codegen-c/tests/programs/http_values.emel	test		
+crates/emela-codegen-c/tests/programs/http_values.expected	test		
+crates/emela-codegen-c/tests/programs/immediate_queue.emel	test		
+crates/emela-codegen-c/tests/programs/immediate_queue.expected	test		
+crates/emela-codegen-c/tests/programs/immediate_queue_interrupted.emel	test		
+crates/emela-codegen-c/tests/programs/immediate_queue_interrupted.expected	test		
+crates/emela-codegen-c/tests/programs/immediate_semaphore.emel	test		
+crates/emela-codegen-c/tests/programs/immediate_semaphore.expected	test		
+crates/emela-codegen-c/tests/programs/immediate_with.emel	test		
+crates/emela-codegen-c/tests/programs/immediate_with.expected	test		
+crates/emela-codegen-c/tests/programs/impl_handler_param_patterns.emel	test		
+crates/emela-codegen-c/tests/programs/impl_handler_param_patterns.expected	test		
+crates/emela-codegen-c/tests/programs/init_captures.emel	test		
+crates/emela-codegen-c/tests/programs/init_captures.expected	test		
+crates/emela-codegen-c/tests/programs/init_release_do_not_wait.emel	test		
+crates/emela-codegen-c/tests/programs/init_release_do_not_wait.expected	test		
+crates/emela-codegen-c/tests/programs/inspect.emel	test		
+crates/emela-codegen-c/tests/programs/inspect.expected	test		
+crates/emela-codegen-c/tests/programs/int_show_digits.emel	test		
+crates/emela-codegen-c/tests/programs/int_show_digits.expected	test		
+crates/emela-codegen-c/tests/programs/item_parentheses.emel	test		
+crates/emela-codegen-c/tests/programs/item_parentheses.expected	test		
+crates/emela-codegen-c/tests/programs/label_provider_in_same_with.emel	test		
+crates/emela-codegen-c/tests/programs/label_provider_in_same_with.expected	test		
+crates/emela-codegen-c/tests/programs/lambda_patterns.emel	test		
+crates/emela-codegen-c/tests/programs/lambda_patterns.expected	test		
+crates/emela-codegen-c/tests/programs/layer_parameters.emel	test		
+crates/emela-codegen-c/tests/programs/layer_parameters.expected	test		
+crates/emela-codegen-c/tests/programs/list_costs.emel	test		
+crates/emela-codegen-c/tests/programs/list_costs.expected	test		
+crates/emela-codegen-c/tests/programs/local_fn.emel	test		
+crates/emela-codegen-c/tests/programs/local_fn.expected	test		
+crates/emela-codegen-c/tests/programs/loop_expr.emel	test		
+crates/emela-codegen-c/tests/programs/loop_expr.expected	test		
+crates/emela-codegen-c/tests/programs/main_fails.emel	test		
+crates/emela-codegen-c/tests/programs/main_fails.expected	test		
+crates/emela-codegen-c/tests/programs/main_fails_fn.emel	test		
+crates/emela-codegen-c/tests/programs/main_fails_fn.expected	test		
+crates/emela-codegen-c/tests/programs/map_update.emel	test		
+crates/emela-codegen-c/tests/programs/map_update.expected	test		
+crates/emela-codegen-c/tests/programs/match_guard.emel	test		
+crates/emela-codegen-c/tests/programs/match_guard.expected	test		
+crates/emela-codegen-c/tests/programs/member_items_without_a_name.emel	test		
+crates/emela-codegen-c/tests/programs/member_items_without_a_name.expected	test		
+crates/emela-codegen-c/tests/programs/method_calls.emel	test		
+crates/emela-codegen-c/tests/programs/method_calls.expected	test		
+crates/emela-codegen-c/tests/programs/multi_effect_handler.emel	test		
+crates/emela-codegen-c/tests/programs/multi_effect_handler.expected	test		
+crates/emela-codegen-c/tests/programs/multi_effect_handler_member.emel	test		
+crates/emela-codegen-c/tests/programs/multi_effect_handler_member.expected	test		
+crates/emela-codegen-c/tests/programs/narrowed_capability_arguments.emel	test		
+crates/emela-codegen-c/tests/programs/narrowed_capability_arguments.expected	test		
+crates/emela-codegen-c/tests/programs/never.c	test		
+crates/emela-codegen-c/tests/programs/never.mjs	test		
+crates/emela-codegen-c/tests/programs/numbers.emel	test		
+crates/emela-codegen-c/tests/programs/numbers.expected	test		
+crates/emela-codegen-c/tests/programs/operation_unwinding.emel	test		
+crates/emela-codegen-c/tests/programs/operation_unwinding.expected	test		
+crates/emela-codegen-c/tests/programs/option_array.emel	test		
+crates/emela-codegen-c/tests/programs/option_array.expected	test		
+crates/emela-codegen-c/tests/programs/option_error_operators.emel	test		
+crates/emela-codegen-c/tests/programs/option_error_operators.expected	test		
+crates/emela-codegen-c/tests/programs/option_error_operators_main_fails.emel	test		
+crates/emela-codegen-c/tests/programs/option_error_operators_main_fails.expected	test		
+crates/emela-codegen-c/tests/programs/owned_updates.emel	test		
+crates/emela-codegen-c/tests/programs/owned_updates.expected	test		
+crates/emela-codegen-c/tests/programs/print.c	test		
+crates/emela-codegen-c/tests/programs/process_args.emel	test		
+crates/emela-codegen-c/tests/programs/process_args.expected	test		
+crates/emela-codegen-c/tests/programs/process_stdout.emel	test		
+crates/emela-codegen-c/tests/programs/process_stdout.expected	test		
+crates/emela-codegen-c/tests/programs/queue_leave.emel	test		
+crates/emela-codegen-c/tests/programs/queue_leave.expected	test		
+crates/emela-codegen-c/tests/programs/race_first.emel	test		
+crates/emela-codegen-c/tests/programs/race_first.expected	test		
+crates/emela-codegen-c/tests/programs/range_fold_map.emel	test		
+crates/emela-codegen-c/tests/programs/range_fold_map.expected	test		
+crates/emela-codegen-c/tests/programs/semaphore_leave.emel	test		
+crates/emela-codegen-c/tests/programs/semaphore_leave.expected	test		
+crates/emela-codegen-c/tests/programs/shift_constant.emel	test		
+crates/emela-codegen-c/tests/programs/shift_constant.expected	test		
+crates/emela-codegen-c/tests/programs/sleep.c	test		
+crates/emela-codegen-c/tests/programs/sleep.mjs	test		
+crates/emela-codegen-c/tests/programs/state_handler.emel	test		
+crates/emela-codegen-c/tests/programs/state_handler.expected	test		
+crates/emela-codegen-c/tests/programs/state_run_chosen_body.emel	test		
+crates/emela-codegen-c/tests/programs/state_run_chosen_body.expected	test		
+crates/emela-codegen-c/tests/programs/string_concat.emel	test		
+crates/emela-codegen-c/tests/programs/string_concat.expected	test		
+crates/emela-codegen-c/tests/programs/string_literals.emel	test		
+crates/emela-codegen-c/tests/programs/string_literals.expected	test		
+crates/emela-codegen-c/tests/programs/string_ordering.emel	test		
+crates/emela-codegen-c/tests/programs/string_ordering.expected	test		
+crates/emela-codegen-c/tests/programs/strings.emel	test		
+crates/emela-codegen-c/tests/programs/strings.expected	test		
+crates/emela-codegen-c/tests/programs/suspend_abandoned.emel	test		
+crates/emela-codegen-c/tests/programs/suspend_abandoned.expected	test		
+crates/emela-codegen-c/tests/programs/suspend_dropped.emel	test		
+crates/emela-codegen-c/tests/programs/suspend_dropped.expected	test		
+crates/emela-codegen-c/tests/programs/suspend_external.emel	test		
+crates/emela-codegen-c/tests/programs/suspend_external.expected	test		
+crates/emela-codegen-c/tests/programs/suspend_record_argument.emel	test		
+crates/emela-codegen-c/tests/programs/suspend_record_argument.expected	test		
+crates/emela-codegen-c/tests/programs/suspend_resume.emel	test		
+crates/emela-codegen-c/tests/programs/suspend_resume.expected	test		
+crates/emela-codegen-c/tests/programs/suspend_unreachable.emel	test		
+crates/emela-codegen-c/tests/programs/suspend_unreachable.expected	test		
+crates/emela-codegen-c/tests/programs/suspend_value_record_result.emel	test		
+crates/emela-codegen-c/tests/programs/suspend_value_record_result.expected	test		
+crates/emela-codegen-c/tests/programs/task_background.emel	test		
+crates/emela-codegen-c/tests/programs/task_background.expected	test		
+crates/emela-codegen-c/tests/programs/task_background_open.emel	test		
+crates/emela-codegen-c/tests/programs/task_background_open.expected	test		
+crates/emela-codegen-c/tests/programs/task_combinators.emel	test		
+crates/emela-codegen-c/tests/programs/task_combinators.expected	test		
+crates/emela-codegen-c/tests/programs/task_failures.emel	test		
+crates/emela-codegen-c/tests/programs/task_failures.expected	test		
+crates/emela-codegen-c/tests/programs/task_fairness.emel	test		
+crates/emela-codegen-c/tests/programs/task_fairness.expected	test		
+crates/emela-codegen-c/tests/programs/task_fields.emel	test		
+crates/emela-codegen-c/tests/programs/task_fields.expected	test		
+crates/emela-codegen-c/tests/programs/task_group.emel	test		
+crates/emela-codegen-c/tests/programs/task_group.expected	test		
+crates/emela-codegen-c/tests/programs/task_join.emel	test		
+crates/emela-codegen-c/tests/programs/task_join.expected	test		
+crates/emela-codegen-c/tests/programs/task_main_fails.emel	test		
+crates/emela-codegen-c/tests/programs/task_main_fails.expected	test		
+crates/emela-codegen-c/tests/programs/task_notes.emel	test		
+crates/emela-codegen-c/tests/programs/task_notes.expected	test		
+crates/emela-codegen-c/tests/programs/task_order.emel	test		
+crates/emela-codegen-c/tests/programs/task_order.expected	test		
+crates/emela-codegen-c/tests/programs/task_queue.emel	test		
+crates/emela-codegen-c/tests/programs/task_queue.expected	test		
+crates/emela-codegen-c/tests/programs/task_release_waits.emel	test		
+crates/emela-codegen-c/tests/programs/task_release_waits.expected	test		
+crates/emela-codegen-c/tests/programs/task_semaphore.emel	test		
+crates/emela-codegen-c/tests/programs/task_semaphore.expected	test		
+crates/emela-codegen-c/tests/programs/task_start_after_close.emel	test		
+crates/emela-codegen-c/tests/programs/task_start_after_close.expected	test		
+crates/emela-codegen-c/tests/programs/task_unwinding.emel	test		
+crates/emela-codegen-c/tests/programs/task_unwinding.expected	test		
+crates/emela-codegen-c/tests/programs/task_value_result.emel	test		
+crates/emela-codegen-c/tests/programs/task_value_result.expected	test		
+crates/emela-codegen-c/tests/programs/tasks_in_place.emel	test		
+crates/emela-codegen-c/tests/programs/tasks_in_place.expected	test		
+crates/emela-codegen-c/tests/programs/tasks_in_suspending_copies.emel	test		
+crates/emela-codegen-c/tests/programs/tasks_in_suspending_copies.expected	test		
+crates/emela-codegen-c/tests/programs/test_clock.emel	test		
+crates/emela-codegen-c/tests/programs/test_clock.expected	test		
+crates/emela-codegen-c/tests/programs/unboxed_values.emel	test		
+crates/emela-codegen-c/tests/programs/unboxed_values.expected	test		
+crates/emela-codegen-c/tests/programs/unsigned.c	test		
+crates/emela-codegen-c/tests/programs/unsigned.emel	test		
+crates/emela-codegen-c/tests/programs/unsigned.expected	test		
+crates/emela-codegen-c/tests/programs/unsigned.mjs	test		
+crates/emela-codegen-c/tests/programs/unsigned64_rem_zero.emel	test		
+crates/emela-codegen-c/tests/programs/unsigned64_rem_zero.expected	test		
+crates/emela-codegen-c/tests/programs/unsigned_div_zero.emel	test		
+crates/emela-codegen-c/tests/programs/unsigned_div_zero.expected	test		
+crates/emela-codegen-c/tests/programs/unsigned_external.emel	test		
+crates/emela-codegen-c/tests/programs/unsigned_external.expected	test		
+crates/emela-codegen-c/tests/programs/unsigned_shift_negative.emel	test		
+crates/emela-codegen-c/tests/programs/unsigned_shift_negative.expected	test		
+crates/emela-codegen-c/tests/programs/unused_generic_handler_capability_field.emel	test		
+crates/emela-codegen-c/tests/programs/unused_generic_handler_capability_field.expected	test		
+crates/emela-codegen-c/tests/programs/variant_qualified.emel	test		
+crates/emela-codegen-c/tests/programs/variant_qualified.expected	test		
+crates/emela-codegen-c/tests/programs/widen_effects_in_containers.emel	test		
+crates/emela-codegen-c/tests/programs/widen_effects_in_containers.expected	test		
+crates/emela-codegen-c/tests/programs/with_in_called_lambda.emel	test		
+crates/emela-codegen-c/tests/programs/with_in_called_lambda.expected	test		
+crates/emela-codegen-c/tests/programs/with_parenthesized_items.emel	test		
+crates/emela-codegen-c/tests/programs/with_parenthesized_items.expected	test		
+crates/emela-codegen-c/tests/run.rs	test		
+crates/emela-codegen-c/tests/snapshots.rs	test		
+crates/emela-codegen-c/tests/snapshots/snapshots__closures_and_handlers.snap	test		
+crates/emela-codegen-c/tests/snapshots/snapshots__enums_lists_and_matching.snap	test		
+crates/emela-codegen-c/tests/snapshots/snapshots__failures_and_constants.snap	test		
+crates/emela-codegen-c/tests/snapshots/snapshots__loops_and_arithmetic.snap	test		
+crates/emela-codegen-c/tests/snapshots/snapshots__suspending_functions_and_tasks.snap	test		
+crates/emela-codegen-c/tests/sra.rs	test		
+crates/emela-codegen-c/tests/values.rs	test		
+crates/emela-codegen-js/Cargo.toml	other		
+crates/emela-codegen-js/src/emit.rs	source	backend-words index-expression pipeline search-targets text-expression	fn.operator target.js.module task.queue test trait.builtin
+crates/emela-codegen-js/src/emit/assert.rs	source		test.assert
+crates/emela-codegen-js/src/emit/builtins.rs	source	checked-arithmetic	test
+crates/emela-codegen-js/src/emit/effects.rs	source		effect ext.boundary lib.http-service target.js.module target.js.value test
+crates/emela-codegen-js/src/emit/errors.rs	source		error.escape
+crates/emela-codegen-js/src/emit/fiber.rs	source		
+crates/emela-codegen-js/src/emit/floats.rs	source		
+crates/emela-codegen-js/src/emit/suspend.rs	source		task.basic task.interrupt
+crates/emela-codegen-js/src/lib.rs	source		target.js.module
+crates/emela-codegen-js/src/runtime.mjs	source	array-bounds array-update backend-words checked-arithmetic index-expression main pipeline rounding search-targets text-expression	api.std.array api.std.bytes api.std.process api.uint api.uint64 api.uint8 cmd.build effect.handler effect.state lib.http-service target.impl-hint target.js.module target.js.value
+crates/emela-codegen-js/src/serve.mjs	source		lib.http-service target.js.module
+crates/emela-codegen-js/src/test_runner.mjs	source		api.std.process
+crates/emela-codegen-js/src/test_runner.rs	source		cmd.test.outcome cmd.test.output target.js.host test test.assert test.command
+crates/emela-codegen-js/tests/assert.rs	test		
+crates/emela-codegen-js/tests/effects.rs	test		
+crates/emela-codegen-js/tests/errors.rs	test		
+crates/emela-codegen-js/tests/floats.rs	test		
+crates/emela-codegen-js/tests/main.rs	test		
+crates/emela-codegen-js/tests/release.rs	test		
+crates/emela-codegen-js/tests/run.rs	test		
+crates/emela-codegen-js/tests/scheduled.rs	test		
+crates/emela-codegen-js/tests/snapshots/tests__assert__failing_comparison.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__effects__evidence.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__effects__foreign_defect.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__effects__well_formed.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__errors__error_values.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__errors__failing_loop.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__errors__lambda_failure.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__errors__nested_escape.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__errors__partial_escape.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__errors__unhandled_error.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__errors__unshowable_error.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__release__defect.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__release__dropped.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__release__fail.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__release__first_defect.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__release__first_release_defect.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__release__init_fails.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__release__interrupted_release_defect.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__release__later_resume.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__release__release_defect_error.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__release__release_defect_value.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__release__release_suspends.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__release__release_suspends_dropped.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__release__sync_dropped.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__release__used_after_release.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__release__value.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__release__wait.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__closures_in_loop.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__constant_evaluated_once.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__dbg_shows_values_in_source_syntax.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__enum_match.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__evaluation_order.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__factorial_tail_recursive.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__float_conversions.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__int64_bitwise_and_shifts.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__int_arithmetic.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__int_bitwise_and_shifts.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__int_conversions_and_checked_add.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__interpolation_shows_any_type.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__list_recursion.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__main_with_host_export_keeps_the_launcher_export.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__named_args_order.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__option_from_builtin.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__panic.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__short_circuit.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__short_circuit_tail_call.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__string_code_points.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__string_graphemes_and_bytes.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__string_interpolation.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__string_split_join_and_search.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__tuples.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__run__unmatched.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__suspend__external_promise.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__suspend__failing_operation.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__suspend__function_values.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__suspend__immediate.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__suspend__never_ends.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__suspend__rejected_promise.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__suspend__sync_in_place.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__suspend__sync_never_ends.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__suspend__waiting.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__abort.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__after_close.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__attempt.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__attempt_interrupt.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__background.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__body_value.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__busy.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__child_fails.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__dropped_main.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__dump.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__join.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__kernel_leave.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__kernel_wake.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__nested.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__notes_defect.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__notes_error.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__release_hold.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__stalled.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__sync_child.snap	test		
+crates/emela-codegen-js/tests/snapshots/tests__task__unwound_again.snap	test		
+crates/emela-codegen-js/tests/suspend.rs	test		
+crates/emela-codegen-js/tests/task.rs	test		
+crates/emela-codegen-wasm/Cargo.toml	other		
+crates/emela-codegen-wasm/data/unicode/.gitattributes	source		
+crates/emela-codegen-wasm/data/unicode/17.0.0/GraphemeBreakProperty.txt	source		
+crates/emela-codegen-wasm/data/unicode/17.0.0/GraphemeBreakTest.txt	source		
+crates/emela-codegen-wasm/data/unicode/17.0.0/InCB.txt	source		
+crates/emela-codegen-wasm/data/unicode/17.0.0/LICENSE.txt	source		
+crates/emela-codegen-wasm/data/unicode/17.0.0/README.md	source		
+crates/emela-codegen-wasm/data/unicode/17.0.0/emoji-data.txt	source		
+crates/emela-codegen-wasm/src/check/external.rs	source		
+crates/emela-codegen-wasm/src/check/mod.rs	source		
+crates/emela-codegen-wasm/src/component.rs	source		
+crates/emela-codegen-wasm/src/emit/bodies.rs	source		
+crates/emela-codegen-wasm/src/emit/builtins.rs	source	checked-arithmetic	
+crates/emela-codegen-wasm/src/emit/external.rs	source		
+crates/emela-codegen-wasm/src/emit/imports.rs	source		
+crates/emela-codegen-wasm/src/emit/layout.rs	source		
+crates/emela-codegen-wasm/src/emit/lower.rs	source	backend-words index-expression pipeline search-targets text-expression	dyn.suspend fn.operator
+crates/emela-codegen-wasm/src/emit/mod.rs	source		api.std.process effect.escape grammar.decl target.wasm.output
+crates/emela-codegen-wasm/src/emit/runtime/alloc.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/array.rs	source	array-bounds search-targets	api.std.array
+crates/emela-codegen-wasm/src/emit/runtime/constant.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/defect.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/kernel.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/launch.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/mod.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/number/float/display.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/number/float/limbs.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/number/float/mod.rs	source		target.number trait.builtin
+crates/emela-codegen-wasm/src/emit/runtime/number/float/parse.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/number/mod.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs	source	backend-words index-expression pipeline search-targets text-expression	
+crates/emela-codegen-wasm/src/emit/runtime/number/option.rs	source	checked-arithmetic	
+crates/emela-codegen-wasm/src/emit/runtime/number/unsigned.rs	source		api.uint api.uint64 api.uint8
+crates/emela-codegen-wasm/src/emit/runtime/protocol.rs	source		api.std.process dyn.error task.group test.command trait.builtin
+crates/emela-codegen-wasm/src/emit/runtime/text/ascii.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/text/bytes.rs	source		api.std.bytes
+crates/emela-codegen-wasm/src/emit/runtime/text/mod.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/text/show.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/text/string.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/text/unicode.rs	source		test
+crates/emela-codegen-wasm/src/emit/runtime/text/unicode_tables.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/wasi/args.rs	source		api.std.process
+crates/emela-codegen-wasm/src/emit/runtime/wasi/canon.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/wasi/clock.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/wasi/console.rs	source		api.std.process
+crates/emela-codegen-wasm/src/emit/runtime/wasi/env.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/wasi/fs/dir.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/wasi/fs/mod.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/wasi/fs/ops.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/wasi/fs/stream.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/wasi/host.rs	source		api.std.process
+crates/emela-codegen-wasm/src/emit/runtime/wasi/http.rs	source		lib.http-service target.wasm.output
+crates/emela-codegen-wasm/src/emit/runtime/wasi/mod.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/wasi/random.rs	source		
+crates/emela-codegen-wasm/src/emit/runtime/wasi/tcp.rs	source		ext.decl
+crates/emela-codegen-wasm/src/emit/runtimeop.rs	source		
+crates/emela-codegen-wasm/src/emit/statics.rs	source		api.std.array
+crates/emela-codegen-wasm/src/emit/suspend.rs	source		
+crates/emela-codegen-wasm/src/emit/values.rs	source		target.unspecified test
+crates/emela-codegen-wasm/src/lib.rs	source		cmd.test.outcome cmd.test.output lib.http-service target.wasm.external target.wasm.output test.assert
+crates/emela-codegen-wasm/src/std_host.rs	source	main	target.wasm.output
+crates/emela-codegen-wasm/tests/common/grapheme_break_test.rs	test		
+crates/emela-codegen-wasm/tests/common/mod.rs	test		
+crates/emela-codegen-wasm/tests/main.rs	test		
+crates/emela-codegen-wasm/tests/module/bytes_stable.rs	test		
+crates/emela-codegen-wasm/tests/module/layout.rs	test		
+crates/emela-codegen-wasm/tests/module/mod.rs	test		
+crates/emela-codegen-wasm/tests/module/reach.rs	test		
+crates/emela-codegen-wasm/tests/programs/memory.rs	test		
+crates/emela-codegen-wasm/tests/programs/mod.rs	test		
+crates/emela-codegen-wasm/tests/programs/notes.rs	test		
+crates/emela-codegen-wasm/tests/programs/protocol.rs	test		
+crates/emela-codegen-wasm/tests/programs/run.rs	test		
+crates/emela-codegen-wasm/tests/programs/smoke.rs	test		
+crates/emela-codegen-wasm/tests/programs/suspend.rs	test		
+crates/emela-codegen-wasm/tests/programs/task.rs	test		
+crates/emela-codegen-wasm/tests/programs/unicode.rs	test		
+crates/emela-codegen-wasm/tests/values/abi.rs	test		
+crates/emela-codegen-wasm/tests/values/array_reads.rs	test		
+crates/emela-codegen-wasm/tests/values/arrays.rs	test		
+crates/emela-codegen-wasm/tests/values/boxes.rs	test		
+crates/emela-codegen-wasm/tests/values/indirect.rs	test		
+crates/emela-codegen-wasm/tests/values/locals.rs	test		
+crates/emela-codegen-wasm/tests/values/mod.rs	test		
+crates/emela-codegen-wasm/tests/values/suspend.rs	test		
+crates/emela-codegen-wasm/tests/wasi/clock.rs	test		
+crates/emela-codegen-wasm/tests/wasi/component.rs	test		
+crates/emela-codegen-wasm/tests/wasi/external.rs	test		
+crates/emela-codegen-wasm/tests/wasi/filesystem.rs	test		
+crates/emela-codegen-wasm/tests/wasi/hosts.rs	test		
+crates/emela-codegen-wasm/tests/wasi/mod.rs	test		
+crates/emela-codegen-wasm/wit/LICENSE	source		
+crates/emela-codegen-wasm/wit/README.md	source		
+crates/emela-codegen-wasm/wit/deps/cli.wit	source		
+crates/emela-codegen-wasm/wit/deps/clocks.wit	source		
+crates/emela-codegen-wasm/wit/deps/filesystem.wit	source		
+crates/emela-codegen-wasm/wit/deps/http.wit	source		
+crates/emela-codegen-wasm/wit/deps/random.wit	source		
+crates/emela-codegen-wasm/wit/deps/sockets.wit	source		
+crates/emela-codegen-wasm/wit/emela.wit	source		
+crates/emela-codegen-wasm/wit/service.wit	source		lib.http-service target.wasm.output
+crates/emela-core/Cargo.toml	other		
+crates/emela-core/lib/README.md	source		api ext.boundary ext.c-host ext.decl lib.api-rules lib.layers
+crates/emela-core/lib/core/bool.emel	source	bool-text	
+crates/emela-core/lib/core/float.emel	source		target.number trait.builtin
+crates/emela-core/lib/core/int.emel	source	checked-arithmetic checked-index	target.number
+crates/emela-core/lib/core/int64.emel	source	checked-arithmetic	target.number
+crates/emela-core/lib/core/list.emel	source	lists stable-sort	fn.loop lib.api-rules lib.layers trait.builtin
+crates/emela-core/lib/core/option.emel	source	option	error.escape error.fail trait.builtin
+crates/emela-core/lib/core/prelude.emel	source		api.result lib.api-rules lib.prelude trait.builtin
+crates/emela-core/lib/core/result.emel	source	result	api.result lib.api-rules trait.builtin
+crates/emela-core/lib/core/string.emel	source		api.string target.string
+crates/emela-core/lib/core/uint.emel	source	checked-arithmetic	target.number
+crates/emela-core/lib/core/uint64.emel	source	checked-arithmetic	target.number
+crates/emela-core/lib/core/uint8.emel	source	checked-arithmetic	target.number
+crates/emela-core/lib/rootstock/kernel.emel	source		
+crates/emela-core/lib/rootstock/line.emel	source	line	
+crates/emela-core/lib/rootstock/repr.emel	source		trait.builtin
+crates/emela-core/lib/rootstock/runtime.emel	source	queue semaphore	api.std.generator task.queue task.semaphore
+crates/emela-core/lib/rootstock/scheduler.emel	source	unwind	dyn.suspend effect.state ext.call target task task.background task.basic task.cause task.group task.interrupt
+crates/emela-core/lib/std/array.emel	source	alternative binary-alternative binary-search bisect checked-index midpoint missed-match search-limit search-targets	api.std.array fn.loop
+crates/emela-core/lib/std/bytes.emel	source		api.std.bytes fn.loop
+crates/emela-core/lib/std/cause.emel	source		error.decl error.defect error.fail task.cause type.fn
+crates/emela-core/lib/std/clock.c	source		effect.state
+crates/emela-core/lib/std/clock.emel	source		effect.decl effect.host effect.state ext.c-host ext.call lib.layers
+crates/emela-core/lib/std/clock.mjs	source		effect.state ext.call
+crates/emela-core/lib/std/console.c	source		api.std.process
+crates/emela-core/lib/std/console.emel	source		effect.state lib.layers
+crates/emela-core/lib/std/console.mjs	source		api.std.process
+crates/emela-core/lib/std/duration.emel	source		api.std.duration lib.layers module.opaque target.number
+crates/emela-core/lib/std/dynamic.emel	source		api.std.dynamic trait.derive
+crates/emela-core/lib/std/dynamic/number.emel	source		api.std.dynamic.number
+crates/emela-core/lib/std/dynamic/presence.emel	source		api.std.dynamic.presence
+crates/emela-core/lib/std/env.c	source		
+crates/emela-core/lib/std/env.emel	source		ext.boundary lib.layers
+crates/emela-core/lib/std/env.mjs	source		
+crates/emela-core/lib/std/exit.emel	source		task.cause
+crates/emela-core/lib/std/file_system.c	source		ext.boundary ext.c-host ext.host-type trait.builtin
+crates/emela-core/lib/std/file_system.emel	source		ext.boundary ext.exception ext.host-type lib.layers
+crates/emela-core/lib/std/file_system.mjs	source		ext.exception trait.builtin
+crates/emela-core/lib/std/generator.emel	source		api.std.generator
+crates/emela-core/lib/std/http.emel	source		effect.host ext.boundary ext.call ext.decl lib.http-service lib.layers
+crates/emela-core/lib/std/http.mjs	source		ext.call lib.http-service
+crates/emela-core/lib/std/http/request.emel	source		api.std.http.request lib.http-service
+crates/emela-core/lib/std/http/response.emel	source		api.std.http.response lib.http-service
+crates/emela-core/lib/std/instant.emel	source		api.std.instant lib.layers module.opaque
+crates/emela-core/lib/std/json.emel	source		api.std.json
+crates/emela-core/lib/std/map.emel	source		lib.api-rules lib.layers open.list
+crates/emela-core/lib/std/path.emel	source		lib.layers
+crates/emela-core/lib/std/platform.emel	source		api.std.platform lib.layers
+crates/emela-core/lib/std/process.c	source		api.std.process ext.boundary
+crates/emela-core/lib/std/process.emel	source	exit process-parens	api.std.process dyn.error effect.external effect.host ext.boundary lib.layers target.wasm.output
+crates/emela-core/lib/std/process.mjs	source		
+crates/emela-core/lib/std/queue.emel	source		task.queue
+crates/emela-core/lib/std/random.c	source		
+crates/emela-core/lib/std/random.emel	source		lib.layers
+crates/emela-core/lib/std/random.mjs	source		
+crates/emela-core/lib/std/semaphore.emel	source		task.semaphore
+crates/emela-core/lib/std/seq.emel	source		
+crates/emela-core/lib/std/set.emel	source		lib.layers open.list
+crates/emela-core/lib/std/shape.emel	source		api.std.shape trait.derive
+crates/emela-core/lib/std/state.emel	source		effect.state task.basic
+crates/emela-core/lib/std/task.emel	source		task task.background task.combinators task.group type.rules
+crates/emela-core/lib/std/tcp.c	source		ext.decl ext.host-type
+crates/emela-core/lib/std/tcp.emel	source		api.std.tcp ext.decl ext.exception lib.layers
+crates/emela-core/lib/std/tcp.mjs	source		api.std.tcp ext.call ext.exception
+crates/emela-core/src/build.rs	source		
+crates/emela-core/src/intrinsics.rs	source		api.int api.std.array api.std.bytes api.uint api.uint64 api.uint8 effect.host-access effect.state lib.api-rules test.assert
+crates/emela-core/src/ir.rs	source		api.std.array api.std.bytes cmd.profile data.basic dyn.with effect effect.escape effect.handler effect.use effect.with error.escape ext.export fn.operator lex.name lib.http-service task.cause task.group task.queue task.semaphore test.assert
+crates/emela-core/src/ir/dump.rs	source		
+crates/emela-core/src/ir/typing.rs	source		effect
+crates/emela-core/src/ir/verify.rs	source		effect effect.handler fn.operator
+crates/emela-core/src/lib.rs	source		
+crates/emela-core/src/lower.rs	source		effect effect.decl effect.external effect.handler effect.host effect.use effect.with ext.decl ext.export lex.name module module.name target.native.export target.native.unsupported target.wasm.external task.background task.group test.assert type.rules
+crates/emela-core/src/lower/builtin_handler.rs	source		dyn.with effect kw.annotation module task.interrupt task.queue task.semaphore trait.builtin
+crates/emela-core/src/lower/builtin_impls.rs	source		test
+crates/emela-core/src/lower/call.rs	source		effect fn.local
+crates/emela-core/src/lower/derive_std.rs	source		trait.derive
+crates/emela-core/src/lower/expr.rs	source		cmd.test.outcome effect.use effect.with type.rules
+crates/emela-core/src/lower/fiber.rs	source		effect effect.with task.background task.group
+crates/emela-core/src/lower/generator.rs	source		api.std.generator effect
+crates/emela-core/src/lower/handler.rs	source		effect.handler effect.state effect.with type.rules
+crates/emela-core/src/lower/host.rs	source	main	api.std.process dyn.error target.wasm.external
+crates/emela-core/src/lower/local_fn.rs	source		effect.handler effect.with fn.block fn.decl fn.local fn.loop
+crates/emela-core/src/lower/member.rs	source		dyn.with effect effect.decl effect.handler effect.with
+crates/emela-core/src/lower/operators.rs	source		error.escape
+crates/emela-core/src/lower/place.rs	source		dyn.suspend
+crates/emela-core/src/lower/state.rs	source		effect effect.label effect.state module.resolution
+crates/emela-core/src/lower/suspend.rs	source		effect.use task.group
+crates/emela-core/src/lower/traits.rs	source		
+crates/emela-core/src/lower/types.rs	source		api.std.array api.std.bytes effect.external effect.handler effect.host effect.use type.rules
+crates/emela-core/src/lower/with.rs	source	unwind	dyn.with effect effect.handler effect.label effect.layer effect.with task.background task.group
+crates/emela-core/src/mono.rs	source		effect effect.handler test.assert
+crates/emela-core/src/mono/capability.rs	source		effect.use
+crates/emela-core/src/mono/debug.rs	source		api.std.array
+crates/emela-core/src/mono/derive.rs	source		
+crates/emela-core/src/named.rs	source		
+crates/emela-core/src/opt/analysis/callgraph.rs	source		test
+crates/emela-core/src/opt/analysis/effect.rs	source		api.std.array ext.exception
+crates/emela-core/src/opt/analysis/mod.rs	source		test
+crates/emela-core/src/opt/analysis/ranges.rs	source	eliminate index-expression interval-corners intervals iterations text-expression	test
+crates/emela-core/src/opt/analysis/sizes.rs	source		test
+crates/emela-core/src/opt/analysis/uses.rs	source		test
+crates/emela-core/src/opt/ceval.rs	source		
+crates/emela-core/src/opt/elementwise.rs	source		test
+crates/emela-core/src/opt/fusion/array.rs	source		
+crates/emela-core/src/opt/fusion/compose.rs	source		test
+crates/emela-core/src/opt/fusion/forward.rs	source		
+crates/emela-core/src/opt/fusion/law.rs	source		
+crates/emela-core/src/opt/fusion/list.rs	source		effect.handler
+crates/emela-core/src/opt/fusion/mod.rs	source		
+crates/emela-core/src/opt/fusion/option.rs	source	array-fusion eliminate index-expression text-expression	
+crates/emela-core/src/opt/fusion/string.rs	source		
+crates/emela-core/src/opt/handlers.rs	source		effect.handler
+crates/emela-core/src/opt/loop/invariant.rs	source		dyn.memory test
+crates/emela-core/src/opt/loop/mod.rs	source		effect.handler
+crates/emela-core/src/opt/loop/split.rs	source		fn.loop test
+crates/emela-core/src/opt/mod.rs	source	eliminate	effect.handler target.native test
+crates/emela-core/src/opt/reduce/algebra.rs	source		test
+crates/emela-core/src/opt/reduce/beta.rs	source		dyn.memory dyn.order test
+crates/emela-core/src/opt/reduce/bounds.rs	source	eliminate index-expression intervals iterations text-expression	
+crates/emela-core/src/opt/reduce/copy.rs	source		test
+crates/emela-core/src/opt/reduce/cse.rs	source		test
+crates/emela-core/src/opt/reduce/dead.rs	source		test
+crates/emela-core/src/opt/reduce/delta.rs	source		test
+crates/emela-core/src/opt/reduce/eta.rs	source		dyn.memory test
+crates/emela-core/src/opt/reduce/flatten.rs	source		test
+crates/emela-core/src/opt/reduce/fold.rs	source	constant-folding index-expression pipeline signed text-expression unsigned	fn.operator target.number test
+crates/emela-core/src/opt/reduce/in_range.rs	source		test
+crates/emela-core/src/opt/reduce/iota.rs	source		dyn.memory fn.match test
+crates/emela-core/src/opt/reduce/mod.rs	source		
+crates/emela-core/src/opt/reduce/project.rs	source		test
+crates/emela-core/src/opt/reduce/rebuild.rs	source		
+crates/emela-core/src/opt/reduce/subst.rs	source		test
+crates/emela-core/src/opt/reduce/zeta.rs	source		dyn.memory test
+crates/emela-core/src/opt/testing.rs	source		
+crates/emela-core/src/sources.rs	source		lib.layers module.name test
+crates/emela-core/src/tail.rs	source	tail	
+crates/emela-core/src/tests.rs	source		test
+crates/emela-core/tests/analysis/effect.rs	test		
+crates/emela-core/tests/analysis/mod.rs	test		
+crates/emela-core/tests/analysis/properties.rs	test		
+crates/emela-core/tests/analysis/ranges.rs	test		
+crates/emela-core/tests/dump.rs	test		
+crates/emela-core/tests/fusion/array.rs	test		
+crates/emela-core/tests/fusion/compose.rs	test		
+crates/emela-core/tests/fusion/laws.rs	test		
+crates/emela-core/tests/fusion/map.rs	test		
+crates/emela-core/tests/fusion/mod.rs	test		
+crates/emela-core/tests/fusion/registry.rs	test		
+crates/emela-core/tests/fusion/string_builder.rs	test		
+crates/emela-core/tests/lower.rs	test		
+crates/emela-core/tests/main.rs	test		
+crates/emela-core/tests/mono.rs	test		
+crates/emela-core/tests/opt.rs	test		
+crates/emela-core/tests/reduce/algebra.rs	test		
+crates/emela-core/tests/reduce/beta.rs	test		
+crates/emela-core/tests/reduce/bounds.rs	test		
+crates/emela-core/tests/reduce/ceval.rs	test		
+crates/emela-core/tests/reduce/cse.rs	test		
+crates/emela-core/tests/reduce/delta.rs	test		
+crates/emela-core/tests/reduce/eta.rs	test		
+crates/emela-core/tests/reduce/fold.rs	test		
+crates/emela-core/tests/reduce/inline.rs	test		
+crates/emela-core/tests/reduce/iota.rs	test		
+crates/emela-core/tests/reduce/mod.rs	test		
+crates/emela-core/tests/reduce/post_mono_delta.rs	test		
+crates/emela-core/tests/reduce/rebuild.rs	test		
+crates/emela-core/tests/reduce/skeleton.rs	test		
+crates/emela-core/tests/reduce/split_vars.rs	test		
+crates/emela-core/tests/reduce/static_handler.rs	test		
+crates/emela-core/tests/reduce/zeta.rs	test		
+crates/emela-core/tests/snapshots/tests__dump__every_kind_of_expression.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__asserts_and_consts.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__dbg_of_arithmetic.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__effects_and_handlers.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__escape_wildcard_arm.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__fail_and_escape.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__fields_updates_and_interpolation.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__fn_op_calling_fn_ops_is_not_a_generator.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__handler_init_arguments.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__handlers_of_several_effects.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__lambdas_and_wrapped_functions.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__local_fns_are_lifted.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__loop_exprs_are_lifted.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__match_and_binding_patterns.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__negative_number_patterns.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__postfix_divert_and_rejoin.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__semaphore_and_queue.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__state_handler_and_effect_type_args.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__stateful_handlers_and_layers.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__std_derives_are_generic_functions.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__suspend_marks_and_copies.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__task_background_item.snap	test		
+crates/emela-core/tests/snapshots/tests__lower__task_group_start_and_attempt.snap	test		
+crates/emela-core/tests/snapshots/tests__mono__closures_from_generic_functions.snap	test		
+crates/emela-core/tests/snapshots/tests__mono__derived_impls_are_generated_per_type.snap	test		
+crates/emela-core/tests/snapshots/tests__mono__generic_exports_are_instantiated_at_any.snap	test		
+crates/emela-core/tests/snapshots/tests__mono__list_map_with_pure_and_effectful_lambdas.snap	test		
+crates/emela-core/tests/snapshots/tests__mono__option_and_nested_generics.snap	test		
+crates/emela-core/tests/snapshots/tests__mono__state_run_and_effects_with_type_arguments.snap	test		
+crates/emela-core/tests/snapshots/tests__mono__suspending_copies.snap	test		
+crates/emela-core/tests/snapshots/tests__mono__tasks.snap	test		
+crates/emela-core/tests/snapshots/tests__mono__trait_calls_pick_the_impl.snap	test		
+crates/emela-core/tests/support/mod.rs	test		
+crates/emela-driver/Cargo.toml	other		
+crates/emela-driver/src/backend/c.rs	source		cmd.profile target target.native target.native.cc target.native.output target.native.unsupported
+crates/emela-driver/src/backend/js.rs	source		
+crates/emela-driver/src/backend/mod.rs	source		
+crates/emela-driver/src/backend/testing.rs	source		cmd.profile cmd.test.out-dir cmd.test.outcome cmd.test.output cmd.test.reporter test.assert
+crates/emela-driver/src/backend/testing/report.rs	source		cmd.profile cmd.test.outcome cmd.test.output cmd.test.reporter
+crates/emela-driver/src/backend/wasm.rs	source		target.wasm.external target.wasm.unsupported
+crates/emela-driver/src/check/analysis.rs	source		lsp.bundled-source module.pome
+crates/emela-driver/src/check/attributes.rs	source		kw.annotation
+crates/emela-driver/src/check/external.rs	source		effect.external module.pome
+crates/emela-driver/src/check/mod.rs	source		
+crates/emela-driver/src/check/program.rs	source		
+crates/emela-driver/src/check/test_fns.rs	source		fn.local target
+crates/emela-driver/src/command/compiler.rs	source	diagnostic-location manifest-code	cmd.compiler diag
+crates/emela-driver/src/command/doc.rs	source		lib.layers module
+crates/emela-driver/src/command/doc/html.rs	source		kw.future module
+crates/emela-driver/src/command/doc/markdown.rs	source		
+crates/emela-driver/src/command/doc/style.css	source		
+crates/emela-driver/src/command/doctor.rs	source		cmd.build cmd.doctor target.native.cc test
+crates/emela-driver/src/command/fmt.rs	source	format	test
+crates/emela-driver/src/command/mod.rs	source		
+crates/emela-driver/src/command/new.rs	source		test
+crates/emela-driver/src/diagnostic/code.rs	source	diagnostic-codes diagnostic-transition process-parens	cmd.build cmd.profile diag.bands diag.list dyn.error effect.handler effect.host effect.use effect.with ext.boundary ext.decl fn.decl fn.loop intro.experimental module.resolution pome.manifest target.native.cc target.wasm.run task.group task.queue
+crates/emela-driver/src/diagnostic/mod.rs	source	manifest-code	intro.experimental
+crates/emela-driver/src/diagnostic/render.rs	source		test
+crates/emela-driver/src/diagnostic/resolve.rs	source		intro.experimental module.resolution task task.queue
+crates/emela-driver/src/diagnostic/types.rs	source	diagnostic-transition process-parens	diag.list effect.escape effect.external effect.host effect.host-access effect.layer effect.with ext.decl intro.experimental test
+crates/emela-driver/src/frontend.rs	source		diag.list effect.with ext.entry fn.operator intro.experimental lib.http-service test
+crates/emela-driver/src/ide/actions.rs	source		data.tuple module type.fn
+crates/emela-driver/src/ide/actions/cleanup.rs	source		lsp.code-action
+crates/emela-driver/src/ide/actions/edit.rs	source		
+crates/emela-driver/src/ide/actions/handlers.rs	source		effect.handler lsp.code-action
+crates/emela-driver/src/ide/actions/impls.rs	source		
+crates/emela-driver/src/ide/actions/quickfix.rs	source		effect.use fn.decl lsp.code-action target
+crates/emela-driver/src/ide/complete.rs	source		data.enum effect.use error.fails ext.decl ext.export fn.ensure fn.local fn.loop grammar.decl grammar.type intro.experimental kw.annotation kw.reserved lsp.completion module.resolution open trait.derive type.rules
+crates/emela-driver/src/ide/documentation.rs	source		fn.local
+crates/emela-driver/src/ide/hints.rs	source		fn.local fn.loop lsp.inlay-hint
+crates/emela-driver/src/ide/hover.rs	source		effect effect.handler effect.with ext.decl fn.local lsp.hover type.rules
+crates/emela-driver/src/ide/links.rs	source		ext.decl lsp.document-link test
+crates/emela-driver/src/ide/mod.rs	source		lsp
+crates/emela-driver/src/ide/nav.rs	source		effect.decl effect.handler fn.local lsp.bundled-source lsp.navigation
+crates/emela-driver/src/ide/signature.rs	source		effect.with lsp.hover
+crates/emela-driver/src/ide/structure.rs	source		
+crates/emela-driver/src/ide/tokens.rs	source		
+crates/emela-driver/src/js_host.rs	source		cmd.build target test
+crates/emela-driver/src/lib.rs	source		
+crates/emela-driver/src/output/host_files.rs	source		
+crates/emela-driver/src/output/imports.rs	source		cmd.compiler test
+crates/emela-driver/src/output/mod.rs	source		test
+crates/emela-driver/src/pipeline.rs	source		api.uint8 cmd.build cmd.profile intro.experimental lib.http-service lsp.bundled-source module test
+crates/emela-driver/src/profile/interrupt.rs	source		cmd.profile
+crates/emela-driver/src/profile/mod.rs	source		cmd.profile diag.list test
+crates/emela-driver/src/profile/perf.rs	source		cmd.profile test
+crates/emela-driver/src/profile/report.rs	source		cmd.profile test
+crates/emela-driver/src/profile/sample.rs	source		test
+crates/emela-driver/src/project/dependencies.rs	source		target.native
+crates/emela-driver/src/project/experimental.rs	source	feature-flags unsigned-stage	cmd.build effect.escape intro.experimental module.pome pome.manifest test
+crates/emela-driver/src/project/license.rs	source		pome.manifest
+crates/emela-driver/src/project/mod.rs	source		cmd.build cmd.doctor lsp.project module.pome target.native target.native.output test
+crates/emela-driver/src/project/pome.rs	source	manifest-code manifest-overlap	
+crates/emela-driver/src/run.rs	source		api.std.process cmd.build cmd.compiler cmd.profile target.wasm.run test
+crates/emela-driver/src/source.rs	source	diagnostic-location editor-position	cmd.compiler test
+crates/emela-driver/src/target.rs	source	targets	ext.decl target.native
+crates/emela-driver/src/version.rs	source		
+crates/emela-driver/tests/c_common/mod.rs	test		
+crates/emela-driver/tests/check/diagnostics.rs	test		
+crates/emela-driver/tests/check/diagnostics/effects.rs	test		
+crates/emela-driver/tests/check/diagnostics/ensure.rs	test		
+crates/emela-driver/tests/check/diagnostics/exports.rs	test		
+crates/emela-driver/tests/check/diagnostics/generators.rs	test		
+crates/emela-driver/tests/check/diagnostics/operators.rs	test		
+crates/emela-driver/tests/check/diagnostics/project.rs	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__bound_item_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__bound_member_item_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__callback_capability_of_a_parameter.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__callback_effect_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__capability_identity.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__capability_through_errors_at_the_first.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__capability_types.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__deprecated_use_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__effect_alias_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__effect_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__effect_type_param_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__escape_wildcard_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__external_effect_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__fn_operation_opens_a_group.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__fn_operation_opens_a_handler_that_waits.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__fn_operation_waits_through_a_field.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__generic_handler_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__handler_init_argument_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__handler_member_effect_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__handler_members.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__handler_members_right_of_by.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__handler_self_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__handler_value_by_name_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__host_effect_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__host_side_effects.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__item_parentheses_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__left_arrow_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__multi_effect_handler_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__old_names_of_std.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__sets_containing_themselves.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__state_handler_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__stateful_handler_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__suspend_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__task_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__use_of_host_effect_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__effects__uses_clause_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__ensure__coverage.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__ensure__missing_parts.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__ensure__syntax_errors.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__ensure__types_and_tail_positions.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__ensure__without_the_feature.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__exports__a_reserved_name_and_a_duplicate_are_two_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__exports__a_reserved_name_from_entry_is_reported_once_at_the_attribute.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__exports__a_suspending_js_export_reserves_start.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__exports__array_boundary_types.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__exports__entry_fits_the_adapter.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__exports__export_placement.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__exports__export_target_errors.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__exports__export_types_and_effects.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__exports__http_service_targets.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__exports__main_return_value_discarded.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__exports__process_in_http_service_and_export.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__exports__reachable_external_without_target.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__exports__reserved_js_host_names_are_diagnosed.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__generators__break_in_a_loop_with_a_signature.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__generators__break_outside_for.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__generators__break_through_a_wildcard.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__generators__capability_that_leaves.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__generators__delegated_implementations.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__generators__for_in_a_fn_operation.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__generators__implementations.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__generators__release_that_yields.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__generators__types.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__generators__undetermined_types.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__generators__wrong_source.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__operators__diagnostics_of_the_operators.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__operators__helps_for_precedence.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__operators__import_without_the_feature.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__operators__names_and_tail_positions.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__operators__names_of_the_feature.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__operators__without_the_feature.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__collects_every_broken_file.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__core_sources_resolve_as_modules.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__experimental_not_a_boolean.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__experimental_unknown_feature.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__experimental_unknown_flag.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__import_graph_through_frontend.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__invalid_entry_name.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__labels_warnings_and_locations.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__license_not_a_string.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__license_not_an_expression.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__real_imports_are_checked.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__rootstock_files_are_reserved.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__single_file_reads_only_what_the_entry_imports.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__single_file_sees_only_its_directory.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__std_and_core_module_files_are_reserved.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__syntax_errors_in_every_file.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__project__type_errors.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__types__a_suggestion_is_the_closest_name.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__types__array_names_stay_free.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__types__bytes_names_stay_free.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__types__closure_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__types__future_reserved_name_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__types__guard_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__types__impl_and_handler_param_pattern_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__types__impl_and_handler_written_param_types_are_exact.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__types__local_fn_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__types__loop_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__types__loop_head_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__types__match_on_logical_operator.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__types__method_call_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__types__numeric_operand_diagnostics.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__types__type_checking_reports_in_source_order.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__types__unused_type_parameters.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__variants__ambiguous_variant.snap	test		
+crates/emela-driver/tests/check/diagnostics/snapshots/tests__check__diagnostics__variants__variant_of_an_enum_hidden_by_a_module.snap	test		
+crates/emela-driver/tests/check/diagnostics/types.rs	test		
+crates/emela-driver/tests/check/diagnostics/variants.rs	test		
+crates/emela-driver/tests/check/incomplete_impl.rs	test		
+crates/emela-driver/tests/check/mod.rs	test		
+crates/emela-driver/tests/check/rootstock.rs	test		
+crates/emela-driver/tests/check/snapshots/tests__check__rootstock__a_program_cannot_import_them.snap	test		
+crates/emela-driver/tests/check/snapshots/tests__check__rootstock__a_program_sees_nothing_of_the_runtime.snap	test		
+crates/emela-driver/tests/check/snapshots/tests__check__rootstock__hover_shows_the_types_of_std.snap	test		
+crates/emela-driver/tests/check/traits.rs	test		
+crates/emela-driver/tests/ide/actions.rs	test		
+crates/emela-driver/tests/ide/ide_docs.rs	test		
+crates/emela-driver/tests/ide/mod.rs	test		
+crates/emela-driver/tests/ide/navigation.rs	test		
+crates/emela-driver/tests/main.rs	test		
+crates/emela-driver/tests/opt/borrow_opt.rs	test		
+crates/emela-driver/tests/opt/closure_sra.rs	test		
+crates/emela-driver/tests/opt/drop_spec.rs	test		
+crates/emela-driver/tests/opt/mod.rs	test		
+crates/emela-driver/tests/opt/opt_diff.rs	test		
+crates/emela-driver/tests/opt/prune.rs	test		
+crates/emela-driver/tests/opt/record_sra.rs	test		
+crates/emela-driver/tests/opt/reuse.rs	test		
+crates/emela-driver/tests/parity.rs	test		
+crates/emela-driver/tests/programs/opt/algebra_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/algebra_fused.emel	test		
+crates/emela-driver/tests/programs/opt/array_filter_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/array_filter_fused.emel	test		
+crates/emela-driver/tests/programs/opt/array_fold_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/array_fold_fused.emel	test		
+crates/emela-driver/tests/programs/opt/array_fold_map_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/array_fold_map_fused.emel	test		
+crates/emela-driver/tests/programs/opt/array_map_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/array_map_fused.emel	test		
+crates/emela-driver/tests/programs/opt/array_map_map_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/array_map_map_fused.emel	test		
+crates/emela-driver/tests/programs/opt/array_map_range_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/array_map_range_fused.emel	test		
+crates/emela-driver/tests/programs/opt/array_map_values_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/array_map_values_fused.emel	test		
+crates/emela-driver/tests/programs/opt/array_range_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/array_range_fused.emel	test		
+crates/emela-driver/tests/programs/opt/array_sort_by_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/array_sort_by_fused.emel	test		
+crates/emela-driver/tests/programs/opt/beta_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/beta_fused.emel	test		
+crates/emela-driver/tests/programs/opt/bytes_get_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/bytes_get_fused.emel	test		
+crates/emela-driver/tests/programs/opt/concat_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/concat_fused.emel	test		
+crates/emela-driver/tests/programs/opt/effectful_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/effectful_fused.emel	test		
+crates/emela-driver/tests/programs/opt/eta_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/eta_fused.emel	test		
+crates/emela-driver/tests/programs/opt/failing_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/failing_fused.emel	test		
+crates/emela-driver/tests/programs/opt/failure_with_release_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/failure_with_release_fused.emel	test		
+crates/emela-driver/tests/programs/opt/filter_map_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/filter_map_fused.emel	test		
+crates/emela-driver/tests/programs/opt/fold_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/fold_filter_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/fold_filter_fused.emel	test		
+crates/emela-driver/tests/programs/opt/fold_fused.emel	test		
+crates/emela-driver/tests/programs/opt/fold_map_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/fold_map_fused.emel	test		
+crates/emela-driver/tests/programs/opt/higher_order_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/higher_order_fused.emel	test		
+crates/emela-driver/tests/programs/opt/inline_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/inline_fused.emel	test		
+crates/emela-driver/tests/programs/opt/iota_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/iota_fused.emel	test		
+crates/emela-driver/tests/programs/opt/map_filter_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/map_filter_fused.emel	test		
+crates/emela-driver/tests/programs/opt/map_map_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/map_map_fused.emel	test		
+crates/emela-driver/tests/programs/opt/nested_release_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/nested_release_fused.emel	test		
+crates/emela-driver/tests/programs/opt/option_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/option_fused.emel	test		
+crates/emela-driver/tests/programs/opt/range_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/range_fused.emel	test		
+crates/emela-driver/tests/programs/opt/rc_release_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/rc_release_fused.emel	test		
+crates/emela-driver/tests/programs/opt/rebuild_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/rebuild_fused.emel	test		
+crates/emela-driver/tests/programs/opt/split_vars_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/split_vars_fused.emel	test		
+crates/emela-driver/tests/programs/opt/static_handlers_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/static_handlers_fused.emel	test		
+crates/emela-driver/tests/programs/opt/vector_chain_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/vector_chain_fused.emel	test		
+crates/emela-driver/tests/programs/opt/with_release_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/with_release_fused.emel	test		
+crates/emela-driver/tests/programs/opt/zeta_expanded.emel	test		
+crates/emela-driver/tests/programs/opt/zeta_fused.emel	test		
+crates/emela-driver/tests/project/dependencies.rs	test		
+crates/emela-driver/tests/project/doc.rs	test		
+crates/emela-driver/tests/project/library_project.rs	test		
+crates/emela-driver/tests/project/mod.rs	test		
+crates/emela-driver/tests/project/snapshots/tests__project__doc__html_shapes.snap	test		
+crates/emela-driver/tests/project/snapshots/tests__project__doc__markdown_index.snap	test		
+crates/emela-driver/tests/project/snapshots/tests__project__doc__markdown_shapes.snap	test		
+crates/emela-driver/tests/project/snapshots/tests__project__doc__project_docs.snap	test		
+crates/emela-driver/tests/runtime/generators.rs	test		
+crates/emela-driver/tests/runtime/generators/capability.emel	test		
+crates/emela-driver/tests/runtime/generators/closing.emel	test		
+crates/emela-driver/tests/runtime/generators/closure_annotation.emel	test		
+crates/emela-driver/tests/runtime/generators/discarded_input.emel	test		
+crates/emela-driver/tests/runtime/generators/exhaustion.emel	test		
+crates/emela-driver/tests/runtime/generators/failing_source.emel	test		
+crates/emela-driver/tests/runtime/generators/for_and_seq.emel	test		
+crates/emela-driver/tests/runtime/generators/forms.emel	test		
+crates/emela-driver/tests/runtime/generators/from_list.emel	test		
+crates/emela-driver/tests/runtime/generators/host_exhaustion.emel	test		
+crates/emela-driver/tests/runtime/generators/implementations.emel	test		
+crates/emela-driver/tests/runtime/generators/next.emel	test		
+crates/emela-driver/tests/runtime/generators/release_steps.emel	test		
+crates/emela-driver/tests/runtime/generators/release_through_an_effect.emel	test		
+crates/emela-driver/tests/runtime/generators/task_steps.emel	test		
+crates/emela-driver/tests/runtime/generators/tasks.emel	test		
+crates/emela-driver/tests/runtime/generators/types.emel	test		
+crates/emela-driver/tests/runtime/mod.rs	test		
+crates/emela-driver/tests/runtime/run.rs	test		
+crates/emela-driver/tests/runtime/run/effects.rs	test		
+crates/emela-driver/tests/runtime/run/snapshots/tests__runtime__run__effects__time_values_run_through_core.snap	test		
+crates/emela-driver/tests/runtime/run/stdlib.rs	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__capability.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__closing.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__closure_annotation.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__discarded_input.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__exhaustion.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__failing_source.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__for_and_seq.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__forms.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__from_list.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__host_exhaustion.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__implementations.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__next.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__release_steps.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__release_through_an_effect.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__task_steps.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__tasks.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__generators__types.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__test_runner__agent_reporter_prints_only_failures_and_the_summary.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__test_runner__collects_test_functions_from_source.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__test_runner__failures_show_where_the_assert_is.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__test_runner__reports_each_test_and_keeps_going_after_failures.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__test_runner__source_tests_run_through_lowering.snap	test		
+crates/emela-driver/tests/runtime/snapshots/tests__runtime__test_runner__unhandled_errors_fail_only_that_test.snap	test		
+crates/emela-driver/tests/runtime/suspend/mod.rs	test		
+crates/emela-driver/tests/runtime/task.rs	test		
+crates/emela-driver/tests/runtime/test_runner.rs	test		
+crates/emela-driver/tests/runtime/trait_calls.rs	test		
+crates/emela-driver/tests/stdlib/file_system.rs	test		
+crates/emela-driver/tests/stdlib/file_system/path.emel	test		
+crates/emela-driver/tests/stdlib/file_system/system_file_system.emel	test		
+crates/emela-driver/tests/stdlib/file_system/test_file_system.emel	test		
+crates/emela-driver/tests/stdlib/mod.rs	test		
+crates/emela-driver/tests/stdlib/tcp.rs	test		
+crates/emela-driver/tests/stdlib/tcp/cert.pem	test		
+crates/emela-driver/tests/stdlib/tcp/key.pem	test		
+crates/emela-driver/tests/stdlib/tcp/system_tcp.emel	test		
+crates/emela-driver/tests/stdlib/tcp/tls_server.mjs	test		
+crates/emela-driver/tests/targets/backends.rs	test		
+crates/emela-driver/tests/targets/c.rs	test		
+crates/emela-driver/tests/targets/http_service.rs	test		
+crates/emela-driver/tests/targets/mod.rs	test		
+crates/emela-driver/tests/targets/profile.rs	test		
+crates/emela-driver/tests/targets/snapshots/tests__targets__http_service__wasm_serves_the_same_as_js.snap	test		
+crates/emela-driver/tests/targets/suspend_parity.rs	test		
+crates/emela-driver/tests/targets/wasm.rs	test		
+crates/emela-driver/tests/targets/wasm_examples.rs	test		
+crates/emela-driver/tests/wasm_common/mod.rs	test		
+crates/emela-driver/tests/wasm_corpus.rs	test		
+crates/emela-driver/tests/wasm_parity.rs	test		
+crates/emela-fmt/Cargo.toml	other		
+crates/emela-fmt/src/comments.rs	source		
+crates/emela-fmt/src/lib.rs	source	format	effect.with fmt fmt.block fmt.closure fmt.io fmt.signature fmt.wrap intro.experimental kw.future
+crates/emela-fmt/src/printer.rs	source		effect.with fmt.block fmt.wrap fn.local fn.loop
+crates/emela-fmt/src/printer/exprs.rs	source		fmt.block fmt.closure fmt.signature fmt.wrap lex.continuation
+crates/emela-fmt/src/printer/items.rs	source		fmt.signature
+crates/emela-fmt/test_data/capability_type.emel	test		
+crates/emela-fmt/test_data/closures.emel	test		
+crates/emela-fmt/test_data/comments.emel	test		
+crates/emela-fmt/test_data/comments_odd.emel	test		
+crates/emela-fmt/test_data/decls.emel	test		
+crates/emela-fmt/test_data/effect_alias.emel	test		
+crates/emela-fmt/test_data/effect_labels.emel	test		
+crates/emela-fmt/test_data/effect_sets.emel	test		
+crates/emela-fmt/test_data/effect_type_params.emel	test		
+crates/emela-fmt/test_data/ensure.emel	test		
+crates/emela-fmt/test_data/ensure_names.emel	test		
+crates/emela-fmt/test_data/error_sets.emel	test		
+crates/emela-fmt/test_data/export.emel	test		
+crates/emela-fmt/test_data/generators.emel	test		
+crates/emela-fmt/test_data/generic_handler.emel	test		
+crates/emela-fmt/test_data/guard_if.emel	test		
+crates/emela-fmt/test_data/handler_init_args.emel	test		
+crates/emela-fmt/test_data/handler_member.emel	test		
+crates/emela-fmt/test_data/handler_self.emel	test		
+crates/emela-fmt/test_data/impl_handler_param_patterns.emel	test		
+crates/emela-fmt/test_data/intrinsic_handler.emel	test		
+crates/emela-fmt/test_data/key_tag_attrs.emel	test		
+crates/emela-fmt/test_data/lambda_patterns.emel	test		
+crates/emela-fmt/test_data/local_fn.emel	test		
+crates/emela-fmt/test_data/long.emel	test		
+crates/emela-fmt/test_data/loop_expr.emel	test		
+crates/emela-fmt/test_data/messy.emel	test		
+crates/emela-fmt/test_data/misc.emel	test		
+crates/emela-fmt/test_data/multi_effect_handler.emel	test		
+crates/emela-fmt/test_data/negative_patterns.emel	test		
+crates/emela-fmt/test_data/next_syntax.emel	test		
+crates/emela-fmt/test_data/old_lambdas.emel	test		
+crates/emela-fmt/test_data/postfix_divert_rejoin.emel	test		
+crates/emela-fmt/test_data/postfix_match.emel	test		
+crates/emela-fmt/test_data/signature_continuation.emel	test		
+crates/emela-fmt/test_data/spec_data.emel	test		
+crates/emela-fmt/test_data/spec_effects.emel	test		
+crates/emela-fmt/test_data/spec_errors.emel	test		
+crates/emela-fmt/test_data/spec_functions.emel	test		
+crates/emela-fmt/test_data/spec_greet.emel	test		
+crates/emela-fmt/test_data/spec_handlers.emel	test		
+crates/emela-fmt/test_data/spec_imports.emel	test		
+crates/emela-fmt/test_data/spec_parse.emel	test		
+crates/emela-fmt/test_data/spec_traits.emel	test		
+crates/emela-fmt/test_data/type_arg_sets.emel	test		
+crates/emela-fmt/test_data/uses_clause.emel	test		
+crates/emela-fmt/test_data/with_parens.emel	test		
+crates/emela-fmt/tests/format.proptest-regressions	test		
+crates/emela-fmt/tests/format.rs	test		
+crates/emela-fmt/tests/snapshots/format__comments.emel_40.snap	test		
+crates/emela-fmt/tests/snapshots/format__decls.emel_40.snap	test		
+crates/emela-fmt/tests/snapshots/format__handler_init_args.emel_40.snap	test		
+crates/emela-fmt/tests/snapshots/format__long.emel_40.snap	test		
+crates/emela-fmt/tests/snapshots/format__postfix_match.emel_40.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@capability_type.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@closures.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@comments.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@comments_odd.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@decls.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@effect_alias.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@effect_labels.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@effect_sets.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@effect_type_params.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@ensure.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@ensure_names.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@error_sets.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@export.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@generators.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@generic_handler.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@guard_if.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@handler_init_args.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@handler_member.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@handler_self.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@impl_handler_param_patterns.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@intrinsic_handler.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@key_tag_attrs.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@lambda_patterns.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@local_fn.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@long.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@loop_expr.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@messy.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@misc.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@multi_effect_handler.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@negative_patterns.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@next_syntax.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@old_lambdas.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@postfix_divert_rejoin.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@postfix_match.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@signature_continuation.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@spec_data.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@spec_effects.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@spec_errors.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@spec_functions.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@spec_greet.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@spec_handlers.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@spec_imports.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@spec_parse.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@spec_traits.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@type_arg_sets.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@uses_clause.emel.snap	test		
+crates/emela-fmt/tests/snapshots/format__snapshots@with_parens.emel.snap	test		
+crates/emela-lir/Cargo.toml	other		
+crates/emela-lir/src/analysis/mod.rs	source		
+crates/emela-lir/src/analysis/reach.rs	source		
+crates/emela-lir/src/build.rs	source		
+crates/emela-lir/src/dump.rs	source		
+crates/emela-lir/src/from_core.rs	source		dyn.error target
+crates/emela-lir/src/from_core/captures.rs	source		
+crates/emela-lir/src/from_core/concat.rs	source		test
+crates/emela-lir/src/from_core/control.rs	source	unwind	
+crates/emela-lir/src/from_core/derive.rs	source		task.queue
+crates/emela-lir/src/from_core/expr.rs	source		
+crates/emela-lir/src/from_core/pat.rs	source	rows	error.escape
+crates/emela-lir/src/from_core/value.rs	source	bool-lowering	
+crates/emela-lir/src/heap/closures.rs	source		target
+crates/emela-lir/src/heap/copy.rs	source		
+crates/emela-lir/src/heap/defects.rs	source	backend-words index-expression pipeline search-targets text-expression	api.int api.std.array dyn.memory ext.exception task.interrupt
+crates/emela-lir/src/heap/live.rs	source		
+crates/emela-lir/src/heap/mod.rs	source		
+crates/emela-lir/src/heap/rc.rs	source		api.std.array test
+crates/emela-lir/src/heap/rc_check.rs	source		
+crates/emela-lir/src/heap/suspend.rs	source		
+crates/emela-lir/src/ir.rs	source		dyn.error fn.operator task.interrupt test.assert
+crates/emela-lir/src/lib.rs	source		
+crates/emela-lir/src/opt/analysis/borrow.rs	source		
+crates/emela-lir/src/opt/analysis/escape.rs	source		test
+crates/emela-lir/src/opt/analysis/liveness.rs	source		
+crates/emela-lir/src/opt/analysis/mod.rs	source		test
+crates/emela-lir/src/opt/analysis/ownership.rs	source		
+crates/emela-lir/src/opt/array_loops/mod.rs	source		target
+crates/emela-lir/src/opt/array_loops/plan.rs	source		
+crates/emela-lir/src/opt/array_loops/poly.rs	source		test
+crates/emela-lir/src/opt/array_loops/turn.rs	source		
+crates/emela-lir/src/opt/array_loops/write.rs	source		
+crates/emela-lir/src/opt/borrow_signature.rs	source		
+crates/emela-lir/src/opt/closure_sra.rs	source		target
+crates/emela-lir/src/opt/dce.rs	source		test
+crates/emela-lir/src/opt/defer.rs	source		
+crates/emela-lir/src/opt/devirt.rs	source		
+crates/emela-lir/src/opt/drop_spec.rs	source		
+crates/emela-lir/src/opt/escape.rs	source		test
+crates/emela-lir/src/opt/frame_prune.rs	source		dyn.memory
+crates/emela-lir/src/opt/mod.rs	source		test
+crates/emela-lir/src/opt/rc.rs	source		test
+crates/emela-lir/src/opt/reuse.rs	source		
+crates/emela-lir/src/opt/sra.rs	source		test
+crates/emela-lir/src/opt/switch.rs	source		test
+crates/emela-lir/src/pipeline.rs	source		
+crates/emela-lir/src/repr.rs	source		
+crates/emela-lir/src/verify.rs	source		
+crates/emela-lir/tests/analysis/borrow.rs	test		
+crates/emela-lir/tests/analysis/consistency.rs	test		
+crates/emela-lir/tests/analysis/escape.rs	test		
+crates/emela-lir/tests/analysis/liveness.rs	test		
+crates/emela-lir/tests/analysis/mod.rs	test		
+crates/emela-lir/tests/analysis/ownership.rs	test		
+crates/emela-lir/tests/analysis/reach.rs	test		
+crates/emela-lir/tests/analysis/reach_program.rs	test		
+crates/emela-lir/tests/common/mod.rs	test		
+crates/emela-lir/tests/dump.rs	test		
+crates/emela-lir/tests/from_core.rs	test		
+crates/emela-lir/tests/heap.rs	test		
+crates/emela-lir/tests/main.rs	test		
+crates/emela-lir/tests/opt/array_loops.rs	test		
+crates/emela-lir/tests/opt/borrow_call.rs	test		
+crates/emela-lir/tests/opt/closure_sra.rs	test		
+crates/emela-lir/tests/opt/dce.rs	test		
+crates/emela-lir/tests/opt/devirt.rs	test		
+crates/emela-lir/tests/opt/drop_spec.rs	test		
+crates/emela-lir/tests/opt/frame_prune.rs	test		
+crates/emela-lir/tests/opt/mod.rs	test		
+crates/emela-lir/tests/opt/rc_borrow.rs	test		
+crates/emela-lir/tests/opt/rc_join.rs	test		
+crates/emela-lir/tests/opt/reuse.rs	test		
+crates/emela-lir/tests/opt/sra.rs	test		
+crates/emela-lir/tests/opt/sra_records.rs	test		
+crates/emela-lir/tests/snapshots/tests__dump__closures_effects_fibers.snap	test		
+crates/emela-lir/tests/snapshots/tests__dump__control.snap	test		
+crates/emela-lir/tests/snapshots/tests__dump__data_and_calls.snap	test		
+crates/emela-lir/tests/snapshots/tests__from_core__arithmetic_and_lets.snap	test		
+crates/emela-lir/tests/snapshots/tests__from_core__closures_with_captures.snap	test		
+crates/emela-lir/tests/snapshots/tests__from_core__effects_and_handlers.snap	test		
+crates/emela-lir/tests/snapshots/tests__from_core__escape_and_fail.snap	test		
+crates/emela-lir/tests/snapshots/tests__from_core__interpolation_with_nested_show.snap	test		
+crates/emela-lir/tests/snapshots/tests__from_core__match_with_nested_patterns_and_guards.snap	test		
+crates/emela-lir/tests/snapshots/tests__from_core__start_boxes_and_suspending_releases_hold.snap	test		
+crates/emela-lir/tests/snapshots/tests__from_core__structural_equality.snap	test		
+crates/emela-lir/tests/snapshots/tests__from_core__suspend_marks.snap	test		
+crates/emela-lir/tests/snapshots/tests__from_core__tasks.snap	test		
+crates/emela-lir/tests/snapshots/tests__from_core__with_and_release.snap	test		
+crates/emela-lir/tests/snapshots/tests__heap__closures_with_captures.snap	test		
+crates/emela-lir/tests/snapshots/tests__heap__defects_through_releases.snap	test		
+crates/emela-lir/tests/snapshots/tests__heap__effects_and_handlers.snap	test		
+crates/emela-lir/tests/snapshots/tests__heap__errors_with_escape.snap	test		
+crates/emela-lir/tests/snapshots/tests__heap__interpolation.snap	test		
+crates/emela-lir/tests/snapshots/tests__heap__matching_lists_and_enums.snap	test		
+crates/emela-lir/tests/snapshots/tests__heap__suspending_functions_become_state_machines.snap	test		
+crates/emela-lir/tests/snapshots/tests__heap__with_and_release.snap	test		
+crates/emela-lir/tests/verify.rs	test		
+crates/emela-lsp/Cargo.toml	other		
+crates/emela-lsp/src/bundled.rs	source		lsp.bundled-source pome.fetch
+crates/emela-lsp/src/cache.rs	source		lsp.project test
+crates/emela-lsp/src/convert.rs	source	diagnostic-location editor-position	test
+crates/emela-lsp/src/lib.rs	source		lsp.bundled-source
+crates/emela-lsp/src/overlay.rs	source	buffers	test
+crates/emela-lsp/src/server.rs	source	editor-position format	lsp.bundled-source lsp.completion lsp.project
+crates/emela-lsp/src/server/navigation.rs	source		
+crates/emela-lsp/tests/server/actions.rs	test		
+crates/emela-lsp/tests/server/bundled.rs	test		
+crates/emela-lsp/tests/server/completion.rs	test		
+crates/emela-lsp/tests/server/docs.rs	test		
+crates/emela-lsp/tests/server/documents.rs	test		
+crates/emela-lsp/tests/server/hints.rs	test		
+crates/emela-lsp/tests/server/hover.rs	test		
+crates/emela-lsp/tests/server/main.rs	test		
+crates/emela-lsp/tests/server/navigation.rs	test		
+crates/emela-playground/Cargo.toml	other		
+crates/emela-playground/smoke.mjs	test		
+crates/emela-playground/src/lib.rs	source	format	
+crates/emela-playground/tests/api.rs	test		
+crates/emela-playground/tests/lsp.rs	test		
+crates/emela-playground/tests/main.rs	test		
+crates/emela-pome/Cargo.toml	other		
+crates/emela-pome/src/edit.rs	source		test
+crates/emela-pome/src/fetch/archive.rs	source		
+crates/emela-pome/src/fetch/cache.rs	source		
+crates/emela-pome/src/fetch/config.rs	source		test
+crates/emela-pome/src/fetch/direct.rs	source		
+crates/emela-pome/src/fetch/mod.rs	source		
+crates/emela-pome/src/fetch/progress.rs	source		
+crates/emela-pome/src/fetch/sumdb.rs	source		
+crates/emela-pome/src/fetch/transport.rs	source		
+crates/emela-pome/src/hash.rs	source		
+crates/emela-pome/src/lib.rs	source		
+crates/emela-pome/src/license.rs	source		pome.manifest test
+crates/emela-pome/src/lock.rs	source		test
+crates/emela-pome/src/manifest.rs	source	manifest-code manifest-overlap	intro.experimental module.pome pome.manifest target.native test
+crates/emela-pome/src/mvs.rs	source	versions	test
+crates/emela-pome/src/project.rs	source		
+crates/emela-pome/src/source_path.rs	source		test
+crates/emela-pome/src/sumdb/mod.rs	source		
+crates/emela-pome/src/sumdb/note.rs	source		pome.sumdb
+crates/emela-pome/src/sumdb/record.rs	source		test
+crates/emela-pome/src/sumdb/tlog.rs	source		
+crates/emela-pome/src/version.rs	source		test
+crates/emela-pome/tests/common/mod.rs	test		
+crates/emela-pome/tests/data/hash-vectors.json	test		
+crates/emela-pome/tests/data/proxy-archive.tar.gz	test		
+crates/emela-pome/tests/data/tlog-vectors.json	test		
+crates/emela-pome/tests/fetch.rs	test		
+crates/emela-pome/tests/main.rs	test		
+crates/emela-pome/tests/project.rs	test		
+crates/emela-pome/tests/vectors.rs	test		
+crates/emela-resolve/Cargo.toml	other		
+crates/emela-resolve/src/builtins.rs	source		trait.builtin
+crates/emela-resolve/src/diagnostic.rs	source		data.type effect.handler effect.label effect.use error.escape fn.loop grammar.expr intro.experimental module.resolution test
+crates/emela-resolve/src/dump.rs	source		
+crates/emela-resolve/src/graph.rs	source		test
+crates/emela-resolve/src/hir.rs	source	index-expression numerals text-expression	effect.decl effect.escape effect.external effect.handler effect.host effect.host-kind effect.label effect.layer effect.use effect.with error.escape ext.boundary ext.call ext.decl fn.decl fn.ensure fn.local fn.loop grammar.decl intro.experimental kw.annotation module module.resolution task.group test trait.derive type.rules
+crates/emela-resolve/src/lib.rs	source	unsigned-stage	fn.ensure intro.experimental lib.layers module.name
+crates/emela-resolve/src/module_name.rs	source		
+crates/emela-resolve/src/naming.rs	source	names	test
+crates/emela-resolve/src/resolve.rs	source		api.std.bytes data.enum data.type effect.external effect.handler effect.label effect.with kw.annotation module module.resolution target task task.group
+crates/emela-resolve/src/resolve/lower.rs	source		effect.decl effect.handler effect.label effect.layer effect.use fn.decl fn.local grammar.decl task.background task.queue type.fn type.rules
+crates/emela-resolve/src/resolve/lower/exprs.rs	source	numerals	diag.list effect.handler effect.label effect.use effect.with error.escape fn.decl fn.ensure fn.local grammar.expr intro.experimental module.resolution
+crates/emela-resolve/src/resolve/lower/generators.rs	source		fn.loop
+crates/emela-resolve/src/resolve/lower/loops.rs	source		fn.loop fn.operator fn.pipe
+crates/emela-resolve/src/resolve/lower/strings.rs	source		kw.annotation lex.literal test
+crates/emela-resolve/src/resolve/lower/types.rs	source		data.enum effect.label effect.layer effect.use module.resolution
+crates/emela-resolve/src/source.rs	source		intro.experimental lib.layers module.name module.resolution test
+crates/emela-resolve/src/suggest.rs	source		test
+crates/emela-resolve/tests/resolve.rs	test		
+crates/emela-resolve/tests/snapshots/resolve__ambiguous_module_and_trait.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__capability_type_of_a_non_effect.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__capability_types.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__constructor_collisions.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__core_intrinsics_and_eponymous_types.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__core_modules_are_implicit.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__core_prelude_overrides_the_builtin_prelude.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__data_chapter_5.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__deprecated_use.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__duplicates.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__effect_alias.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__effect_alias_misuse.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__effects_chapter_8.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__email_module_4_4.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__ensure_statements.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__eponymous_types_of_builtin_modules.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__errors_chapter_7.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__escape_arm_patterns.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__export_and_entry.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__external_effect_names.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__fn_named_like_a_field.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__functions_chapter_6.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__generic_handlers.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__handler_init_argument_errors.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__handler_init_arguments.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__handler_member_names.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__handler_members.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__handler_members_without_a_name_and_right_of_by.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__handler_value_by_name.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__impl_and_handler_param_duplicates.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__impl_and_handler_param_patterns.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__import_aliases.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__intrinsic_only_in_core.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__intrinsic_types_in_core.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__intrinsic_types_with_parameters_in_core.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__lambda_param_duplicates.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__lambda_param_patterns.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__local_fn_not_hoisted.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__local_fn_param_duplicates.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__local_fn_scopes.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__loop_head_errors.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__loop_name_scope.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__loop_name_uses.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__loop_scopes.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__lowering_forms.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__module_comes_first_on_the_left_of_dot.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__multi_effect_handler_unknown_operation.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__multi_effect_handlers.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__opaque_outside_module.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__postfix_divert_and_rejoin.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__private_items.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__record_update_5_3.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__scopes_and_declarations.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__suggestions_for_imports_and_qualified_names.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__traits_chapter_10.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__type_forms.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__type_param_shadowing.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__undefined_names.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__variants_qualified_by_enum.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__variants_qualified_by_enum_errors.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__variants_with_the_same_name.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__wrong_kinds.snap	test		
+crates/emela-resolve/tests/snapshots/resolve__wrong_kinds_in_effect_and_trait_positions.snap	test		
+crates/emela-syntax/Cargo.toml	other		
+crates/emela-syntax/proptest-regressions/lexer.txt	test		
+crates/emela-syntax/proptest-regressions/parser/grammar/tests.txt	test		
+crates/emela-syntax/src/ast.rs	source		effect.use ext.decl fn.decl fn.ensure fn.local fn.loop test
+crates/emela-syntax/src/ast/items.rs	source		effect.decl effect.handler effect.layer effect.with grammar.decl kw.annotation test
+crates/emela-syntax/src/diagnostic.rs	source	diagnostic-codes diagnostic-transition	diag diag.bands diag.list effect.handler ext.decl fn.block fn.decl fn.ensure fn.local grammar.decl grammar.expr grammar.lex intro.experimental kw.future
+crates/emela-syntax/src/lexer.rs	source	continuation diagnostic-location index-expression numerals source text-expression	grammar.lex test
+crates/emela-syntax/src/lexer/continuation.rs	source	continuation source	diag.list lex.continuation test
+crates/emela-syntax/src/lexer/name.rs	source	keywords names	kw.future kw.reserved test
+crates/emela-syntax/src/lexer/string.rs	source		test
+crates/emela-syntax/src/lib.rs	source	feature-flags pratt	fn.ensure intro.experimental kw.future kw.reserved
+crates/emela-syntax/src/parser.rs	source		grammar.expr kw.contextual
+crates/emela-syntax/src/parser/grammar.rs	source		ext.boundary fmt.closure fn.decl fn.local grammar.decl grammar.expr
+crates/emela-syntax/src/parser/grammar/expressions.rs	source	index-expression pipeline pratt precedence text-expression	diag.list effect.label effect.with fmt.closure fn.ensure fn.local fn.loop fn.operator grammar.decl grammar.expr grammar.lex grammar.notation lex.continuation
+crates/emela-syntax/src/parser/grammar/items.rs	source		effect.decl effect.handler fn.decl grammar.decl kw.annotation task.background trait.impl type.rules
+crates/emela-syntax/src/parser/grammar/patterns.rs	source		
+crates/emela-syntax/src/parser/grammar/snapshots/emela_syntax__parser__grammar__tests__capability_の型.snap	source		
+crates/emela-syntax/src/parser/grammar/snapshots/emela_syntax__parser__grammar__tests__パターン.snap	source		
+crates/emela-syntax/src/parser/grammar/snapshots/emela_syntax__parser__grammar__tests__パターンのエラー.snap	source		
+crates/emela-syntax/src/parser/grammar/snapshots/emela_syntax__parser__grammar__tests__ブロックと文.snap	source		
+crates/emela-syntax/src/parser/grammar/snapshots/emela_syntax__parser__grammar__tests__ブロックと文のエラー.snap	source		
+crates/emela-syntax/src/parser/grammar/snapshots/emela_syntax__parser__grammar__tests__型.snap	source		
+crates/emela-syntax/src/parser/grammar/snapshots/emela_syntax__parser__grammar__tests__型のエラー.snap	source		
+crates/emela-syntax/src/parser/grammar/snapshots/emela_syntax__parser__grammar__tests__式.snap	source		
+crates/emela-syntax/src/parser/grammar/snapshots/emela_syntax__parser__grammar__tests__式のエラー.snap	source		
+crates/emela-syntax/src/parser/grammar/tests.rs	source		effect.use grammar.type test
+crates/emela-syntax/src/parser/grammar/types.rs	source		effect.use grammar.decl grammar.expr grammar.type
+crates/emela-syntax/src/parser/sink.rs	source		test
+crates/emela-syntax/src/rewrite.rs	source		ext.decl fmt.closure fmt.io fmt.signature fn.decl grammar.decl grammar.expr
+crates/emela-syntax/src/syntax_kind.rs	source	continuation	effect.decl effect.use effect.with error.escape ext.decl fn.ensure fn.local fn.loop grammar.expr kw.reserved test
+crates/emela-syntax/src/validation.rs	source	diagnostic-transition keywords	diag.list effect.handler ext.decl fn.block fn.ensure fn.local fn.loop grammar.expr grammar.lex kw.annotation kw.future lex.continuation
+crates/emela-syntax/test_data/lexer/continuation_holes.emel	test		
+crates/emela-syntax/test_data/lexer/error_multiline_strings.emel	test		
+crates/emela-syntax/test_data/lexer/error_names_numbers.emel	test		
+crates/emela-syntax/test_data/lexer/error_strings.emel	test		
+crates/emela-syntax/test_data/lexer/multiline_strings.emel	test		
+crates/emela-syntax/test_data/lexer/spec_continuation.emel	test		
+crates/emela-syntax/test_data/lexer/spec_declarations.emel	test		
+crates/emela-syntax/test_data/lexer/spec_escape.emel	test		
+crates/emela-syntax/test_data/lexer/spec_external.emel	test		
+crates/emela-syntax/test_data/lexer/spec_match.emel	test		
+crates/emela-syntax/test_data/lexer/spec_opaque_type.emel	test		
+crates/emela-syntax/test_data/lexer/spec_pipeline.emel	test		
+crates/emela-syntax/test_data/lexer/spec_use.emel	test		
+crates/emela-syntax/test_data/lexer/string_interpolation.emel	test		
+crates/emela-syntax/test_data/parser/err/binding_targets.emel	test		
+crates/emela-syntax/test_data/parser/err/broken_decl.emel	test		
+crates/emela-syntax/test_data/parser/err/closures.emel	test		
+crates/emela-syntax/test_data/parser/err/constraints.emel	test		
+crates/emela-syntax/test_data/parser/err/data.emel	test		
+crates/emela-syntax/test_data/parser/err/decl_edges.emel	test		
+crates/emela-syntax/test_data/parser/err/decl_param_patterns.emel	test		
+crates/emela-syntax/test_data/parser/err/decls.emel	test		
+crates/emela-syntax/test_data/parser/err/effect_alias_left_arrow.emel	test		
+crates/emela-syntax/test_data/parser/err/effect_labels.emel	test		
+crates/emela-syntax/test_data/parser/err/effect_type_params.emel	test		
+crates/emela-syntax/test_data/parser/err/ensure.emel	test		
+crates/emela-syntax/test_data/parser/err/ensure_without_feature.emel	test		
+crates/emela-syntax/test_data/parser/err/export_attrs.emel	test		
+crates/emela-syntax/test_data/parser/err/expressions.emel	test		
+crates/emela-syntax/test_data/parser/err/external_attrs.emel	test		
+crates/emela-syntax/test_data/parser/err/generic_handler.emel	test		
+crates/emela-syntax/test_data/parser/err/handler_init_args.emel	test		
+crates/emela-syntax/test_data/parser/err/handler_without_body.emel	test		
+crates/emela-syntax/test_data/parser/err/impl_handler_self_type.emel	test		
+crates/emela-syntax/test_data/parser/err/impl_heads.emel	test		
+crates/emela-syntax/test_data/parser/err/imports.emel	test		
+crates/emela-syntax/test_data/parser/err/lambda_patterns.emel	test		
+crates/emela-syntax/test_data/parser/err/local_fn.emel	test		
+crates/emela-syntax/test_data/parser/err/loop_expr.emel	test		
+crates/emela-syntax/test_data/parser/err/missing_arrow.emel	test		
+crates/emela-syntax/test_data/parser/err/negative_patterns.emel	test		
+crates/emela-syntax/test_data/parser/err/old_lambda_rewrites.emel	test		
+crates/emela-syntax/test_data/parser/err/old_use_clause.emel	test		
+crates/emela-syntax/test_data/parser/err/postfix_divert_rejoin.emel	test		
+crates/emela-syntax/test_data/parser/err/prefix_match.emel	test		
+crates/emela-syntax/test_data/parser/err/record_update.emel	test		
+crates/emela-syntax/test_data/parser/err/recovery_edges.emel	test		
+crates/emela-syntax/test_data/parser/err/reserved_words.emel	test		
+crates/emela-syntax/test_data/parser/err/self_binding_target.emel	test		
+crates/emela-syntax/test_data/parser/err/type_arg_sets.emel	test		
+crates/emela-syntax/test_data/parser/err/unclosed_item_list.emel	test		
+crates/emela-syntax/test_data/parser/err/unclosed_paren.emel	test		
+crates/emela-syntax/test_data/parser/err/unclosed_variant_list.emel	test		
+crates/emela-syntax/test_data/parser/err/unclosed_variant_list_before_attr.emel	test		
+crates/emela-syntax/test_data/parser/err/where_as_identifier.emel	test		
+crates/emela-syntax/test_data/parser/err/with_parens.emel	test		
+crates/emela-syntax/test_data/parser/ok/capability_type.emel	test		
+crates/emela-syntax/test_data/parser/ok/closure_param_edges.emel	test		
+crates/emela-syntax/test_data/parser/ok/closures.emel	test		
+crates/emela-syntax/test_data/parser/ok/data.emel	test		
+crates/emela-syntax/test_data/parser/ok/derive_trivia.emel	test		
+crates/emela-syntax/test_data/parser/ok/doc_comment_before_stmt.emel	test		
+crates/emela-syntax/test_data/parser/ok/doc_comment_in_args.emel	test		
+crates/emela-syntax/test_data/parser/ok/effect_alias.emel	test		
+crates/emela-syntax/test_data/parser/ok/effect_labels.emel	test		
+crates/emela-syntax/test_data/parser/ok/effect_type_params.emel	test		
+crates/emela-syntax/test_data/parser/ok/ensure.emel	test		
+crates/emela-syntax/test_data/parser/ok/export.emel	test		
+crates/emela-syntax/test_data/parser/ok/future_reserved_ensure.emel	test		
+crates/emela-syntax/test_data/parser/ok/future_reserved_names.emel	test		
+crates/emela-syntax/test_data/parser/ok/generic_handler.emel	test		
+crates/emela-syntax/test_data/parser/ok/handler_init_args.emel	test		
+crates/emela-syntax/test_data/parser/ok/handler_member.emel	test		
+crates/emela-syntax/test_data/parser/ok/handler_self.emel	test		
+crates/emela-syntax/test_data/parser/ok/impl_handler_param_patterns.emel	test		
+crates/emela-syntax/test_data/parser/ok/imports_annotations.emel	test		
+crates/emela-syntax/test_data/parser/ok/intrinsic_handler.emel	test		
+crates/emela-syntax/test_data/parser/ok/key_tag_attrs.emel	test		
+crates/emela-syntax/test_data/parser/ok/lambda_patterns.emel	test		
+crates/emela-syntax/test_data/parser/ok/lists.emel	test		
+crates/emela-syntax/test_data/parser/ok/local_fn.emel	test		
+crates/emela-syntax/test_data/parser/ok/loop_expr.emel	test		
+crates/emela-syntax/test_data/parser/ok/match_guard_if.emel	test		
+crates/emela-syntax/test_data/parser/ok/match_guard_where.emel	test		
+crates/emela-syntax/test_data/parser/ok/multi_effect_handler.emel	test		
+crates/emela-syntax/test_data/parser/ok/multiline_strings.emel	test		
+crates/emela-syntax/test_data/parser/ok/negative_patterns.emel	test		
+crates/emela-syntax/test_data/parser/ok/paren_types.emel	test		
+crates/emela-syntax/test_data/parser/ok/postfix_divert_rejoin.emel	test		
+crates/emela-syntax/test_data/parser/ok/postfix_match.emel	test		
+crates/emela-syntax/test_data/parser/ok/record_update.emel	test		
+crates/emela-syntax/test_data/parser/ok/signature_continuation.emel	test		
+crates/emela-syntax/test_data/parser/ok/spec_const.emel	test		
+crates/emela-syntax/test_data/parser/ok/spec_effects.emel	test		
+crates/emela-syntax/test_data/parser/ok/spec_escape.emel	test		
+crates/emela-syntax/test_data/parser/ok/spec_external.emel	test		
+crates/emela-syntax/test_data/parser/ok/spec_match.emel	test		
+crates/emela-syntax/test_data/parser/ok/spec_opaque.emel	test		
+crates/emela-syntax/test_data/parser/ok/spec_signatures.emel	test		
+crates/emela-syntax/test_data/parser/ok/spec_statements.emel	test		
+crates/emela-syntax/test_data/parser/ok/spec_tests.emel	test		
+crates/emela-syntax/test_data/parser/ok/spec_traits.emel	test		
+crates/emela-syntax/test_data/parser/ok/spec_use.emel	test		
+crates/emela-syntax/test_data/parser/ok/spec_with.emel	test		
+crates/emela-syntax/test_data/parser/ok/type_arg_sets.emel	test		
+crates/emela-syntax/test_data/parser/ok/uses_clause.emel	test		
+crates/emela-syntax/test_data/parser/ok/with_parens.emel	test		
+crates/emela-syntax/tests/ast.rs	test		
+crates/emela-syntax/tests/lexer.rs	test		
+crates/emela-syntax/tests/main.rs	test		
+crates/emela-syntax/tests/parser.rs	test		
+crates/emela-syntax/tests/snapshots/tests__lexer__lexer_snapshots@continuation_holes.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__lexer__lexer_snapshots@error_multiline_strings.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__lexer__lexer_snapshots@error_names_numbers.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__lexer__lexer_snapshots@error_strings.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__lexer__lexer_snapshots@multiline_strings.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__lexer__lexer_snapshots@spec_continuation.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__lexer__lexer_snapshots@spec_declarations.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__lexer__lexer_snapshots@spec_escape.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__lexer__lexer_snapshots@spec_external.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__lexer__lexer_snapshots@spec_match.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__lexer__lexer_snapshots@spec_opaque_type.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__lexer__lexer_snapshots@spec_pipeline.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__lexer__lexer_snapshots@spec_use.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__lexer__lexer_snapshots@string_interpolation.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@binding_targets.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@broken_decl.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@closures.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@constraints.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@data.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@decl_edges.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@decl_param_patterns.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@decls.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@effect_alias_left_arrow.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@effect_labels.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@effect_type_params.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@ensure.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@ensure_without_feature.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@export_attrs.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@expressions.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@external_attrs.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@generic_handler.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@handler_init_args.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@handler_without_body.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@impl_handler_self_type.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@impl_heads.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@imports.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@lambda_patterns.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@local_fn.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@loop_expr.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@missing_arrow.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@negative_patterns.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@old_lambda_rewrites.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@old_use_clause.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@postfix_divert_rejoin.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@prefix_match.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@record_update.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@recovery_edges.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@reserved_words.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@self_binding_target.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@type_arg_sets.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@unclosed_item_list.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@unclosed_paren.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@unclosed_variant_list.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@unclosed_variant_list_before_attr.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@where_as_identifier.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__err_snapshots@with_parens.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@capability_type.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@closure_param_edges.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@closures.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@data.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@derive_trivia.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@doc_comment_before_stmt.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@doc_comment_in_args.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@effect_alias.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@effect_labels.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@effect_type_params.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@ensure.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@export.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@future_reserved_ensure.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@future_reserved_names.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@generic_handler.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@handler_init_args.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@handler_member.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@handler_self.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@impl_handler_param_patterns.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@imports_annotations.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@intrinsic_handler.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@key_tag_attrs.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@lambda_patterns.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@lists.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@local_fn.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@loop_expr.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@match_guard_if.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@match_guard_where.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@multi_effect_handler.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@multiline_strings.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@negative_patterns.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@paren_types.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@postfix_divert_rejoin.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@postfix_match.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@record_update.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@signature_continuation.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@spec_const.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@spec_effects.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@spec_escape.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@spec_external.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@spec_match.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@spec_opaque.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@spec_signatures.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@spec_statements.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@spec_tests.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@spec_traits.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@spec_use.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@spec_with.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@type_arg_sets.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@uses_clause.emel.snap	test		
+crates/emela-syntax/tests/snapshots/tests__parser__ok_snapshots@with_parens.emel.snap	test		
+crates/emela-types/Cargo.toml	other		
+crates/emela-types/src/body.rs	source	index-expression integer-rollback literals numerals text-expression	effect.escape effect.external effect.handler effect.host effect.label effect.layer effect.use effect.with error.escape ext.boundary fn.args fn.local fn.operator intro.experimental lex.literal task.group trait.impl type.rules
+crates/emela-types/src/body/args.rs	source		effect.escape effect.handler effect.use type.rules
+crates/emela-types/src/body/bound.rs	source		effect.use effect.with ext.boundary
+crates/emela-types/src/body/calls.rs	source		fn.args fn.loop type.rules
+crates/emela-types/src/body/capabilities.rs	source		effect.use effect.with type.rules
+crates/emela-types/src/body/effects.rs	source	rows	dyn.with effect.escape effect.external effect.handler effect.host effect.label effect.layer effect.use effect.with fn.local task.group type.rules
+crates/emela-types/src/body/errors.rs	source	rows	api.std.generator effect.async effect.decl effect.escape effect.external effect.handler effect.host-access effect.layer effect.use effect.with error.escape fn.local fn.loop lib.layers task.background task.group type.rules
+crates/emela-types/src/body/handlers.rs	source		effect effect.handler effect.host kw.annotation task.group task.queue
+crates/emela-types/src/body/items.rs	source		api.std.generator effect.handler effect.label effect.layer effect.with task.group type.rules
+crates/emela-types/src/body/lambdas.rs	source		fn.block fn.local fn.loop type.inference type.rules
+crates/emela-types/src/body/members.rs	source		effect.handler effect.use task.group task.queue type.rules
+crates/emela-types/src/body/methods.rs	source		data.basic module trait.call type.rules
+crates/emela-types/src/body/operators.rs	source		api.result error.escape error.fail fn.loop type.rules
+crates/emela-types/src/body/patterns.rs	source		
+crates/emela-types/src/body/pure.rs	source		effect.host-access effect.host-kind ext.boundary type.effect-bound type.rules
+crates/emela-types/src/body/refs.rs	source		
+crates/emela-types/src/body/suspend.rs	source		effect.decl effect.external effect.layer effect.use effect.with ext.boundary type.effect-bound
+crates/emela-types/src/body/with.rs	source	process-parens supply-form	diag.list effect effect.handler effect.label effect.layer effect.with type.rules
+crates/emela-types/src/check.rs	source		effect.handler ext.entry ext.export target.js.module test type.rules
+crates/emela-types/src/check/const_cycle.rs	source		
+crates/emela-types/src/check/entry_main.rs	source		api.std.process dyn.error effect.with
+crates/emela-types/src/check/export.rs	source		ext.boundary ext.entry ext.export lib.http-service target.js.module
+crates/emela-types/src/check/host_use.rs	source		effect.external effect.host
+crates/emela-types/src/check/program_types.rs	source		data.basic effect.decl effect.handler effect.layer effect.use effect.with lsp.completion type.rules
+crates/emela-types/src/check/public_absence.rs	source		error.fails module.pub-signature
+crates/emela-types/src/check/scc.rs	source		
+crates/emela-types/src/check/unused_type_params.rs	source		ext.decl fn.decl trait.decl trait.impl
+crates/emela-types/src/check/waiting_handlers.rs	source		effect.decl effect.handler task.background task.group
+crates/emela-types/src/decl.rs	source		
+crates/emela-types/src/decl/builtin.rs	source		effect task.queue
+crates/emela-types/src/decl/layer.rs	source	supply-form	dyn.with effect.decl effect.handler effect.label effect.layer effect.with lsp.hover task.background task.group type.rules
+crates/emela-types/src/decl/lower.rs	source		api.option api.result api.std.generator effect effect.async effect.decl effect.external effect.handler effect.use effect.with error.fail fn.local task.group type.effect-bound type.inference type.rules
+crates/emela-types/src/decl/methods.rs	source		lsp.completion module trait.call type.rules
+crates/emela-types/src/decl/signature.rs	source		diag.list effect effect.decl effect.external effect.handler effect.host-access effect.layer effect.use effect.with ext.boundary ext.call ext.decl lsp.completion lsp.hover task.group trait.builtin type.effect-bound type.inference type.rules
+crates/emela-types/src/decl/traits.rs	source		effect.use trait.builtin
+crates/emela-types/src/diagnostic.rs	source		api.result diag.list dyn.error effect effect.decl effect.escape effect.external effect.handler effect.host effect.host-access effect.label effect.layer effect.use effect.with error.escape error.fails ext.boundary ext.call ext.decl ext.entry ext.export fn.decl fn.ensure fn.local fn.loop fn.operator task.group task.queue trait.builtin type.effect-bound type.rules
+crates/emela-types/src/exhaustiveness.rs	source	byte-match finite-match match-guards match-lists match-literals match-matrix	fn.match
+crates/emela-types/src/exhaustiveness/coverage.rs	source	byte-match match-literals	
+crates/emela-types/src/exhaustiveness/tests.rs	source		test
+crates/emela-types/src/infer.rs	source	integer-alternative integer-constraints integer-rollback union-trace	effect.decl effect.escape effect.layer effect.use fn.local lex.literal task.group type.rules
+crates/emela-types/src/lib.rs	source		
+crates/emela-types/src/scopes.rs	source		effect.escape
+crates/emela-types/src/sparse.rs	source		test
+crates/emela-types/src/tests.rs	source		effect.use test type.inference
+crates/emela-types/src/ty.rs	source	integer-constraints integer-rollback union-trace	data.basic data.tuple effect.async effect.escape effect.handler effect.use effect.with error.decl fn.operator lex.literal lsp.hover target.unspecified trait.builtin type.effect-bound type.inference type.rules
+crates/emela-types/tests/body.rs	test		
+crates/emela-types/tests/capabilities.rs	test		
+crates/emela-types/tests/common/mod.rs	test		
+crates/emela-types/tests/effects/declaration_sets.rs	test		
+crates/emela-types/tests/effects/external.rs	test		
+crates/emela-types/tests/effects/handlers.rs	test		
+crates/emela-types/tests/effects/init_arguments.rs	test		
+crates/emela-types/tests/effects/io.rs	test		
+crates/emela-types/tests/effects/item_parens.rs	test		
+crates/emela-types/tests/effects/layers.rs	test		
+crates/emela-types/tests/effects/mod.rs	test		
+crates/emela-types/tests/effects/sets.rs	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__declaration_sets__declaration_set_args.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__declaration_sets__declaration_sets.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__external__external_effect.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__external__external_functions.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__external__external_suspend_functions.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__external__external_uses_only_host_effects.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__external__host_effects.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__handlers__handler_checks.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__handlers__handler_member_items_in_initialization_order.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__handlers__handler_members_opened_through_a_capability_take_argument_names.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__handlers__initialization_order_follows_inferred_requirements_and_capabilities.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__handlers__requirement_met_by_a_group_whose_tasks_use_it_is_a_cycle.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__handlers__requirements_on_its_own_effect_with_inferred_type_arguments.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__handlers__self_constructs_in_init.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__handlers__stateful_handler_errors.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__handlers__stateful_handlers.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__init_arguments__capabilities_in_init_arguments.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__init_arguments__init_argument_errors.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__init_arguments__init_arguments_are_evaluated_outside_the_with.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__init_arguments__init_arguments_do_not_construct.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__init_arguments__layer_arguments_are_pure.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__init_arguments__layer_items_need_init_arguments.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__init_arguments__overridden_init_arguments_do_not_run.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__io__async_has_io.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__io__callbacks_of_pure_fns.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__io__captured_capabilities_and_io.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__io__captured_capabilities_are_not_pure.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__io__dbg_has_io.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__io__declared_callbacks_of_pure_fns.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__io__external_functions_add_io.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__io__external_uses.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__io__io_is_not_removed.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__io__pure_sets.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__io__tasks_that_reach_the_host.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__io__where_io_comes_from.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__item_parens__arguments_and_parentheses_that_do_not_fit.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__item_parens__the_name_of_a_built_in_handler_and_its_effect.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__layers__bound_items_provide_nothing_by_name.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__layers__bound_label_items.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__layers__label_errors.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__layers__labels.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__layers__labels_of_generic_effects.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__layers__layers.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__capability_values_as_values.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__closed_definitions.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__declared_uses.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__effect_aliases_in_closures.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__effect_without_operations.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__guard_effects_flow_out.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__handler_cycles.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__hidden_and_named_sets.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__lambda_param_annotation_uses.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__local_fn_declared_uses_with_parameter_sets.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__local_fn_effects.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__loop_effects.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__mixed_effect_sets.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__operations.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__set_containing_itself.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__use_adds_to_r.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__sets__with_provides_effects.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__suspend__async_effect.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__suspend__fn_op_bodies_are_checked_per_call.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__suspend__immediate_constraint.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__suspend__suspend_operations.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__suspend__use_of_host_effects.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__type_params__clock.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__type_params__distinct_by_type_args.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__type_params__errors.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__type_params__generic_state.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__type_params__handlers_and_layers.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__type_params__single_error_type_param_across_operations.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__type_params__spec_test_console.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__type_params__state_source_typechecks.snap	test		
+crates/emela-types/tests/effects/snapshots/tests__effects__with_parens__parenthesized_items_have_the_same_meaning.snap	test		
+crates/emela-types/tests/effects/suspend.rs	test		
+crates/emela-types/tests/effects/type_params.rs	test		
+crates/emela-types/tests/effects/with_parens.rs	test		
+crates/emela-types/tests/ensure.rs	test		
+crates/emela-types/tests/errors.rs	test		
+crates/emela-types/tests/export.rs	test		
+crates/emela-types/tests/handlers/builtin.rs	test		
+crates/emela-types/tests/handlers/field_capability.rs	test		
+crates/emela-types/tests/handlers/generic.rs	test		
+crates/emela-types/tests/handlers/member.rs	test		
+crates/emela-types/tests/handlers/mod.rs	test		
+crates/emela-types/tests/handlers/multi_effect.rs	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__builtin__no_handler_for_builtin_effects.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__builtin__queue_item.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__builtin__queue_needs_its_type.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__builtin__queue_operations.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__builtin__semaphore_item.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__builtin__the_name_means_the_handler_only_where_a_handler_is_written.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__builtin__users_cannot_share_the_name_of_an_effect.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__field_capability__arguments_that_the_init_leaves.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__field_capability__arguments_that_the_init_uses.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__field_capability__capabilities_given_to_fields.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__field_capability__capabilities_in_uses_clauses.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__field_capability__capabilities_inside_the_value_of_a_field.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__field_capability__fields_of_type_parameters.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__field_capability__handlers_that_open_themselves.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__field_capability__items_of_the_same_with.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__field_capability__members_opened_by_items.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__field_capability__members_opened_by_layers.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__field_capability__members_opened_by_the_init.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__field_capability__members_opened_with_capabilities_in_an_init.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__field_capability__members_that_wait_through_an_argument.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__field_capability__operation_bodies_that_suspend.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__field_capability__requirements_of_the_init.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__field_capability__where_r_is_checked.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__generic__declaration.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__generic__declaration_errors.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__generic__generalized.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__generic__item_errors.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__generic__items_of_with.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__generic__labels.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__generic__layers.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__generic__not_determined.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__generic__opened_layer_not_determined.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__generic__same_group.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__binding_handlers.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__capability_fields_and_suspension.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__capability_parameters_of_members_with_type_parameters.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__handler_member_errors.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__handler_member_invalid_effects.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__handler_member_type_params_used_as_sets.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__handler_member_unresolved_effect.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__member_items_and_precedence.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__member_items_right_of_by.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__member_items_right_of_by_with_type_parameters.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__member_items_without_a_name.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__members_that_wait_through_a_parameter_of_init.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__opening_handler_members.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__single_error_type_param_across_operations_and_members.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__suspending_handler_members.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__suspending_member_items_without_a_name.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__member__wrapping_providers.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__multi_effect__binding_a_handler_of_several_effects.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__multi_effect__handler_errors.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__multi_effect__handler_members_of_several_effects.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__multi_effect__labels_by_a_handler_of_several_effects.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__multi_effect__layers_and_overriding.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__multi_effect__narrowing_a_capability.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__multi_effect__providing_several_effects.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__multi_effect__requirements_on_its_own_effects.snap	test		
+crates/emela-types/tests/handlers/snapshots/tests__handlers__multi_effect__widening_is_an_error.snap	test		
+crates/emela-types/tests/lower.rs	test		
+crates/emela-types/tests/main.rs	test		
+crates/emela-types/tests/methods.rs	test		
+crates/emela-types/tests/operators.rs	test		
+crates/emela-types/tests/signature.rs	test		
+crates/emela-types/tests/snapshots/tests__body__a_module_type_hides_a_prelude_unsigned_type.snap	test		
+crates/emela-types/tests/snapshots/tests__body__annotations.snap	test		
+crates/emela-types/tests/snapshots/tests__body__bool_positions.snap	test		
+crates/emela-types/tests/snapshots/tests__body__bool_positions_reach_inside.snap	test		
+crates/emela-types/tests/snapshots/tests__body__call_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__body__calling_a_local_function.snap	test		
+crates/emela-types/tests/snapshots/tests__body__calls.snap	test		
+crates/emela-types/tests/snapshots/tests__body__const_cycles.snap	test		
+crates/emela-types/tests/snapshots/tests__body__const_patterns.snap	test		
+crates/emela-types/tests/snapshots/tests__body__ctor_and_list_patterns.snap	test		
+crates/emela-types/tests/snapshots/tests__body__ctor_calls.snap	test		
+crates/emela-types/tests/snapshots/tests__body__ctor_pattern_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__body__exhaustiveness.snap	test		
+crates/emela-types/tests/snapshots/tests__body__expected_type_reaches_branches.snap	test		
+crates/emela-types/tests/snapshots/tests__body__fields.snap	test		
+crates/emela-types/tests/snapshots/tests__body__if_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__body__if_expressions.snap	test		
+crates/emela-types/tests/snapshots/tests__body__impl_and_handler_param_patterns.snap	test		
+crates/emela-types/tests/snapshots/tests__body__impl_and_handler_param_types.snap	test		
+crates/emela-types/tests/snapshots/tests__body__inferred_functions_are_generalized.snap	test		
+crates/emela-types/tests/snapshots/tests__body__inferred_return.snap	test		
+crates/emela-types/tests/snapshots/tests__body__int_literals.snap	test		
+crates/emela-types/tests/snapshots/tests__body__interpolation_and_assert.snap	test		
+crates/emela-types/tests/snapshots/tests__body__lambda_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__body__lambda_param_never_annotation.snap	test		
+crates/emela-types/tests/snapshots/tests__body__lambda_param_patterns.snap	test		
+crates/emela-types/tests/snapshots/tests__body__lambdas.snap	test		
+crates/emela-types/tests/snapshots/tests__body__list_literals.snap	test		
+crates/emela-types/tests/snapshots/tests__body__literals_and_bindings.snap	test		
+crates/emela-types/tests/snapshots/tests__body__local_fn_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__body__local_fn_not_generalized.snap	test		
+crates/emela-types/tests/snapshots/tests__body__local_fns.snap	test		
+crates/emela-types/tests/snapshots/tests__body__loop_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__body__loop_exprs.snap	test		
+crates/emela-types/tests/snapshots/tests__body__match_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__body__match_expressions.snap	test		
+crates/emela-types/tests/snapshots/tests__body__missing_pattern_fields.snap	test		
+crates/emela-types/tests/snapshots/tests__body__named_arg_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__body__named_args.snap	test		
+crates/emela-types/tests/snapshots/tests__body__never_from_prelude.snap	test		
+crates/emela-types/tests/snapshots/tests__body__operator_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__body__operators.snap	test		
+crates/emela-types/tests/snapshots/tests__body__pattern_mismatch.snap	test		
+crates/emela-types/tests/snapshots/tests__body__rebinding.snap	test		
+crates/emela-types/tests/snapshots/tests__body__record_update.snap	test		
+crates/emela-types/tests/snapshots/tests__body__recursion.snap	test		
+crates/emela-types/tests/snapshots/tests__body__recursion_is_monomorphic_without_annotation.snap	test		
+crates/emela-types/tests/snapshots/tests__body__refutable_bindings.snap	test		
+crates/emela-types/tests/snapshots/tests__body__return_mismatch.snap	test		
+crates/emela-types/tests/snapshots/tests__body__simple_patterns.snap	test		
+crates/emela-types/tests/snapshots/tests__body__tuples_of_fewer_than_two_elements_after_syntax_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__body__unreachable_arms.snap	test		
+crates/emela-types/tests/snapshots/tests__body__unsigned_int_literals.snap	test		
+crates/emela-types/tests/snapshots/tests__body__unsigned_literal_patterns.snap	test		
+crates/emela-types/tests/snapshots/tests__body__unsigned_operators.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__callbacks_of_external_functions.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__callbacks_with_capabilities_of_parameters.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__capabilities_are_not_widened.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__capabilities_in_r.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__capability_bound_types.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__capability_in_its_own_type_argument.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__capability_in_its_own_type_argument_through_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__capability_leaks.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__capability_parameters.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__errors_record_capabilities.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__field_capabilities_passed_to_operations.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__fields_record_capabilities.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__generic_handlers_and_capabilities.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__handlers_and_capabilities.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__init_capability_parameters.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__init_capability_parameters_elsewhere.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__member_capability_parameters.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__quantified_function_invariant.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__quantified_function_types.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__quantified_function_variance.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__quantified_lambda_with_param_annotation.snap	test		
+crates/emela-types/tests/snapshots/tests__capabilities__skolems_in_captured_fn_params.snap	test		
+crates/emela-types/tests/snapshots/tests__ensure__errors_and_effects.snap	test		
+crates/emela-types/tests/snapshots/tests__ensure__loops.snap	test		
+crates/emela-types/tests/snapshots/tests__ensure__mismatches.snap	test		
+crates/emela-types/tests/snapshots/tests__ensure__the_example_of_the_spec.snap	test		
+crates/emela-types/tests/snapshots/tests__ensure__types_of_the_parts.snap	test		
+crates/emela-types/tests/snapshots/tests__ensure__unreachable_instead.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__callbacks_in_negative_position.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__declared_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__each_takes_the_errors_of_f.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__escape_partial_arms_keep_tags.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__escape_warnings.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__escape_wildcard_diagnostics.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__escape_wildcard_removes_everything.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__functions_with_different_errors_join.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__generalizes_set_variables.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__guard_errors_flow_out.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__init_argument_errors_join_the_with.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__lambda_param_annotation_fails.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__lambdas_close_over_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__local_fn_declared_fails_with_function_parameters.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__local_fn_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__loop_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__pipes_and_error_type_params.snap	test		
+crates/emela-types/tests/snapshots/tests__errors__recursive_groups.snap	test		
+crates/emela-types/tests/snapshots/tests__lower__builtin_types.snap	test		
+crates/emela-types/tests/snapshots/tests__lower__declared_types.snap	test		
+crates/emela-types/tests/snapshots/tests__lower__errors_do_not_cascade.snap	test		
+crates/emela-types/tests/snapshots/tests__lower__smoke.snap	test		
+crates/emela-types/tests/snapshots/tests__lower__type_params.snap	test		
+crates/emela-types/tests/snapshots/tests__lower__wrong_type_arg_count.snap	test		
+crates/emela-types/tests/snapshots/tests__methods__a_method_call_does_not_order_before_fns_of_other_modules.snap	test		
+crates/emela-types/tests/snapshots/tests__methods__a_method_call_finds_the_functions_of_unsigned_integers-2.snap	test		
+crates/emela-types/tests/snapshots/tests__methods__a_method_call_finds_the_functions_of_unsigned_integers.snap	test		
+crates/emela-types/tests/snapshots/tests__methods__core_functions_are_methods.snap	test		
+crates/emela-types/tests/snapshots/tests__methods__fields_and_trait_functions.snap	test		
+crates/emela-types/tests/snapshots/tests__methods__method_call_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__methods__method_calls_have_the_type_of_the_call.snap	test		
+crates/emela-types/tests/snapshots/tests__operators__divert_operand_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__operators__divert_types_and_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__operators__public_absence.snap	test		
+crates/emela-types/tests/snapshots/tests__operators__rejoin_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__operators__rejoin_leaves_opaque_sets.snap	test		
+crates/emela-types/tests/snapshots/tests__operators__rejoin_through_set_variables.snap	test		
+crates/emela-types/tests/snapshots/tests__operators__rejoin_types_and_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__operators__result_takes_an_error.snap	test		
+crates/emela-types/tests/snapshots/tests__signature__enum_variants.snap	test		
+crates/emela-types/tests/snapshots/tests__signature__errors_and_consts.snap	test		
+crates/emela-types/tests/snapshots/tests__signature__fn_labels.snap	test		
+crates/emela-types/tests/snapshots/tests__signature__prelude_ctors.snap	test		
+crates/emela-types/tests/snapshots/tests__signature__type_ctors.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_12_7_exports.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_13_3_tests_and_main_may_fail.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_2_4_literals.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_2_4_out_of_range.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_5_3_types_and_update.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_5_3_update_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_5_4_enum.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_5_4_variants_qualified_by_enum.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_5_6_const.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_6_1_anonymous_functions.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_6_1_functions.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_6_2_labels.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_6_3_bindings.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_6_4_if.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_6_4_if_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_6_5_match.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_6_5_negative_patterns.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_6_5_pattern_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_6_6_operator_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_6_7_pipe.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_6_8_loop_expression.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_6_9_local_functions.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_7_1_error_values.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_7_2_fail_and_or_fail.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_7_3_escape.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_7_3_escape_and_set_variables.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_7_3_escape_wildcard.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_7_4_annotation_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_7_4_annotations.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_7_fail_and_escape_errors.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_8_11_external.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_8_2_copy.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_8_2_effect_alias.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_8_2_effect_alias_and_capability_value.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_8_2_use.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_8_3_with.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_8_3_with_and_set_variables.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_8_3_with_parenthesized_items.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_8_4_suspend_and_async.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_8_6_capabilities_must_not_leak.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_9_2_compose.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_9_2_effect_free_parameter.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_9_2_handler_type_params.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_9_2_pure_parameter.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_9_4_list_never_is_not_list_int.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_9_4_never_joins.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_9_5_immediate.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_api_std_array.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_api_std_bytes.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_api_std_process.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_api_std_process_stdout.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_api_test_handlers.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_effect_state.snap	test		
+crates/emela-types/tests/snapshots/tests__spec_examples__spec_method_calls.snap	test		
+crates/emela-types/tests/snapshots/tests__tables__tables.snap	test		
+crates/emela-types/tests/snapshots/tests__task__a_task_cannot_use_its_own_group.snap	test		
+crates/emela-types/tests/snapshots/tests__task__background.snap	test		
+crates/emela-types/tests/snapshots/tests__task__capabilities_and_tasks_stay_inside.snap	test		
+crates/emela-types/tests/snapshots/tests__task__exits_and_causes.snap	test		
+crates/emela-types/tests/snapshots/tests__task__helpers_receive_the_group.snap	test		
+crates/emela-types/tests/snapshots/tests__task__join_and_old_name_diagnostics.snap	test		
+crates/emela-types/tests/snapshots/tests__task__join_is_a_function.snap	test		
+crates/emela-types/tests/snapshots/tests__task__join_requires_the_tasks_of_the_task.snap	test		
+crates/emela-types/tests/snapshots/tests__task__nested_groups.snap	test		
+crates/emela-types/tests/snapshots/tests__task__no_async_in_the_bundled_modules.snap	test		
+crates/emela-types/tests/snapshots/tests__task__semaphore_and_queue.snap	test		
+crates/emela-types/tests/snapshots/tests__task__spec_examples.snap	test		
+crates/emela-types/tests/snapshots/tests__task__task_effects_are_provided_outside.snap	test		
+crates/emela-types/tests/snapshots/tests__task__task_handlers.snap	test		
+crates/emela-types/tests/snapshots/tests__task__task_sets_of_function_values.snap	test		
+crates/emela-types/tests/snapshots/tests__task__task_sources_typecheck.snap	test		
+crates/emela-types/tests/snapshots/tests__task__user_effects_stay_plain.snap	test		
+crates/emela-types/tests/snapshots/tests__task__waiting_in_release_adds_no_async.snap	test		
+crates/emela-types/tests/spec_examples.rs	test		
+crates/emela-types/tests/tables.rs	test		
+crates/emela-types/tests/task.rs	test		

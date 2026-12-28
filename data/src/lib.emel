@@ -1,0 +1,138 @@
+import Std.Array.{Array}
+import Std.Map.{Map}
+import Std.Set
+
+## Count equal values. Keys are ordered. Each count must fit Int.
+pub fn counts[A: Ord](xs: List[A]) -> Map[A, Int] {
+  count_by(xs, |x| x)
+}
+
+## Count all occurrences of each key. Each count must fit Int.
+## Call f once per element in input order, stopping on the first failure.
+pub fn count_by[A, K: Ord](xs: List[A], f: fn(A) -> K) -> Map[K, Int] {
+  List.fold(xs, Map.empty(), |m, x| {
+    Map.update(m, f(x), |n| Some(Option.or(n, 0) + 1))
+  })
+}
+
+## Collect all equal keys, including nonadjacent ones. Each group retains input order.
+## Call f once per element in input order, stopping on the first failure.
+pub fn group_by[A, K: Ord](xs: List[A], f: fn(A) -> K) -> Map[K, List[A]] {
+  xs
+    |> List.fold(Map.empty(), |m, x| {
+      Map.update(m, f(x), |group| Some([x, ..Option.or(group, [])]))
+    })
+    |> Map.map_values(List.reverse)
+}
+
+## Keep the first occurrence of each value, in input order.
+pub fn unique[A: Ord](xs: List[A]) -> List[A] {
+  unique_by(xs, |x| x)
+}
+
+## Keep the first element for each key, in input order.
+## Call f once per element in input order, stopping on the first failure.
+pub fn unique_by[A, K: Ord](xs: List[A], f: fn(A) -> K) -> List[A] {
+  (_, kept) = List.fold(xs, (Set.empty(), []), |(seen, acc), x| {
+    key = f(x)
+    if Set.contains(seen, key) {
+      (seen, acc)
+    } else {
+      (Set.insert(seen, key), [x, ..acc])
+    }
+  })
+  List.reverse(kept)
+}
+
+## The chunk or window size must be positive.
+pub error InvalidSize(size: Int) derive Show
+
+## The requested length must be nonnegative.
+pub error InvalidLength(length: Int) derive Show
+
+## A half-open interval outside 0 <= from <= to <= length.
+pub error InvalidRange(from: Int, to: Int, length: Int) derive Show
+
+## The first zero-based position where one list has no partner.
+pub error LengthMismatch(index: Int) derive Show
+
+fn check_size(size: Int) -> () fails InvalidSize {
+  if size <= 0 { fail InvalidSize(size:) }
+}
+
+## Split in input order. Keep the last partial chunk. No empty chunks.
+## A nonpositive size fails even on an empty list.
+pub fn chunks[A](xs: List[A], size: Int) -> List[List[A]] fails InvalidSize {
+  check_size(size)
+  chunks_rev(xs, size, [])
+}
+
+fn chunks_rev[A](xs: List[A], size: Int, acc: List[List[A]]) -> List[List[A]] {
+  xs match {
+    [] -> List.reverse(acc)
+    _  -> chunks_rev(List.drop(xs, size), size, [List.take(xs, size), ..acc])
+  }
+}
+
+## All complete windows, stepping one element at a time. A short input gives no windows.
+## size <= 0 fails. The work is proportional to the input plus the output.
+pub fn windows[A](xs: List[A], size: Int) -> List[List[A]] fails InvalidSize {
+  check_size(size)
+  windows_rev(xs, List.drop(xs, size - 1), size, [])
+}
+
+fn windows_rev[A](xs: List[A], ends: List[A], size: Int, acc: List[List[A]]) -> List[List[A]] {
+  (xs, ends) match {
+    ([_, ..rest], [_, ..later]) -> windows_rev(rest, later, size, [List.take(xs, size), ..acc])
+    _                           -> List.reverse(acc)
+  }
+}
+
+## Half-open (from, to) pairs covering [0, length) once. A short tail is kept.
+## Check size before length. Both endpoints fit Int even at 2147483647.
+pub fn chunk_ranges(length: Int, size: Int) -> List[(Int, Int)] fails InvalidSize | InvalidLength {
+  check_size(size)
+  if length < 0 { fail InvalidLength(length:) }
+  ranges_rev(0, length, size, [])
+}
+
+# Compare with the remaining length before adding to avoid signed overflow.
+fn endpoint(start: Int, length: Int, size: Int) -> Int {
+  if size < length - start { start + size } else { length }
+}
+
+fn ranges_rev(start: Int, length: Int, size: Int, acc: List[(Int, Int)]) -> List[(Int, Int)] {
+  if start < length {
+    stop = endpoint(start, length, size)
+    ranges_rev(stop, length, size, [(start, stop), ..acc])
+  } else {
+    List.reverse(acc)
+  }
+}
+
+fn valid_range(from: Int, to: Int, length: Int) -> Bool {
+  0 <= from && from <= to && to <= length
+}
+
+## Read [from, to). Empty slices at either boundary are valid. Reject clipping or reversal.
+pub fn slice_exact[A](a: Array[A], from: Int, to: Int) -> Array[A] fails InvalidRange {
+  length = Array.size(a)
+  if valid_range(from, to, length) {
+    Array.slice(a, from, to)
+  } else {
+    fail InvalidRange(from:, to:, length:)
+  }
+}
+
+## Pair in order. Unequal lengths fail at the first unpaired index, starting from zero.
+pub fn zip_exact[A, B](xs: List[A], ys: List[B]) -> List[(A, B)] fails LengthMismatch {
+  zip_rev(xs, ys, [])
+}
+
+fn zip_rev[A, B](xs: List[A], ys: List[B], acc: List[(A, B)]) -> List[(A, B)] fails LengthMismatch {
+  (xs, ys) match {
+    ([], [])                    -> List.reverse(acc)
+    ([x, ..left], [y, ..right]) -> zip_rev(left, right, [(x, y), ..acc])
+    _                           -> fail LengthMismatch(index: List.length(acc))
+  }
+}

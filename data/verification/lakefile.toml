@@ -1,0 +1,10 @@
+name = "emela-data"
+version = "0.2.0"
+defaultTargets = ["DataProof"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[lean_lib]]
+name = "DataProof"

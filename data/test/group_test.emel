@@ -1,0 +1,48 @@
+import Lib
+import Std.Map
+
+@test
+fn counts_are_returned_in_key_order() {
+  ns = Lib.counts(["red", "blue", "red", "red"])
+  assert Map.to_list(ns) == [("blue", 1), ("red", 3)]
+  empty: List[String] = []
+  assert Map.is_empty(Lib.counts(empty))
+}
+
+@test
+fn grouping_keeps_nonadjacent_values_in_input_order() {
+  words = ["cat", "犬", "dog", "猫", "cat"]
+  assert Map.to_list(Lib.group_by(words, String.length))
+    == [(1, ["犬", "猫"]), (3, ["cat", "dog", "cat"])]
+  assert Map.to_list(Lib.count_by(words, String.length)) == [(1, 2), (3, 3)]
+  assert Lib.unique_by(words, String.length) == ["cat", "犬"]
+  assert Lib.unique(words) == ["cat", "犬", "dog", "猫"]
+}
+
+@test
+fn distinct_keeps_the_first_occurrence() {
+  assert Lib.unique([3, 2, 1, 2, 3, 4, 1]) == [3, 2, 1, 4]
+  empty: List[String] = []
+  assert Lib.unique_by(empty, String.length) == []
+  assert Map.is_empty(Lib.group_by(empty, String.length))
+}
+
+@test
+fn keys_are_evaluated_in_order_until_the_first_failure() {
+  data = ["1", "0", "bad", "later"]
+  a = {
+    Lib.count_by(data, Int.parse)
+    ""
+  } escape { ParseError(input:) -> input }
+  b = {
+    Lib.group_by(data, Int.parse)
+    ""
+  } escape { ParseError(input:) -> input }
+  c = {
+    Lib.unique_by(data, Int.parse)
+    ""
+  } escape { ParseError(input:) -> input }
+  assert a == "bad"
+  assert b == "bad"
+  assert c == "bad"
+}

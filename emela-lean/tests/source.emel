@@ -1,0 +1,12 @@
+import Std.Array.{Array}
+import Std.Console.{Console, SystemConsole}
+
+# READERS
+
+fn main() {
+  with SystemConsole {
+    c <- Console
+    items = Array.from_list([19, 23, 29, 31])
+    # PROBES
+  }
+}

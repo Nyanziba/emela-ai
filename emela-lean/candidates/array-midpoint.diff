@@ -1,0 +1,11 @@
+--- a/crates/emela-core/lib/std/array.emel
++++ b/crates/emela-core/lib/std/array.emel
+@@ -225,7 +225,7 @@
+ 
+ fn bisect[A: Ord](a: Array[A], value: A, low: Int, high: Int) -> Int {
+   if low < high {
+-    mid = (low + high) / 2
++    mid = low + (high - low) / 2
+     get(a, mid) match {
+       Some(x) where x < value -> bisect(a, value, mid + 1, high)
+       _                       -> bisect(a, value, low, mid)

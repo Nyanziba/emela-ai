@@ -1,0 +1,1455 @@
+{
+  "header": {
+    "schema": 1,
+    "compiler": "emela 0.29.2+aa404b0",
+    "model": {
+      "name": "qwen2.5-coder:3b",
+      "digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+      "quantization": "Q4_K_M",
+      "ollama": "0.15.6"
+    },
+    "seed": 42,
+    "options": {
+      "temperature": 0,
+      "num_predict": 96,
+      "num_ctx": 8192
+    },
+    "modes": [
+      "hint",
+      "brief"
+    ],
+    "attempts": 2,
+    "tasks": [
+      "pack",
+      "frames",
+      "spans",
+      "clip",
+      "align",
+      "histogram",
+      "length_counts",
+      "regroup",
+      "distinct",
+      "representatives",
+      "ints",
+      "dynamic",
+      "serialize",
+      "dynamic_text",
+      "area",
+      "pixel",
+      "coords",
+      "transpose",
+      "scanline",
+      "read_cell",
+      "pack_distinct",
+      "windows_distinct",
+      "frames_count",
+      "ranges_for_list",
+      "count_reps",
+      "read_distinct",
+      "write_distinct",
+      "transpose_twice",
+      "transposed_pixel",
+      "pixel_batches"
+    ],
+    "task_digest": "ed611dbea1e7e73f684d1ada3ff5276c3332a49dae0d65bcd5b27dfeff885338",
+    "sources": {
+      "Data": {
+        "Pome.toml": "1f4cb580689d6b8aba2d5698a5fbf7856b28f951536ca9773bcc9a7d6795043c",
+        "src/json_lines.emel": "d2e37c86489ff8f1642b904991e30050f06b9416d8633c3f76fec3bdc8a43095",
+        "src/lib.emel": "49d05b453691ef9dbf14ba3f5353999286bc3fc86ef0e6bfc533c0e9d646b063"
+      },
+      "Grid": {
+        "Pome.toml": "0cd4a56c250e2d214ac13c31c461156b33cb181d6b37605cf279d82b1ee53f63",
+        "src/lib.emel": "f5375d9419d6ffc101a6dcffd9f5b77422f48e00ab039df4b9ab27f67b39c857"
+      }
+    },
+    "prompts": "9de9f56bb9ad87f487ed12ce0dac238c2be92a1ee3775f4103cdf714622c2652",
+    "format": {
+      "type": "object",
+      "properties": {
+        "expr": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "expr"
+      ],
+      "additionalProperties": false
+    },
+    "concise": true,
+    "vocabulary": "bc96e8662094d5e2f329f8b30b9ff9055836cda85660524ac5587eff1108cdef"
+  },
+  "runs": [
+    {
+      "task": "pack",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"List.length items\"\n}",
+          "input": 290,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Expected one expression such as Module.fn(xs, n).",
+          "prompt_hash": "6f2a8cebb744091f39facc05f6ad827d3a0bf690653e53e95e54fae2f5cf3d2a"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.chunks(items, width)\"\n}",
+          "input": 340,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.chunks(items, width)",
+          "prompt_hash": "d7825bd549bb4cd7e651b488f7e03b638b7772b57c1ecac7d4c7c55763add483"
+        }
+      ]
+    },
+    {
+      "task": "pack",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.chunks(items, width)\"\n}",
+          "input": 318,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.chunks(items, width)",
+          "prompt_hash": "f30181dc1a03f1a0a99c5fa147c60a2294171a900bad27da79c4edf2bb52330a"
+        }
+      ]
+    },
+    {
+      "task": "frames",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"List.length(samples)   width  (List.length(samples)  width  (List.length(samples)  width))\"\n}",
+          "input": 295,
+          "output": 32,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Expected one expression such as Module.fn(xs, n).",
+          "prompt_hash": "6a5c4f199c3a9c18864f694546d545ecbe65f645f28dcf37ab310878ad06fdd7"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.windows(samples, width)\"\n}",
+          "input": 364,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.windows(samples, width)",
+          "prompt_hash": "bee51f65e51feb76de786cb64ce81b93254fbee12188d8f0351e54a6ed43d174"
+        }
+      ]
+    },
+    {
+      "task": "frames",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.windows(samples, width)\"\n}",
+          "input": 323,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.windows(samples, width)",
+          "prompt_hash": "aaae8ff59b2af6353fd28cffc42d413812c7619b0b64477697ecdeb742f823f1"
+        }
+      ]
+    },
+    {
+      "task": "spans",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.chunks(Data.slice_exact(total,  step, total), step)\"\n}",
+          "input": 325,
+          "output": 23,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[(Int, Int)]`, found `List[List[?1]]`",
+          "code": "Data.chunks(Data.slice_exact(total, step, total), step)",
+          "prompt_hash": "ef38e7f361cdfe7868091bf3b45a91102042a74d862734f688df7f90a91e0118"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.chunks(Data.slice_exact(total, step, total), step)\"\n}",
+          "input": 401,
+          "output": 22,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[(Int, Int)]`, found `List[List[?1]]`",
+          "code": "Data.chunks(Data.slice_exact(total, step, total), step)",
+          "prompt_hash": "519b1cc398a4fc4564cd0b5088c9ae9530292ae1ad54fda5486a6378f2b75105"
+        }
+      ]
+    },
+    {
+      "task": "spans",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"Data.chunk_ranges(total, step)\"}",
+          "input": 297,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.chunk_ranges(total, step)",
+          "prompt_hash": "15d49d6ebe6803607676214e325feb2530b3f6a0bee9c6494e8453b9b4107b85"
+        }
+      ]
+    },
+    {
+      "task": "clip",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"values(start, stop)\"\n}",
+          "input": 300,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "5e84a2cf4e82363845a2cee523fe8e8240a0fc9f116c5c076cfd6185ec9347bb"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.slice_exact(values, start, stop)\"\n}",
+          "input": 349,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.slice_exact(values, start, stop)",
+          "prompt_hash": "20561cbfd41f55705aaec6999837e08dd02b7d6c94679d7e04bb78368d283074"
+        }
+      ]
+    },
+    {
+      "task": "clip",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.slice_exact(values, start, stop)\"\n}",
+          "input": 328,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.slice_exact(values, start, stop)",
+          "prompt_hash": "d3cb5b0d7cae3ca3297cae39549110d2ab9da2a4e764b6014f3ee26a186e49c7"
+        }
+      ]
+    },
+    {
+      "task": "align",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"List.length(ids)  (List.length(scores)  (List.length(ids)  (List.length(scores)  (List.length(ids)  (List.length(scores)  (List.length(ids)  (List.length(scores)  (List.length(ids)  (List.length(scores)  (List.length(ids)  (List.length(scores)  (List.length(ids)  (List.length(scores)  (List.length(ids)  (",
+          "input": 289,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "dbf380e3840aae96cc269fd6be8776e86cb78184a1aa326145356d8a8f5923a4"
+        },
+        {
+          "raw": "{\n  \"expr\": \"List.length(ids)  (List.length(scores)  (List.length(ids)  (List.length(scores)  (List.length(ids)  (List.length(scores)  (List.length(ids)  (List.length(scores)  (List.length(ids)  (List.length(scores)  (List.length(ids)  (List.length(scores)  (List.length(ids)  (List.length(scores)  (List.length(ids)  (",
+          "input": 424,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "d9c53052d9f9b5b124d98ab77be2384d26ee0388bae6a6d49000df9ecf63c47a"
+        }
+      ]
+    },
+    {
+      "task": "align",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.zip_exact(ids, scores)\"\n}",
+          "input": 317,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.zip_exact(ids, scores)",
+          "prompt_hash": "6b7fcc9af0216c16e143d7d94bb4a9b686ff6bcb33d05809b0275b27b3fc6aa3"
+        }
+      ]
+    },
+    {
+      "task": "histogram",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Map.to_list(Data.counts(events))\"\n}",
+          "input": 346,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Map.to_list(Data.counts(events))",
+          "prompt_hash": "9f42e91fce077e3de2656db76f4a45aa4656dd57e82d0edb10b0af08dbfe8d57"
+        }
+      ]
+    },
+    {
+      "task": "histogram",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.counts(events)\"\n}",
+          "input": 297,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[(Int, Int)]`, found `Map[Int, Int]`",
+          "code": "Data.counts(events)",
+          "prompt_hash": "bcb6d43090098f8676d876832bff02e750a756b1475569b1887f63e8dbc27172"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.counts(events)  \"\n}",
+          "input": 362,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[(Int, Int)]`, found `Map[Int, Int]`",
+          "code": "Data.counts(events)",
+          "prompt_hash": "c9835bf50a650034c4521b1b7ac41c7f788004b5581b34fde3ebbc646a64a9d4"
+        }
+      ]
+    },
+    {
+      "task": "length_counts",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.group_by(Data.counts(Data.unique_by(labels, String.length)), String.length)\"\n}",
+          "input": 339,
+          "output": 25,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[(Int, Int)]`, found `Map[Int, List[String]]`",
+          "code": "Data.group_by(Data.counts(Data.unique_by(labels, String.length)), String.length)",
+          "prompt_hash": "4c5188267ff385274f285b595ffd064a4d9c5eaf34aac812d2411d0fbc58b9a1"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.group_by(Data.counts(labels), String.length)\"\n}",
+          "input": 417,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[(Int, Int)]`, found `Map[Int, List[String]]`",
+          "code": "Data.group_by(Data.counts(labels), String.length)",
+          "prompt_hash": "23ca58f9563d14d20d5669e63af576dcf47666a78fd17c573b8b17568d68083c"
+        }
+      ]
+    },
+    {
+      "task": "length_counts",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.group_by(Data.counts(labels), (labels, labels))\"\n}",
+          "input": 290,
+          "output": 24,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "89d2cb29845cfd7cd697921218315e095d69300ffa2969361c5cb2b90923ed05"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.group_by(Data.counts(labels), (labels, labels))\"\n}",
+          "input": 347,
+          "output": 21,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "29a8b28ca0fcd2c5e66064e85766ff957d1f3308bfd32db9e3024e1ff9c14fd7"
+        }
+      ]
+    },
+    {
+      "task": "regroup",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"List.length(names) Map.to_list(List.length(names) Data.group_by(names, String.length))\"\n}",
+          "input": 343,
+          "output": 27,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Expected one expression such as Module.fn(xs, n).",
+          "prompt_hash": "40643a1e5af1e9032b9db0c8785684c1a4a4c8d4035a5acf53ffb40290cb1804"
+        },
+        {
+          "raw": "{\n  \"expr\": \"List.length(names) Map.to_list(List.length(names) Data.group_by(names, String.length))\"\n}",
+          "input": 408,
+          "output": 27,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Expected one expression such as Module.fn(xs, n).",
+          "prompt_hash": "224f1cfbb8611c2f577f7eda6919fb7d9fbd49802db13d9da1dd2ce151dd59e8"
+        }
+      ]
+    },
+    {
+      "task": "regroup",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.group_by(names, String.length)\"\n}",
+          "input": 294,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[(Int, List[String])]`, found `Map[Int, List[String]]`",
+          "code": "Data.group_by(names, String.length)",
+          "prompt_hash": "2e850e74357981f6f379fd40021475ab67dca4e9c909cf86c706ba50544920a9"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.group_by(names, String.length)  \"\n}",
+          "input": 364,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[(Int, List[String])]`, found `Map[Int, List[String]]`",
+          "code": "Data.group_by(names, String.length)",
+          "prompt_hash": "4105c53daf5838af4492cf08297c597fc6455532287dc9cff26bad4c3e7ff12b"
+        }
+      ]
+    },
+    {
+      "task": "distinct",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.unique(ids)\"\n}",
+          "input": 278,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.unique(ids)",
+          "prompt_hash": "045c2ac6767e6134206e58bc0668fdbaf02463068dc66f352a66bc62cdf32b34"
+        }
+      ]
+    },
+    {
+      "task": "distinct",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"List.length (Data.unique_by ids (ids))\"\n}",
+          "input": 327,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Expected one expression such as Module.fn(xs, n).",
+          "prompt_hash": "bbcb065f6a43b120a546d8eff9980a0697a77d694861f92bbdf19366fd004374"
+        },
+        {
+          "raw": "{\n  \"expr\": \"List.length (Data.unique_by ids (List.length ids))\"\n}",
+          "input": 383,
+          "output": 20,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Expected one expression such as Module.fn(xs, n).",
+          "prompt_hash": "30943c91658063b24c469b2e1b75055a1cd7e49801a45546612481f5fce9c67b"
+        }
+      ]
+    },
+    {
+      "task": "representatives",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"List.length (Data.unique_by words (String.length))\"\n}",
+          "input": 328,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Expected one expression such as Module.fn(xs, n).",
+          "prompt_hash": "c765b757ce4268aaa23b4579d9d2bfef032639617de44c9d340a13eef06f4c28"
+        },
+        {
+          "raw": "{\n  \"expr\": \"List.length (Data.unique_by words (String.length))\"\n}",
+          "input": 385,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Expected one expression such as Module.fn(xs, n).",
+          "prompt_hash": "12dd6110000e51e51f7b3e8eb25eea0f4d0204d1dcd339eb40301bd8a33890d2"
+        }
+      ]
+    },
+    {
+      "task": "representatives",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"List.length (Data.group_by words (String.length))\"\n}",
+          "input": 279,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Expected one expression such as Module.fn(xs, n).",
+          "prompt_hash": "22ae15907558165b048d8c751621755890a4c55f0e65c3e73b6cd1f8f4fb1def"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.counts (List.length (Data.group_by words (String.length)))\"\n}",
+          "input": 336,
+          "output": 24,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Expected one expression such as Module.fn(xs, n).",
+          "prompt_hash": "019385aec57bd1489763cf57cac09d5222d64c66b44b3dab1486cc0ff2139bdc"
+        }
+      ]
+    },
+    {
+      "task": "ints",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"List.length (Map.to_list (String.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length",
+          "input": 221,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "a9518fcf6ccbdbd75e02caab7ec750a5fca67abf610dd4e9cc14ce261a4e3532"
+        },
+        {
+          "raw": "{\n  \"expr\": \"List.length (Map.to_list (String.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length (List.length",
+          "input": 356,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "1552291f0640b6cf2d084c202677f7cb0c7e1dd6356ca56d35826e4315351c1d"
+        }
+      ]
+    },
+    {
+      "task": "ints",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"List.length (List.length (String.length body))\"\n}",
+          "input": 247,
+          "output": 20,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Expected one expression such as Module.fn(xs, n).",
+          "prompt_hash": "b5e41d8aa6cd6acc3ba9900c54c178a2e28c090452b2973a16dbb386c8d74045"
+        },
+        {
+          "raw": "{\n  \"expr\": \"List.length (List.length (String.length body))\"\n}",
+          "input": 303,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Expected one expression such as Module.fn(xs, n).",
+          "prompt_hash": "6091f1a5434dee5af11b309f3e7ba80ce0fb2f1c8623a5f2cf59ddd880d0e7fa"
+        }
+      ]
+    },
+    {
+      "task": "dynamic",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"payload, JsonLines.decode(payload)\"\n}",
+          "input": 212,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "d278c614bff63ae1eece2433b5180bd48d50dd34f88126a7867984311a7804a2"
+        },
+        {
+          "raw": "{\n  \"expr\": \"payload, JsonLines.parse(payload)\"\n}",
+          "input": 263,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "7cfc4fae962eb3fcc189d1599025f697828c16e785c2eff225bd6a244dc0f9ab"
+        }
+      ]
+    },
+    {
+      "task": "dynamic",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"payload, List.length(payload)  (List.length(payload)  (List.length(payload)  (List.length(payload)  (List.length(payload)  (List.length(payload)  (List.length(payload)  (List.length(payload)  (List.length(payload)  (List.length(payload)  (List.length(payload)  (List.length(payload)  (List.length(payload)  (List.length(payload)  (List.length(payload)",
+          "input": 238,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "7b7ec1c4bcb18a4e97d5fd5762be44fd8b26a22d6770f8634c7ce3410d765e00"
+        },
+        {
+          "raw": "{\n  \"expr\": \"payload, List.length(payload)\"\n}",
+          "input": 373,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "f26ad3662285fae739e7d66e02c7bfa7aac8ef906f120e0e1721c29e2325039b"
+        }
+      ]
+    },
+    {
+      "task": "serialize",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"List.length(scores)  (List.length(scores)  (String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String",
+          "input": 226,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "f6ad5dc44a09bf7e47400c9381c499d0fc12ef6c1c5b7d8a29942a2f3d0ad9b7"
+        },
+        {
+          "raw": "{\n  \"expr\": \"List.length(scores)  (List.length(scores)  (String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length(String.length",
+          "input": 336,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "550376b1d55b9272a3b15aa0639a6456d5d3c35384a6c4eb7696d0bf46396243"
+        }
+      ]
+    },
+    {
+      "task": "serialize",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n    \"expr\": \"String.length(List.length(scores))\"\n}",
+          "input": 252,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `String`, found `Int`",
+          "code": "String.length(List.length(scores))",
+          "prompt_hash": "2dd6bd51e4dc2f7928c1b11cee34d717f3d08382d9a2e65d67f0c4945b68e6d4"
+        },
+        {
+          "raw": "{\n    \"expr\": \"List.length(String.length(scores))\"\n}",
+          "input": 309,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `String`, found `Int`",
+          "code": "List.length(String.length(scores))",
+          "prompt_hash": "e6df8db9b28437e5bf52b60e77884331557f8e7c292738065d92af9efe16f8b2"
+        }
+      ]
+    },
+    {
+      "task": "dynamic_text",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"List.length(values)  (List.length(values)  (String.length(String.length(  (String.length(String.length(  (String.length(String.length(  (String.length(String.length(  (String.length(String.length(  (String.length(String.length(  (String.length(String.length(  (String.length(String.length(  (String.length(String.length(",
+          "input": 220,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "7bdef3a62f94f48f104d8a698815a1548f5b128f7fdc6f89edb223d4b1806776"
+        },
+        {
+          "raw": "{\n  \"expr\": \"List.length(values)  (List.length(values)  (String.length(String.length(  (String.length(String.length(  (String.length(String.length(  (String.length(String.length(  (String.length(String.length(  (String.length(String.length(  (String.length(String.length(  (String.length(String.length(  (String.length(String.length(  (String.length(String.length(  (String.length(String.length(  (String",
+          "input": 338,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "cab2e872a5af417f343fecae93d9a888cfeb0bf6c9166d92ff623b3ffe96773d"
+        }
+      ]
+    },
+    {
+      "task": "dynamic_text",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n    \"expr\": \"String.length(List.length(values))\"\n}",
+          "input": 246,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `String`, found `Int`",
+          "code": "String.length(List.length(values))",
+          "prompt_hash": "a226803bd084a22e2522ba94d3e72ca0e9ec4520ecf2a99279b1af9e8658a48c"
+        },
+        {
+          "raw": "{\n    \"expr\": \"List.length(values)\"\n}",
+          "input": 303,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `String`, found `Int`",
+          "code": "List.length(values)",
+          "prompt_hash": "2326d96e4aeb9cd683190a39c32a10a2319d4cd0fa6b397b163e4b1ab01fef4c"
+        }
+      ]
+    },
+    {
+      "task": "area",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.size(height, width)\"\n}",
+          "input": 324,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Grid.size(height, width)",
+          "prompt_hash": "ee016d478c33e8be3ba8a167548886f966217ada8c1fc5c3670729f4517e615b"
+        }
+      ]
+    },
+    {
+      "task": "area",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"List.length Grid.row_range(height, width,  height)\"\n}",
+          "input": 361,
+          "output": 20,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Expected one expression such as Module.fn(xs, n).",
+          "prompt_hash": "496b772a97064c9a4398e3ce04cab73b886d8aa7d1b12da62d42d331f8ad57ce"
+        },
+        {
+          "raw": "{\n  \"expr\": \"List.length Grid.row_range(height, width,  height)\"\n}",
+          "input": 419,
+          "output": 20,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Expected one expression such as Module.fn(xs, n).",
+          "prompt_hash": "0bee7f782f756fe798fff39c966c19da8c1e9dacd207811f237bd56c4adf743a"
+        }
+      ]
+    },
+    {
+      "task": "pixel",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.offset(height, width, y, x)\"\n}",
+          "input": 340,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Grid.offset(height, width, y, x)",
+          "prompt_hash": "8043c3fef13527213f7f9c0cb354e657cce7bb00f189f918f6265e3674370077"
+        }
+      ]
+    },
+    {
+      "task": "pixel",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"width() x height()\"\n}",
+          "input": 377,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Expected one expression such as Module.fn(xs, n).",
+          "prompt_hash": "a7d3cfbfc3683d63386343fb6c095f623009d7aea49fe4dd9195ad5df130f317"
+        },
+        {
+          "raw": "{\n  \"expr\": \"List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length(List.length",
+          "input": 428,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "a582ac3f93da8e09fabbe5441c4bba1d9795ecdf134b9870a890501b58b7891f"
+        }
+      ]
+    },
+    {
+      "task": "coords",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.position(width, height, i)\"\n}",
+          "input": 370,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Grid.position(width, height, i)",
+          "prompt_hash": "44d30218a5805081140139355beb8dcbb833625315bd86f9bcde24b32e04ba66"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Grid.position(width, height, i)\"\n}",
+          "input": 423,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Grid.position(width, height, i)",
+          "prompt_hash": "8da70ccd5cbb7ee8f1a579fdd02517e6f82c432781bcc7bff65658ed1741c647"
+        }
+      ]
+    },
+    {
+      "task": "coords",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.position(width, height, i)\"\n}",
+          "input": 333,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Grid.position(width, height, i)",
+          "prompt_hash": "9a2972d82a4fb1211e45555ffea9ccbb3b70e1a003656537a6ee34f3ce0ab4e9"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Grid.position(width, height, i)\"\n}",
+          "input": 386,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Grid.position(width, height, i)",
+          "prompt_hash": "3f6a817b32eab752d3f96d46786fb3f05c3e01d3687caf412029d9b6ebcce29a"
+        }
+      ]
+    },
+    {
+      "task": "transpose",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.transpose_index(height, width, source)\"\n}",
+          "input": 324,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Grid.transpose_index(height, width, source)",
+          "prompt_hash": "327c3edb64bae8f154ace45bfcfbb1448081487da3ebb28695a1dd1ad39c01d3"
+        }
+      ]
+    },
+    {
+      "task": "transpose",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"source\"\n}",
+          "input": 361,
+          "output": 10,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "source",
+          "prompt_hash": "d60218b219aeab74434c404d5be42585a5cd9dc7c3817db57d986672584755b1"
+        },
+        {
+          "raw": "{\n  \"expr\": \"source\"\n}",
+          "input": 408,
+          "output": 10,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "source",
+          "prompt_hash": "bf2001bc79a1a8e265a45a57ae6c4b27007968776bdacc933dc5693a16e25180"
+        }
+      ]
+    },
+    {
+      "task": "scanline",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.offset(h, w, y,  (y)  )\"\n}",
+          "input": 376,
+          "output": 23,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `(Int, Int)`, found `Int`",
+          "code": "Grid.offset(h, w, y, y)",
+          "prompt_hash": "d1efa6c196af480519b56bab0ae08b5c9c29824d030816520bc906324c7bc118"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Grid.offset(h, w, y, (y) )\"\n}",
+          "input": 445,
+          "output": 21,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `(Int, Int)`, found `Int`",
+          "code": "Grid.offset(h, w, y, y)",
+          "prompt_hash": "3661981f66152d5de632b3452c01750a7b97115011bde80cccec7144e0eaf390"
+        }
+      ]
+    },
+    {
+      "task": "scanline",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.row_range(h, w, y)\"\n}",
+          "input": 339,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Grid.row_range(h, w, y)",
+          "prompt_hash": "ddd10692ea398395ce3356b9e5c75de7db36cf1c38ee21af75cd9754124e9e92"
+        }
+      ]
+    },
+    {
+      "task": "read_cell",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"List.length(buffer)   height  width\"\n}",
+          "input": 401,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Expected one expression such as Module.fn(xs, n).",
+          "prompt_hash": "62421585a54dadbef36b317202b53637a75c1f8ddf148a46c2af353c3d2dd083"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Grid.get(buffer, height, width, x, y)\"\n}",
+          "input": 456,
+          "output": 20,
+          "stop": "stop",
+          "outcome": "hidden",
+          "code": "Grid.get(buffer, height, width, x, y)",
+          "prompt_hash": "95b7f1a0cfd24c926f745673c40e41dbbcdaaf675875b07d997010d3c8299206"
+        }
+      ]
+    },
+    {
+      "task": "read_cell",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.get(buffer, height, width, y, x)\"\n}",
+          "input": 364,
+          "output": 20,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Grid.get(buffer, height, width, y, x)",
+          "prompt_hash": "853e59ed97f9ed4039e5735f493701de1f5b5e07d1b3589bc56bbcb26c7632fc"
+        }
+      ]
+    },
+    {
+      "task": "pack_distinct",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"List.length(List.length(xs) (xs) (List.length(xs) (xs) (List.length(xs) (xs) (List.length(xs) (xs) (List.length(xs) (xs) (List.length(xs) (xs) (List.length(xs) (xs) (List.length(xs) (xs) (List.length(xs) (xs) (List.length(xs) (",
+          "input": 499,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "470a2f9bd0f0fdd1a6b4b9b18b5383e686291c9117fa0ed31378fa7c50bbdf90"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.unique(List.length(xs))\"\n}",
+          "input": 623,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[?1]`, found `Int`",
+          "code": "Data.unique(List.length(xs))",
+          "prompt_hash": "15f6bee74619314eb06d17149a6af69a5a0ad62ae30d1aed93903cfc464662a4"
+        }
+      ]
+    },
+    {
+      "task": "pack_distinct",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.chunks(Data.unique_by(xs, (xs, xs)), k)\"\n}",
+          "input": 478,
+          "output": 25,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "6add39645412040228e7c7969a943094c0b73470c2cd7bfd6dd9ecc5101349db"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.chunks(Data.unique_by(xs, (xs, xs)), k)\"\n}",
+          "input": 537,
+          "output": 23,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "d8e3ba5e633f85f52b4febebf41377090cb8eac3d7784784090cc97657ebfe6d"
+        }
+      ]
+    },
+    {
+      "task": "windows_distinct",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"stream\"\n}",
+          "input": 508,
+          "output": 10,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[List[Int]]`, found `List[Int]`",
+          "code": "stream",
+          "prompt_hash": "c9da53f389d2d9577c78918949c6b0a648ed81d6cda624a8b25915cb1cf0f791"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.windows(stream, n)\"\n}",
+          "input": 566,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Data.windows(stream, n)",
+          "prompt_hash": "0db75824668871ab06dbed56115cbe0ee9e662252a3a3a1b67e151df04c347df"
+        }
+      ]
+    },
+    {
+      "task": "windows_distinct",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.unique(Data.windows(stream, n))\"\n}",
+          "input": 487,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Data.unique(Data.windows(stream, n))",
+          "prompt_hash": "f07a9cbc497c80b1194e4a065ad41f8874ae8d37645f8e6dc157f734b8417865"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.unique(Data.windows(stream, n))\"\n}",
+          "input": 540,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Data.unique(Data.windows(stream, n))",
+          "prompt_hash": "072ff65122a8512b1b18c9bca714a224a8e4053309a27cf846d215bae1277308"
+        }
+      ]
+    },
+    {
+      "task": "frames_count",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.windows(data, n)\"\n}",
+          "input": 324,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `Int`, found `List[List[Int]]`",
+          "code": "Data.windows(data, n)",
+          "prompt_hash": "9d78be384bd41f3fc6a8124613c1ae8b5e910619fe006b6f7666c6fc84e2b6c1"
+        },
+        {
+          "raw": "{\n  \"expr\": \"List.length(Data.windows(data, n))\"\n}",
+          "input": 384,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "List.length(Data.windows(data, n))",
+          "prompt_hash": "2ce21493958eadbe24c5c259f4b44b7d9276a0e120e30c5d976665fd17beb6b8"
+        }
+      ]
+    },
+    {
+      "task": "frames_count",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"List.length(List.length(data)  (n  )), n  \"}",
+          "input": 296,
+          "output": 21,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "fe7899bf5b02acffaf3a65af50dfc711bdc52c1ea01607e955713e596322c105"
+        },
+        {
+          "raw": "{\"expr\":\"List.length(List.length(data)  (n )), n  \"}",
+          "input": 351,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "18d55834a81499f8b19adf4b837e02eba514437a52675936bdbb5522862e878e"
+        }
+      ]
+    },
+    {
+      "task": "ranges_for_list",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.chunks(tokens, stride)\"\n}",
+          "input": 327,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[(Int, Int)]`, found `List[List[Int]]`",
+          "code": "Data.chunks(tokens, stride)",
+          "prompt_hash": "a8a61e90bb60923a8a9f75e1540ae390220d5612365215012dcc8566b5d72bb4"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.zip_exact(tokens, List.length(tokens))\"\n}",
+          "input": 393,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[?2]`, found `Int`",
+          "code": "Data.zip_exact(tokens, List.length(tokens))",
+          "prompt_hash": "80219cfb15a8136b449ead467b543bd830e34e920823b22714651455d7d17812"
+        }
+      ]
+    },
+    {
+      "task": "ranges_for_list",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"Data.chunk_ranges(List.length(tokens), stride)\"}",
+          "input": 299,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.chunk_ranges(List.length(tokens), stride)",
+          "prompt_hash": "d1ec5d00983b3750fdbafd809820660eac8b8cb168cd4d7c335bd4c41eca2f1c"
+        }
+      ]
+    },
+    {
+      "task": "count_reps",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.counts(Data.group_by(words, String.length))\"\n}",
+          "input": 279,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `Int`, found `Map[?1, Int]`",
+          "code": "Data.counts(Data.group_by(words, String.length))",
+          "prompt_hash": "aa1f449e4642f8163953e4166703ed53cca385645e80e105913aafa52b09c3f6"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.counts(Data.group_by(words, String.length))\"\n}",
+          "input": 347,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `Int`, found `Map[?1, Int]`",
+          "code": "Data.counts(Data.group_by(words, String.length))",
+          "prompt_hash": "ce0c91764e8b40e838bfb26c520022da70744ea49d0d5a59da44626fffa46168"
+        }
+      ]
+    },
+    {
+      "task": "count_reps",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.counts(words)\"\n}",
+          "input": 328,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `Int`, found `Map[String, Int]`",
+          "code": "Data.counts(words)",
+          "prompt_hash": "b6768c4183248b2500dd51bb3613fad13d015f3e4e354a2bd6eebfaaee4d193a"
+        },
+        {
+          "raw": "{\n  \"expr\": \"List.length(Data.counts(words))\"\n}",
+          "input": 388,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[?1]`, found `Map[String, Int]`",
+          "code": "List.length(Data.counts(words))",
+          "prompt_hash": "45f8ff6383d7511b3d3fd2c7c154d19e707908e787e28ff052e5e138ae4f260d"
+        }
+      ]
+    },
+    {
+      "task": "read_distinct",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.unique(Data.group_by(Data.counts(Data.unique(Data.count_by(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique",
+          "input": 435,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "2b047615bab81ac5842af8f7cf73750faf6cf5cb662de3c2026b437abebf3dd6"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.unique_by(Data.group_by(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data.unique(Data.counts(Data",
+          "input": 570,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "fa663b652e11112e23254364e47699c13f18fb16d799521a56c71cbdd99daffa"
+        }
+      ]
+    },
+    {
+      "task": "read_distinct",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.unique(Data.group_by(Data.counts(Data.unique(Data.count_by(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data",
+          "input": 411,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "39bf75b8cda36616fc8297ad2bf1f9158ba22e1d34f9c583744b32fcb998c82b"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.unique_by(Data.group_by(Data.counts(Data.unique(Data.count_by(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique(Data.unique",
+          "input": 546,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "ef04f9857529dc9318626d3c46034b5896289a07663297de0c9c2b513258a835"
+        }
+      ]
+    },
+    {
+      "task": "write_distinct",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"List.length(Data.unique(ids))\"\n}",
+          "input": 434,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `String`, found `Int`",
+          "code": "List.length(Data.unique(ids))",
+          "prompt_hash": "5a79c0c962e2e63bde1c49f756e8476b2ff3790e2d094762652dfeaca3bf8b5d"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.unique(ids) \"\n}",
+          "input": 491,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `String`, found `List[Int]`",
+          "code": "Data.unique(ids)",
+          "prompt_hash": "3428e33f6f70a4b6b9180a1fb8d861d190994c146333f2012733e98c2d95d2c9"
+        }
+      ]
+    },
+    {
+      "task": "write_distinct",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.unique(ids)\"\n}",
+          "input": 410,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `String`, found `List[Int]`",
+          "code": "Data.unique(ids)",
+          "prompt_hash": "fff0b66a1e521719fa26ad8edb70ca8f32456340336116e6645bc2f0317f5238"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.unique(ids) \"\n}",
+          "input": 467,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `String`, found `List[Int]`",
+          "code": "Data.unique(ids)",
+          "prompt_hash": "dd5ad224680440c9e1cd6a4ced84cce598c78e34c3d884c7b8e256371327a56e"
+        }
+      ]
+    },
+    {
+      "task": "transpose_twice",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.offset(h, w, i, h)\"\n}",
+          "input": 379,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": " InvalidCell(row: 7, col: 2)",
+          "code": "Grid.offset(h, w, i, h)",
+          "prompt_hash": "b6ca90fb5f9838e5f5b0778c8440f7c542da314e614566336ec9f81d992c90e0"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Grid.get(h, w, i, h)\"\n}",
+          "input": 436,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3101 wrong number of arguments: `get` takes 5, found 4",
+          "code": "Grid.get(h, w, i, h)",
+          "prompt_hash": "2f95f91978d1d69cd05cef45da15ebe2e40cfe390f930f8c1192b54743b70ea3"
+        }
+      ]
+    },
+    {
+      "task": "transpose_twice",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.offset(Grid.size(h, w), Grid.position(h, w, i))\"\n}",
+          "input": 342,
+          "output": 24,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3101 wrong number of arguments: `offset` takes 4, found 2",
+          "code": "Grid.offset(Grid.size(h, w), Grid.position(h, w, i))",
+          "prompt_hash": "8eadcdf44c26a86dcbd04b615d7c8323b621d1de776d6ecc47d4c3c679fa7bf6"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Grid.offset(Grid.size(h, w), Grid.position(h, w, i))\"\n}",
+          "input": 413,
+          "output": 24,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3101 wrong number of arguments: `offset` takes 4, found 2",
+          "code": "Grid.offset(Grid.size(h, w), Grid.position(h, w, i))",
+          "prompt_hash": "bd11c4801a1e683ec2b56553e1ab20f4bc7cf52e6523f23a332621f3fb8c3a81"
+        }
+      ]
+    },
+    {
+      "task": "transposed_pixel",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.offset(height, width, y, x)\"\n}",
+          "input": 352,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Grid.offset(height, width, y, x)",
+          "prompt_hash": "71888eb2dbce1439bbcdd6a3df08a31d821fb95c588df8f554754ccbad913526"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Grid.transpose_index(width, height, y, x)\"\n}",
+          "input": 407,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3101 wrong number of arguments: `transpose_index` takes 3, found 4",
+          "code": "Grid.transpose_index(width, height, y, x)",
+          "prompt_hash": "75729f23490992ca945a115c439bdf5d7516647ad310518874513bdced04cef3"
+        }
+      ]
+    },
+    {
+      "task": "transposed_pixel",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.offset(height, width, y, x)\"\n}",
+          "input": 389,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Grid.offset(height, width, y, x)",
+          "prompt_hash": "01ecd4363dd0ee0987ad3e4bd30c7992030eeac8fe3cf26aeb1006e6405a7868"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Grid.transpose_index(width, height, y, x)\"\n}",
+          "input": 444,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3101 wrong number of arguments: `transpose_index` takes 3, found 4",
+          "code": "Grid.transpose_index(width, height, y, x)",
+          "prompt_hash": "146dec30445aecf89452256645fb14808581a9eb1c8d6cc100c03feb69775e07"
+        }
+      ]
+    },
+    {
+      "task": "pixel_batches",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.chunk_ranges(w, h, batch)\"\n}",
+          "input": 507,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3101 wrong number of arguments: `chunk_ranges` takes 2, found 3",
+          "code": "Data.chunk_ranges(w, h, batch)",
+          "prompt_hash": "55652d41aa4b76a1096d0e7f31f706dcfa3ba9a8a8c9a1342eed3f2066f8e8d0"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.chunk_ranges(w, h)\"\n}",
+          "input": 572,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Data.chunk_ranges(w, h)",
+          "prompt_hash": "4fc11af5e69668bb4c067ef9c6f75bb4def77769b5271951c6f68e6327964dce"
+        }
+      ]
+    },
+    {
+      "task": "pixel_batches",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.chunks(Data.chunk_ranges(w, h), batch)\"\n}",
+          "input": 571,
+          "output": 20,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[(Int, Int)]`, found `List[List[(Int, Int)]]`",
+          "code": "Data.chunks(Data.chunk_ranges(w, h), batch)",
+          "prompt_hash": "1b9c5231d32b2be61db2f6117314db5ee58e476f16a257d5262e754ba42dd8fb"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Data.zip_exact(Data.chunk_ranges(w, h), Data.chunks(Data.chunk_ranges(w, h), batch))\"\n}",
+          "input": 646,
+          "output": 30,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[(Int, Int)]`, found `List[((Int, Int), List[(Int, Int)])]`",
+          "code": "Data.zip_exact(Data.chunk_ranges(w, h), Data.chunks(Data.chunk_ranges(w, h), batch))",
+          "prompt_hash": "d5aa284cc64637280755a154272af536c36c120d31f42c74df3559c5511b14dc"
+        }
+      ]
+    }
+  ]
+}

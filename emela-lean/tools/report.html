@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Emela | 仕様と証明</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f7f8f6;--paper:#fff;--ink:#182d31;--dim:#526467;--line:#d7e0df;--teal:#01645b;--selected:#e3f2ee;--rust:#903910;--warm:#ffede3;--code:#f1f5f4;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#10191c;--paper:#182427;--ink:#e2eeed;--dim:#acc2c2;--line:#36494c;--teal:#84e0cb;--selected:#143f39;--rust:#ffb693;--warm:#51281c;--code:#101a1b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+a{color:var(--teal);text-underline-offset:.2em;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:7px 12px;min-height:40px;max-width:100%}
+button,select,summary{cursor:pointer}
+button:hover,summary:hover,.pick:hover{background-color:var(--selected)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}h1{font-size:clamp(21px,2.1vw,29px);letter-spacing:.02em}h2{font-size:clamp(19px,1.7vw,26px);line-height:1.5}h3{font-size:15px;margin:24px 0 7px}p{margin-top:9px}
+code,pre,.mono{font:13px/1.65 var(--mono);overflow-wrap:anywhere}
+pre{white-space:pre-wrap;margin:5px 0 0;padding:13px;border-radius:6px;background:var(--code)}
+.shell{margin:auto;max-width:1460px;padding:22px clamp(14px,4vw,56px) 36px}
+header,.tools,.modes,.tags,.pins{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{justify-content:space-between;gap:15px;padding-bottom:14px}
+.mark{display:flex;align-items:center;gap:13px}
+.logo{font:700 26px var(--mono);color:var(--teal);padding:4px 7px;background:var(--selected);border-radius:7px}
+.pins{font-family:var(--mono);font-size:13px}.pins a{padding:3px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.stat{background:var(--paper);padding:13px 18px}.stat strong{display:block;font:600 24px/1.3 var(--mono);color:var(--teal)}
+.stat span,.hint,small{font-size:13px;color:var(--dim)}
+#issues strong{color:var(--rust)}
+.tools{margin:21px 0 13px}
+.modes{gap:0;overflow:hidden;border-radius:7px;border:1px solid var(--line)}
+.modes button{border:0;border-radius:0;min-height:42px}
+.modes button[aria-pressed=true]{background:var(--teal);color:var(--paper);font-weight:600}
+#query{flex:1;min-width:190px}
+.grid{display:grid;grid-template-columns:minmax(265px,31%) minmax(0,1fr);gap:16px;align-items:start}
+aside,article{background:var(--paper);border:1px solid var(--line);border-radius:10px;min-width:0}
+aside{position:sticky;top:12px;overflow:hidden}
+#count{padding:9px 14px;border-bottom:1px solid var(--line);font-weight:600}
+#list{max-height:min(73vh,790px);overflow:auto;scrollbar-gutter:stable}
+.pick{padding:12px 14px;display:block;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.55;overflow-wrap:anywhere}
+.pick[aria-current]{background:var(--selected);box-shadow:inset 4px 0 var(--teal)}
+.pick:last-child{border:0}.pick .tags{margin-bottom:5px}
+.tag{display:inline-block;background:var(--selected);color:var(--teal);padding:1px 7px;font-weight:600;font-size:12px;border-radius:4px}
+.tag.issue{background:var(--warm);color:var(--rust)}
+.tag.muted{color:var(--dim);background:var(--code)}
+article{padding:clamp(14px,2.1vw,30px);min-height:240px;scroll-margin-top:10px}
+article>.tags{margin-bottom:10px}.scope{border-left:3px solid var(--line);padding-left:13px;margin-top:13px;line-height:1.8}
+.row,details{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+.row small{display:block}.row a.mono,summary{font-weight:600}
+summary{overflow-wrap:anywhere;color:var(--teal);border-radius:5px;padding:2px 0}summary .mono{font-size:14px}
+.refs{margin:9px 0 0;display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 13px}
+.refs a{display:inline-block;max-width:100%;padding:3px 0}
+details.proof{scroll-margin-top:16px}details.proof>summary{padding:5px 0}
+details.proof>details{margin-top:5px;padding:5px 0}
+footer{margin-top:25px;padding-top:15px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:18px}
+@media(max-width:780px){
+  .shell{padding-top:15px}.metrics{grid-template-columns:repeat(2,1fr)}.stat{padding:10px 12px}.stat strong{font-size:20px}
+  .grid{display:block}aside{position:static;margin-bottom:12px}#list{max-height:235px}
+  .modes{display:grid;grid-template-columns:repeat(2,1fr);width:100%}
+  #query{flex-basis:100%}#filter{flex:1}.tools{gap:8px;margin-top:14px}
+}
+@media print{aside,.tools,footer{display:none}.grid{display:block}article{border:none}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header>
+  <div class="mark"><div class="logo" aria-hidden="true">⊢</div><h1>Emela　仕様と証明</h1></div>
+  <div class="pins" id="pins"></div>
+</header>
+<section class="metrics" id="metrics" aria-label="対応状況"></section>
+<p class="hint">対応は各定理に書かれた条件と範囲に限ります。反例と修正候補も定理数に含めています。</p>
+<div class="tools">
+  <div class="modes" role="group" aria-label="一覧の種類">
+    <button data-mode="pair">対応</button><button data-mode="section">仕様の節</button><button data-mode="file">実装</button><button data-mode="diagnostic">診断番号</button>
+  </div>
+  <input type="search" id="query" aria-label="キーワード検索" placeholder="節名・ファイル・定理を検索">
+  <select id="filter" aria-label="絞り込み"></select>
+  <button id="reset">リセット</button>
+</div>
+<noscript>検索にはJavaScriptを有効にしてください。<a href="PAIRS.md">対応表のMarkdown版</a>もあります。</noscript>
+<div class="grid">
+  <aside aria-label="絞り込み結果"><div id="count" role="status"></div><nav id="list" aria-label="項目の選択"></nav></aside>
+  <article id="detail" tabindex="-1" aria-label="選択した項目"></article>
+</div>
+<footer><a href="../README.md">検証手順</a><a href="FINDINGS.md">反例と版の差</a><a href="ROADMAP.md">今後の証明</a><a href="PAIRS.md">対応表</a><a href="DIAGNOSTICS.md">診断番号</a><a href="DEPENDENCIES.md">定理の依存関係</a><a href="catalog.json">JSON</a><a href="files.tsv">全ファイル</a></footer>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+"use strict"
+const db = JSON.parse(document.getElementById("data").textContent)
+const byId = id => document.getElementById(id)
+const query = byId("query"), filter = byId("filter"), list = byId("list"), detail = byId("detail")
+const sections = Object.entries(db.sections), files = Object.entries(db.files)
+const sectionPairs = new Map(sections.map(([id]) => [id, []]))
+const pairs = new Map(db.pairs.map(p => [p.id, p]))
+const owners = new Map()
+for (const p of db.pairs) {
+  for (const s of p.sections) sectionPairs.get(s).push(p.id)
+  for (const name of p.theorems) owners.set(name,p.id)
+}
+function node(tag, value, cls) {
+  const e = document.createElement(tag)
+  if (value != null) e.textContent = value
+  if (cls) e.className = cls
+  return e
+}
+function link(label, url, cls) {
+  const a = node("a", label, cls)
+  a.href = url
+  if (url.startsWith("https://")) {
+    a.target = "_blank"
+    a.rel = "noopener noreferrer"
+  }
+  return a
+}
+function repoURL(repo, path, line) {
+  const file = path.split("/").map(encodeURIComponent).join("/")
+  return "https://github.com/emela-lang/" + repo + "/blob/" + db.sources[repo] + "/" + file + (line ? "#L"+line : "")
+}
+for (const name of ["spec", "emela"]) {
+  const rev = db.sources[name]
+  byId("pins").append(link(name + " " + rev.slice(0, 9), "https://github.com/emela-lang/"+name+"/commit/"+rev))
+}
+function metric(value, label, id) {
+  const block = node("div", "", "stat")
+  if (id) block.id = id
+  block.append(node("strong", value), node("span", label))
+  byId("metrics").append(block)
+}
+metric(db.pairs.length + " 組", "仕様・実装・証明の対応")
+metric(Object.keys(db.theorems).length + " 件", "登録したLean定理")
+const assigned = [...sectionPairs.values()].filter(a => a.length).length
+metric(assigned + " / " + sections.filter(([,s]) => s.kind === "対象").length, "対応がある節 / 調査対象")
+metric(db.pairs.filter(p => ["反例","版による差"].includes(p.kind)).length + " 組", "反例・版による差", "issues")
+
+function status(item, ids) {
+  return item && item.kind !== "対象" ? item.kind : ids.length ? "対応あり" : "未着手"
+}
+const index = {
+  pair: db.pairs.map(p => ({id:p.id, kind:p.kind, title:p.goal,
+    text:[p.id,p.goal,p.scope,p.kind,...p.sections,...p.theorems,...db.graph.groups[p.id].extracted,...p.implementation.flatMap(i => [i.path,i.anchor]),
+      ...p.checks.flatMap(key => db.checks[key].sources.map(t => t.path))]})),
+  section: sections.map(([id,s]) => ({id, title:s.title, kind:status(s, sectionPairs.get(id)),
+    text:[id,s.title,s.path,...sectionPairs.get(id)]})),
+  file: files.map(([id,f]) => ({id, title:id.split("/").slice(2).join("/"), kind:status(null,f.pairs),
+    text:[id,...f.pairs,...f.mentions]})),
+  diagnostic: Object.entries(db.diagnostics).map(([id,d]) => ({
+    id, title:d.note || d.bindings.map(b => b.name).join(" · ") || (d.retired ? "廃止済みの番号" : "登録名なし"),
+    kind:d.retired ? "廃止" : d.bindings.length ? "登録あり" : "2表に未登録",
+    text:[id,d.note,...d.pairs,...d.bindings.flatMap(b => [b.name,b.path])]
+  }))
+}
+for (const items of Object.values(index)) for (const entry of items) entry.text = entry.text.join(" ").toLowerCase()
+function badge(kind) {
+  const extra = ["反例","版による差"].includes(kind) ? " issue" : ["参考","未決事項","履歴・廃止","未着手","廃止","2表に未登録"].includes(kind) ? " muted" : ""
+  return node("span", kind, "tag" + extra)
+}
+function related(ids) {
+  detail.append(node("h3", "対応する主張"))
+  if (!ids.length) detail.append(node("p", "この項目に直接対応する定理はまだありません。", "hint"))
+  for (const id of ids) {
+    const p = pairs.get(id), row = node("div", "", "row")
+    row.append(badge(p.kind), "　", link(p.goal, "#" + id))
+    detail.append(row)
+  }
+}
+function refs(parent, title, names, prefix) {
+  if (!names.length) return
+  const row = node("div","","refs")
+  row.append(node("small",title))
+  for (const name of names) {
+    const a = link(name, "#" + prefix + encodeURIComponent(name), "mono")
+    if (!prefix) a.title = pairs.get(name).goal
+    row.append(a)
+  }
+  parent.append(row)
+}
+function local(t) {
+  return link(t.path + ":" + t.line,"../" + t.path + "#L" + t.line,"mono")
+}
+function showProof(name, term) {
+  const info = db.graph.theorems[name], box = node("details","","proof"), summary = node("summary")
+  box.dataset.theorem = name
+  summary.append(node("span",name,"mono"))
+  box.append(summary,local(db.theorems[name]),"　",link("この定理へのリンク","#theorem/"+encodeURIComponent(name)),
+    node("pre",db.proofText[name]))
+  refs(box,"参照する定理",info.uses,"theorem/")
+  if (info.extracted.length) {
+    const defs = node("details")
+    defs.append(node("summary","証明や型が参照する抽出定義　" + info.extracted.length + " 件"))
+    for (const ref of info.extracted) {
+      const row = node("div","","row")
+      row.append(node("span",ref,"mono"),"　",local(db.graph.definitions[ref]),node("pre",db.definitionText[ref]))
+      defs.append(row)
+      if (term.length > 2 && ref.toLowerCase().includes(term)) defs.open = true
+    }
+    box.append(defs)
+    box.open = defs.open
+  }
+  if (term.length > 2 && name.toLowerCase().includes(term)) box.open = true
+  detail.append(box)
+}
+function showChecks(checks) {
+  detail.append(node("h3", "実装との照合"))
+  if (!checks.length) detail.append(node("p","この対応に個別の実行テストは未登録です。","hint"))
+  for (const key of checks) {
+    const check = db.checks[key], row = node("div", "", "row")
+    row.append(node("div", check.text))
+    for (const spot of check.sources) row.append(local(spot), "　")
+    detail.append(row)
+  }
+}
+function showDiagnostic(code) {
+  const d = db.diagnostics[code], spec = db.sections["diag.list"]
+  detail.append(link("[diag.list]", "#section/diag.list", "mono"), "　",
+    link(spec.path + ":" + d.line + " ↗",repoURL("spec",spec.path,d.line),"mono"))
+  detail.append(node("h3","構文解析とドライバの登録"))
+  for (const b of d.bindings) {
+    const row = node("div","","row")
+    row.append(node("div",b.name,"mono"),link(b.path + ":" + b.line + " ↗",repoURL("emela",b.path,b.line),"mono"))
+    if (b.warning !== null) row.append(node("small","is_warning = " + b.warning))
+    detail.append(row)
+  }
+  if (!d.bindings.length) detail.append(node("p",d.retired ? "仕様で廃止された番号です。" : "調査した2つの公開表には登録がありません。"))
+  detail.append(node("p","表の照合だけでは、実際にこの番号が出るかは決まりません。実行して確認した範囲は各テストに記しています。","hint"))
+  refs(detail,"表の定理",["Emela.DiagnosticCodes.difference","Emela.DiagnosticCodes.registered"],"theorem/")
+  const examples = d.pairs.filter(id => id !== "diagnostic-codes")
+  for (const id of examples) {
+    const p = pairs.get(id)
+    if (["反例","版による差"].includes(p.kind)) {
+      detail.append(node("p", p.scope, "scope"))
+      refs(detail,"関連する定理",p.theorems,"theorem/")
+    }
+  }
+  related(d.pairs)
+  showChecks([...new Set(d.pairs.flatMap(id => pairs.get(id).checks))])
+}
+function showPair(p) {
+  detail.append(node("p", p.scope, "scope"))
+  if (["反例","修正候補","版による差"].includes(p.kind)) detail.append(link("反例と前提を読む", "FINDINGS.md"))
+  const group = db.graph.groups[p.id]
+  refs(detail,"参照する組",group.uses,"")
+  refs(detail,"この組を参照する組",group.usedBy,"")
+  detail.append(node("h3", "仕様の節"))
+  for (const key of p.sections) {
+    const s = db.sections[key], row = node("div", "", "row")
+    row.append(link("[" + key + "]", "#section/"+key, "mono"), "　", s.title,
+      "　", link("原文 ↗", repoURL("spec", s.path, s.line)))
+    detail.append(row)
+  }
+  if (p.id === "diagnostic-codes") {
+    detail.append(link("診断番号の一覧を開く", "#diagnostic/" + index.diagnostic[0].id))
+  } else {
+    const codes = index.diagnostic.filter(c => db.diagnostics[c.id].pairs.includes(p.id)).map(c => c.id)
+    refs(detail,"関連する診断番号",codes,"diagnostic/")
+  }
+  showChecks(p.checks)
+  detail.append(node("h3", "実装箇所"))
+  for (const r of p.implementation) {
+    const label = r.path + ":" + r.line, row = node("div", "", "row")
+    row.append(link(label + " ↗", repoURL("emela",r.path,r.line),"mono"),
+      node("pre",db.sourceText[label]))
+    detail.append(row)
+  }
+  detail.append(node("h3", "Leanの定理　" + p.theorems.length + " 件"))
+  detail.append(node("p", "定理名を選ぶと命題と証明が開きます。", "hint"))
+  const term = query.value.trim().toLowerCase()
+  for (const name of p.theorems) showProof(name, term)
+}
+function show(entry) {
+  detail.replaceChildren()
+  if (!entry) {
+    detail.append(node("h2","該当する項目がありません"),node("p","キーワードまたは絞り込みを変更してください。"))
+    return
+  }
+  const tags = node("div","","tags")
+  tags.append(badge(entry.kind), node("code",entry.id))
+  detail.append(tags, node("h2",entry.title))
+  if (mode === "pair") {
+    showPair(pairs.get(entry.id))
+  } else if (mode === "diagnostic") {
+    showDiagnostic(entry.id)
+  } else if (mode === "section") {
+    const s = db.sections[entry.id]
+    detail.append(link(s.path + ":" + s.line + " ↗",repoURL("spec",s.path,s.line),"mono"))
+    if (entry.id === "diag.list") detail.append("　",link("各番号の実装へ", "#diagnostic/" + index.diagnostic[0].id))
+    related(sectionPairs.get(entry.id))
+    const refs = files.filter(([,f]) => f.mentions.includes(entry.id))
+    if (refs.length) {
+      detail.append(node("h3", "この節を本文で参照している実装"))
+      detail.append(node("p", "ファイル内の記載から得た調査候補です。", "hint"))
+      for (const [file] of refs) {
+        const row = node("div","","row")
+        row.append(link(file, "#file/"+encodeURIComponent(file), "mono"))
+        detail.append(row)
+      }
+    }
+  } else {
+    const f = db.files[entry.id]
+    detail.append(link("実装を開く ↗",repoURL("emela",entry.id)))
+    related(f.pairs)
+    if (f.mentions.length) {
+      detail.append(node("h3", "本文に出てくる仕様の節"))
+      for (const s of f.mentions) {
+        const row = node("div","","row")
+        row.append(link("["+s+"]", "#section/"+s,"mono"), "　", db.sections[s].title)
+        detail.append(row)
+      }
+    }
+  }
+}
+let mode = "pair"
+function configure(next) {
+  mode = next
+  for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed",String(mode === b.dataset.mode))
+  query.placeholder = {pair:"節名・ファイル・定理を検索",section:"節名・見出し・ファイルを検索",file:"ファイル名・節名・対応を検索",diagnostic:"診断番号・登録名・例を検索"}[mode]
+  const options = [...new Set(index[mode].map(x => x.kind))]
+  filter.replaceChildren(new Option("すべて",""),...options.map(o => new Option(o,o)))
+}
+function urlFor(id) {
+  return "#" + (mode === "pair" ? "" : mode + "/") + encodeURIComponent(id)
+}
+function render(wanted, reveal = false, theorem = null) {
+  const terms = query.value.toLowerCase().split(/\s+/).filter(Boolean)
+  const items = index[mode].filter(row => (!filter.value || filter.value === row.kind)
+    && terms.every(term => row.text.includes(term)))
+  byId("count").textContent = items.length + " / " + index[mode].length + " 件"
+  const selected = items.find(row => row.id === wanted) || items[0]
+  const fragment = document.createDocumentFragment()
+  let current
+  for (const item of items) {
+    const a = link("",urlFor(item.id),"pick"), tags = node("div","","tags")
+    const short = mode === "file" ? item.id.split("/")[1] : item.id
+    tags.append(badge(item.kind),node("code",short))
+    a.append(tags, node("span",item.title,mode === "file" ? "mono" : ""))
+    if (item === selected) {
+      a.setAttribute("aria-current","true")
+      current = a
+      a.addEventListener("click", ev => {
+        if (!ev.metaKey && !ev.ctrlKey && !ev.shiftKey) {
+          ev.preventDefault()
+          detail.focus({preventScroll:true})
+          detail.scrollIntoView({block:"start"})
+        }
+      })
+    }
+    fragment.append(a)
+  }
+  list.replaceChildren(fragment)
+  if (current) {
+    const top = current.offsetTop - list.offsetTop
+    if (top < list.scrollTop || top+current.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = Math.max(0,top - Math.round(list.clientHeight/4))
+    }
+  }
+  show(selected)
+  const target = theorem && [...detail.querySelectorAll("details.proof")].find(box => box.dataset.theorem === theorem)
+  const hash = target ? "#theorem/" + encodeURIComponent(theorem) : selected ? urlFor(selected.id) : "#"
+  if (location.hash !== hash) history.replaceState(null,"",hash)
+  if (target) {
+    target.open = true
+    target.querySelector("summary").focus({preventScroll:true})
+    target.scrollIntoView({block:"start"})
+  } else if (reveal && selected) {
+    detail.focus({preventScroll:true})
+    if (window.innerWidth <= 780 || detail.getBoundingClientRect().top < 0) detail.scrollIntoView({block:"start"})
+  }
+}
+function route(reveal) {
+  const hash = location.hash.slice(1)
+  const match = /^(section|file|theorem|diagnostic)\/(.*)$/.exec(hash)
+  const next = match && match[1] !== "theorem" ? match[1] : "pair"
+  let wanted
+  try { wanted = decodeURIComponent(match ? match[2] : hash) } catch { wanted = "" }
+  const theorem = match && match[1] === "theorem" && owners.has(wanted) ? wanted : null
+  if (theorem) wanted = owners.get(theorem)
+  if (mode !== next || ![...list.children].some(a => a.getAttribute("href") === urlFor(wanted))) {
+    query.value = ""
+    configure(next)
+    list.scrollTop = 0
+  }
+  render(wanted,reveal,theorem)
+}
+function reset(next) {
+  query.value = ""
+  configure(next)
+  list.scrollTop = 0
+  render()
+}
+for (const button of document.querySelectorAll("[data-mode]")) button.onclick = () => reset(button.dataset.mode)
+byId("reset").onclick = () => reset(mode)
+query.oninput = () => { list.scrollTop = 0; render() }
+filter.onchange = () => { list.scrollTop = 0; render() }
+window.addEventListener("hashchange", () => route(true))
+route(false)
+</script>
+</body>
+</html>

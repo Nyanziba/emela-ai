@@ -1,0 +1,56 @@
+import Lib.{InvalidShape, InvalidCell, InvalidIndex, InvalidRow, WrongLength}
+import Std.Array
+
+@test
+fn check_size_before_narrowing() {
+  assert Lib.size(0, 2147483647) == 0
+  assert Lib.size(2147483647, 1) == 2147483647
+  assert Lib.size(46340, 46340) == 2147395600
+  assert (Lib.size(46341, 46341) escape { InvalidShape(..) -> -1 }) == -1
+  assert (Lib.size(-1, 0) escape { InvalidShape(..) -> -1 }) == -1
+  assert (Lib.size(2147483647, 2147483647) escape { InvalidShape(..) -> -1 }) == -1
+}
+
+@test
+fn nonsquare_roundtrip() {
+  assert Lib.offset(2, 3, 1, 1) == 4
+  assert Lib.position(2, 3, 4) == (1, 1)
+  assert Lib.transpose_index(2, 3, 4) == 3
+  assert Lib.transpose_index(3, 2, 3) == 4
+  assert Lib.row_range(2, 3, 1) == (3, 6)
+  assert Lib.row_range(2, 0, 1) == (0, 0)
+}
+
+@test
+fn invalid_positions_and_empty_grid() {
+  assert (Lib.position(2, 0, 0) escape { InvalidIndex(..) -> (-1, -1) }) == (-1, -1)
+  assert (Lib.position(2, 3, 6) escape { InvalidIndex(..) -> (-1, -1) }) == (-1, -1)
+  assert (Lib.offset(2, 3, 0, 3) escape { InvalidCell(..) -> -1 }) == -1
+  assert (Lib.offset(2, 3, -1, 1) escape { InvalidCell(..) -> -1 }) == -1
+  assert (Lib.row_range(2, 3, 2) escape { InvalidRow(..) -> (-1, -1) }) == (-1, -1)
+  assert (Lib.transpose_index(0, 1, 0) escape { InvalidIndex(..) -> -1 }) == -1
+}
+
+@test
+fn exact_storage_and_cells() {
+  a = Array.from_list([3, 4, 5, 6, 7, 8])
+  assert Lib.get(a, 2, 3, 1, 1) == 7
+  assert (Lib.get(a, 3, 3, 0, 0) escape { WrongLength(9, 6) -> -1 }) == -1
+  assert (Lib.get(a, 1, 3, 0, 0) escape { WrongLength(3, 6) -> -1 }) == -1
+  assert (Lib.get(a, 2, 3, 1, 3) escape { InvalidCell(..) -> -1 }) == -1
+}
+
+@test
+fn exhaustive_small_shapes() {
+  List.each(List.range(0, 9), |h| {
+    List.each(List.range(0, 10), |w| {
+      List.each(List.range(0, h * w), |i| {
+        (r, c) = Lib.position(h, w, i)
+        assert Lib.offset(h, w, r, c) == i
+        (start, stop) = Lib.row_range(h, w, r)
+        assert start <= i && i < stop && stop - start == w
+        assert Lib.transpose_index(w, h, Lib.transpose_index(h, w, i)) == i
+      })
+    })
+  })
+}

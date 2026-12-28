@@ -1,0 +1,11 @@
+{
+  "Bounds.contains": {
+    "tags": ["範囲内", "in bounds"],
+    "note": "0始まり。負の添字と長さ以上の添字はFalse。",
+    "example": "Bounds.contains(3, 2)",
+    "edge": "Bounds.contains(3, 3) == False",
+    "sections": ["target.number"],
+    "proofs": ["contains_iff", "past_end", "no_negative"],
+    "scope": "整数比較を手でモデル化。EmelaのInt範囲内で利用。"
+  }
+}

@@ -1,0 +1,10 @@
+name = "emela-lean"
+version = "0.1.0"
+defaultTargets = ["Emela"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[lean_lib]]
+name = "Emela"

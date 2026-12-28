@@ -1,0 +1,28 @@
+import Std.Array.{Array}
+import Std.Console.{Console, SystemConsole}
+import Std.Process.{Args, SystemArgs}
+
+fn indexed_array(fault: Int) -> Array[Int] uses { Console } {
+  c <- Console
+  c.print_line("0")
+  if fault == 0 { panic("panic0") }
+  Array.from_list([19, 23, 29, 31])
+}
+
+fn indexed_value(fault: Int, tag: Int, x: Int) -> Int uses { Console } {
+  c <- Console
+  c.print_line("#{tag}")
+  if tag == fault { panic("panic#{tag}") }
+  x
+}
+
+fn main() {
+  with SystemConsole, SystemArgs {
+    c <- Console
+    args <- Args
+    args.list() match {
+      # INDEX_CASES
+      _ -> ()
+    }
+  }
+}

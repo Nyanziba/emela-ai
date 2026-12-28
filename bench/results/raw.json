@@ -1,0 +1,3540 @@
+{
+  "header": {
+    "schema": 1,
+    "compiler": "emela 0.29.2+aa404b0",
+    "model": {
+      "name": "qwen2.5-coder:3b",
+      "digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+      "quantization": "Q4_K_M",
+      "ollama": "0.15.6"
+    },
+    "seed": 42,
+    "options": {
+      "temperature": 0,
+      "num_predict": 96,
+      "num_ctx": 8192
+    },
+    "modes": [
+      "bare",
+      "docs",
+      "brief",
+      "hint",
+      "card"
+    ],
+    "attempts": 2,
+    "tasks": [
+      "pack",
+      "frames",
+      "spans",
+      "clip",
+      "align",
+      "histogram",
+      "length_counts",
+      "regroup",
+      "distinct",
+      "representatives",
+      "ints",
+      "dynamic",
+      "serialize",
+      "dynamic_text",
+      "area",
+      "pixel",
+      "coords",
+      "transpose",
+      "scanline",
+      "read_cell",
+      "pack_distinct",
+      "windows_distinct",
+      "frames_count",
+      "ranges_for_list",
+      "count_reps",
+      "read_distinct",
+      "write_distinct",
+      "transpose_twice",
+      "transposed_pixel",
+      "pixel_batches"
+    ],
+    "task_digest": "ed611dbea1e7e73f684d1ada3ff5276c3332a49dae0d65bcd5b27dfeff885338",
+    "sources": {
+      "Data": {
+        "Pome.toml": "1f4cb580689d6b8aba2d5698a5fbf7856b28f951536ca9773bcc9a7d6795043c",
+        "src/json_lines.emel": "d2e37c86489ff8f1642b904991e30050f06b9416d8633c3f76fec3bdc8a43095",
+        "src/lib.emel": "49d05b453691ef9dbf14ba3f5353999286bc3fc86ef0e6bfc533c0e9d646b063"
+      },
+      "Grid": {
+        "Pome.toml": "0cd4a56c250e2d214ac13c31c461156b33cb181d6b37605cf279d82b1ee53f63",
+        "src/lib.emel": "f5375d9419d6ffc101a6dcffd9f5b77422f48e00ab039df4b9ab27f67b39c857"
+      }
+    },
+    "prompts": "d8be98ac6868db39288a4b880edd2f4aac6b547675616a8d7c028874ed0d7636"
+  },
+  "runs": [
+    {
+      "task": "pack",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "```python\nData.chunks(items, width)\n```",
+          "input": 439,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.chunks(items, width)",
+          "prompt_hash": "1f1c2a9ffb25635b58202711374dfb3cd0f3e2265ba6d6616402b12604e456a8"
+        }
+      ]
+    },
+    {
+      "task": "pack",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(items: List[Int], width: Int) -> List[List[Int]] {\n  chunks(items, width)\n}\n```",
+          "input": 1070,
+          "output": 30,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "d47402866bf5528b1080f459bc06d680da31b0831590608b02e50694fc167864"
+        },
+        {
+          "raw": "```emela\nfn answer(items: List[Int], width: Int) -> List[List[Int]] {\n  chunks(items, width)\n}\n```",
+          "input": 1136,
+          "output": 30,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "21681f64bcdd2a8ad982460aa0180f68f8ccf4eb6d8f8d6d0667f6bfc6a7586b"
+        }
+      ]
+    },
+    {
+      "task": "pack",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\nData.chunks(items, width)\n```",
+          "input": 412,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.chunks(items, width)",
+          "prompt_hash": "98dfe04d333d811248f3d98e852be402bf6658c025116ba53708c3476a0d0f40"
+        }
+      ]
+    },
+    {
+      "task": "pack",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(items: List[Int], width: Int) -> List[List[Int]] {\n    if width <= 0 then [] else Data.chunks(items, width)\n}\n```",
+          "input": 846,
+          "output": 39,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "bb8a222da297b1e75d19f2244ae43dea1d2b7d961a3867e451141c2b8d5b8715"
+        },
+        {
+          "raw": "```lean\nfn answer(items: List[Int], width: Int) -> List[List[Int]] {\n    if width <= 0 then [] else Data.chunks(items, width)\n}\n```",
+          "input": 923,
+          "output": 39,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "465107a9826e02cb5e5fa4977bf64318d53f5c668726256397671f7266bf7365"
+        }
+      ]
+    },
+    {
+      "task": "pack",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "```python\nList.map(List.take_while(lambda x: String.length(x) > width), items)\n```",
+          "input": 252,
+          "output": 22,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "7cee2bc7d8295af67606fd78c6c9bd5a4ced63d6a007cbe8005ee51801711a41"
+        },
+        {
+          "raw": "```python\nList.map(List.take_while(lambda x: String.length(x) > width), items)\n```",
+          "input": 312,
+          "output": 22,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "543356b8471ad226c4077b0134dacde67216527853c142654160514cbc19566d"
+        }
+      ]
+    },
+    {
+      "task": "frames",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "Data.windows(samples, width)",
+          "input": 444,
+          "output": 7,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.windows(samples, width)",
+          "prompt_hash": "e1a86d5aaae66076ea4342d70a56c1c3cdcb3cf21013ad8a7321604d2dbaf6e3"
+        }
+      ]
+    },
+    {
+      "task": "frames",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\nData.windows(samples, width)\n```",
+          "input": 417,
+          "output": 11,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.windows(samples, width)",
+          "prompt_hash": "48008c87ec852bfb18f7645bb7672ef078e5bd047c3b4fc03990fbc5cd78d95e"
+        }
+      ]
+    },
+    {
+      "task": "frames",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "```python\nList.map(samples, lambda x: samples[x:x+width])\n```",
+          "input": 257,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "afdae5708ecd864488825a7dbfceff66141e5af9588c50a45e7a850118f4400e"
+        },
+        {
+          "raw": "```python\nList.map(samples, lambda x: samples[x:x+width])\n```",
+          "input": 313,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "20e86c212d5280d725e617b96c8e13646aa93df0daa81b5911d8ce267e29cdf6"
+        }
+      ]
+    },
+    {
+      "task": "frames",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(samples: List[Int], width: Int) -> List[List[Int]] {\n    Data.chunks(samples, width)\n}\n```",
+          "input": 851,
+          "output": 31,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Data.chunks(samples, width)",
+          "prompt_hash": "e4d13341082816e1b25f71a47d53b4a3ac597bc482917c5fc89ecbffd4f4d60f"
+        },
+        {
+          "raw": "```lean\nfn answer(samples: List[Int], width: Int) -> List[List[Int]] {\n    Data.windows(samples, width)\n}\n```",
+          "input": 919,
+          "output": 30,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.windows(samples, width)",
+          "prompt_hash": "ffb1af197953647a937d6eded97509572406ceffb4a00ca359fe5bf406f205d1"
+        }
+      ]
+    },
+    {
+      "task": "frames",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(samples: List[Int], width: Int) -> List[List[Int]] = windows(samples, width)\n```",
+          "input": 1075,
+          "output": 28,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "cf4b09f0685c8f714b9fe9e02e750cb9a057fd3969bbc2427739f95f4d311733"
+        },
+        {
+          "raw": "```emela\nfn answer(samples: List[Int], width: Int) -> List[List[Int]] = windows(samples, width)\n```",
+          "input": 1141,
+          "output": 28,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "93aba38c496a1f0ac7e7ccdc4ea065b1f8f7c0905ec8f47372799328ba718f32"
+        }
+      ]
+    },
+    {
+      "task": "spans",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "Data.chunks(Data.chunk_ranges(total, step), 2).map { case (a, b) => (a, b - 1) }",
+          "input": 446,
+          "output": 32,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "5c0799e83d47e9b7ec5d5eadc7ae0fd1382658d62a16ec9d33141c38af51c0d1"
+        },
+        {
+          "raw": "Data.chunks(Data.chunk_ranges(total, step), 2).map { case (a, b) => (a, b - 1) }",
+          "input": 516,
+          "output": 32,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "7acf5d97d07724d7aaab54c818e624245bef2898c7f22c97330269aca9534861"
+        }
+      ]
+    },
+    {
+      "task": "spans",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(total: Int, step: Int) -> List[(Int, Int)] {\n  let start = 0;\n  let end = total - step;\n  let chunks = chunk_ranges(end + 1, step);\n  chunks.map(|(from, to)| (from, to))\n}\n```",
+          "input": 1077,
+          "output": 67,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "08b4a296f789fe8731f0786934fa81869fa2c1dc7950177c1c1e96a20eb06611"
+        },
+        {
+          "raw": "```emela\nfn answer(total: Int, step: Int) -> List[(Int, Int)] {\n  let start = 0;\n  let end = total - step;\n  let chunks = chunk_ranges(end + 1, step);\n  chunks.map(|(from, to)| (from, to))\n}\n```",
+          "input": 1182,
+          "output": 67,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "0a3ab8bdbf1dbdb2217bde8a2044f19e504937e07171b76429a0706e7e4c90d6"
+        }
+      ]
+    },
+    {
+      "task": "spans",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "Data.chunk_ranges(total, step)",
+          "input": 419,
+          "output": 8,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.chunk_ranges(total, step)",
+          "prompt_hash": "e4872c5b2526e6e32db7f04b5f91c08618cd05ca9d29e34d66c2652cfab059f5"
+        }
+      ]
+    },
+    {
+      "task": "spans",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn(answer, total, step)",
+          "input": 259,
+          "output": 11,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "8440e87092c90b59e05176f5dd9201d927438df1dee72af5734fc02e8be2ba93"
+        },
+        {
+          "raw": "Data.JsonLines.fn(answer, total, step)",
+          "input": 306,
+          "output": 11,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "3d074cea3dd1421b312610a62504b4dbf52c417a3579fdb839e6840ff959d442"
+        }
+      ]
+    },
+    {
+      "task": "spans",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(total: Int, step: Int) -> List[(Int, Int)] {\n    if total < 0 then\n        InvalidLength(total)\n    else\n        Data.chunks((total + step - 1) / step, step).map(|i| (i * step, min(i * step + step, total)))\n}\n```",
+          "input": 853,
+          "output": 75,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "1a282031d57ce3524e409400ca2107550f5bed96c61d331e589663e8ff7c3d68"
+        },
+        {
+          "raw": "```lean\nfn answer(total: Int, step: Int) -> List[(Int, Int)] {\n    if total < 0 then\n        InvalidLength(total)\n    else\n        Data.chunks((total + step - 1) / step, step).map(|i| (i * step, min(i * step + step, total)))\n}\n```",
+          "input": 966,
+          "output": 75,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "98922f9578652d325275aa22c1092f2e75046938168318a10bac65485e2231ca"
+        }
+      ]
+    },
+    {
+      "task": "clip",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(values: Array[Int], start: Int, stop: Int) -> Array[Int] {\n  values.slice_exact(start, stop)\n}\n```",
+          "input": 1080,
+          "output": 35,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Unknown or disallowed function values.slice_exact",
+          "prompt_hash": "18725499781233060d949f03ca00ede17543bc4425c512beb370f587be9af97a"
+        },
+        {
+          "raw": "```emela\nfn answer(values: Array[Int], start: Int, stop: Int) -> Array[Int] {\n  values[start..stop]\n}\n```",
+          "input": 1150,
+          "output": 33,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "c415f312b3519b0a2efbdeb986aea3aa7344320ebb21a64f7a5a96443b9fd5da"
+        }
+      ]
+    },
+    {
+      "task": "clip",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\nvalues.slice_exact(start, stop)\n```",
+          "input": 422,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Unknown or disallowed function values.slice_exact",
+          "prompt_hash": "37f24a4314b56de6998314008afea40bbe57227be2ed97ea61747ebf10348ea1"
+        },
+        {
+          "raw": "```python\nData.chunks(values, 1).last.drop(stop - start)\n```",
+          "input": 469,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "a459e29aac786769da604dff9c7988c7ab3bd38622499015e0a09972b11b2d73"
+        }
+      ]
+    },
+    {
+      "task": "clip",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "```scala\nvalues.slice_exact(start, stop)\n```",
+          "input": 449,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Unknown or disallowed function values.slice_exact",
+          "prompt_hash": "62b730301940395b5e3a5ab6377e26f2beb0f368a04a6387a35f8f1b24210187"
+        },
+        {
+          "raw": "```scala\nData.chunks(values, stop - start).head\n```",
+          "input": 496,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "ea325624f4e9b50d263cff8c47043dce07cdd4f51e881b15f677905a65171c08"
+        }
+      ]
+    },
+    {
+      "task": "clip",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(values: Array[Int], start: Int, stop: Int) -> Array[Int] = \n    Data.slice_exact(values, start, stop)\n```",
+          "input": 856,
+          "output": 36,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "bfda7dfdcef8e18b33489f00e5fdc2b869604a6cf6422559e665a3491051a8c2"
+        },
+        {
+          "raw": "```lean\nfn answer(values: Array[Int], start: Int, stop: Int) -> Array[Int] = \n    Data.slice_exact(values, max(0, min(start, Data.length(values))), min(stop, Data.length(values)))\n```",
+          "input": 930,
+          "output": 50,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "a2c777f32d9b278259d9b51b1b624dad3c75cfba7c923745bac396567c378d0b"
+        }
+      ]
+    },
+    {
+      "task": "clip",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "values[start:stop]",
+          "input": 262,
+          "output": 6,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "6d6b54f653fe948786bdd137e812b7211b9254e15a836f8acbf5e022dfa8a5d0"
+        },
+        {
+          "raw": "values[start:stop]",
+          "input": 306,
+          "output": 6,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "61c78ad00f19625ec686bc5024581b899b990acef3f4cf3d0e1fb5ee19a43554"
+        }
+      ]
+    },
+    {
+      "task": "align",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(ids: List[Int], scores: List[Int]) -> List[(Int, Int)] {\n    let len := List.length ids;\n    if len != List.length scores then\n        InvalidLength(len)\n    else\n        Data.zip_exact(ids, scores)\n}\n```",
+          "input": 845,
+          "output": 59,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "26e4548e251b715bec2c6a7a9b712b4cc4989fbd1d1dc7a61434fdeaa831475b"
+        },
+        {
+          "raw": "```lean\nfn answer(ids: List[Int], scores: List[Int]) -> List[(Int, Int)] {\n    let len := List.length ids;\n    if len != List.length scores then\n        InvalidLength(len)\n    else\n        Data.zip_exact(ids, scores)\n}\n```",
+          "input": 942,
+          "output": 59,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "4c00492f129143dd72a475fc62814b4303004eb6b72e248e8bc9cde9af8a7dd3"
+        }
+      ]
+    },
+    {
+      "task": "align",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "```python\nData.zip_exact(ids, scores)\n```",
+          "input": 438,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.zip_exact(ids, scores)",
+          "prompt_hash": "b964e53df05ee751c2f2af68017da678a479766d6b1c2cb050175c5ce86e73b1"
+        }
+      ]
+    },
+    {
+      "task": "align",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\nData.zip_exact(ids, scores)\n```",
+          "input": 411,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.zip_exact(ids, scores)",
+          "prompt_hash": "5dc8481891dfc06395edef128e34744c88bb74d875dcf20ca52b5fabbb1f7dad"
+        }
+      ]
+    },
+    {
+      "task": "align",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "```python\nList.zip(ids, scores)\n```",
+          "input": 251,
+          "output": 11,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Unknown or disallowed function List.zip",
+          "prompt_hash": "68b879421330e801b95d6abbb4a8f105797b848c91d7e5a3ce7e256f5996df49"
+        },
+        {
+          "raw": "```python\nMap.to_list(List.zip(ids, scores))\n```",
+          "input": 296,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Unknown or disallowed function List.zip",
+          "prompt_hash": "5bd9d09787dc588336d9bb69cd8741fde2528f136932687e70afa59cc4e1bc28"
+        }
+      ]
+    },
+    {
+      "task": "align",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(ids: List[Int], scores: List[Int]) -> List[(Int, Int)] {\n  if (List.length(ids) != List.length(scores)) {\n    throw LengthMismatch(List.length(ids))\n  }\n  let zipped = zip_exact(ids, scores)\n  zipped.map(fn((id, score)) { (id, score) })\n}\n```",
+          "input": 1069,
+          "output": 78,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "198412bd18de5c07edd058d73aa60211966e0c99281a445c456a4d86a79fa15d"
+        },
+        {
+          "raw": "```emela\nfn answer(ids: List[Int], scores: List[Int]) -> List[(Int, Int)] {\n  if (List.length(ids) != List.length(scores)) {\n    throw LengthMismatch(List.length(ids))\n  }\n  let zipped = zip_exact(ids, scores)\n  zipped.map(fn((id, score)) { (id, score) })\n}\n```",
+          "input": 1185,
+          "output": 78,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "e06977ccbe59a05d6be47fd0e6b2a3236a73152accbfd628ee1ad210283c03c9"
+        }
+      ]
+    },
+    {
+      "task": "histogram",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\nData.count_by(events, (lambda x: x))\n|> Map.to_list\n|> List.sort_by(lambda pair: pair[0])\n```",
+          "input": 467,
+          "output": 34,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "82ba3b369168ccd7b53f797f595cc689d2e9eca5ef69391959615ce8a8d8ba2f"
+        },
+        {
+          "raw": "```python\nData.counts(events)\n|> Map.to_list\n|> List.sort_by(lambda pair: pair[0])\n```",
+          "input": 539,
+          "output": 28,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "6c9dcc294a9418726ac7b43445acdca10ba36b853d261ccebbbfdc0530a15c65"
+        }
+      ]
+    },
+    {
+      "task": "histogram",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(events: List[Int]) -> List[(Int, Int)] {\n  counts(events).map(|(k, v)| (k, v))\n}\n```",
+          "input": 1076,
+          "output": 38,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "c2b9fd5c5e3bab8f12728b5f95af0f0ddee145676bb3bebb407f348f94d8720a"
+        },
+        {
+          "raw": "```emela\nfn answer(events: List[Int]) -> List[(Int, Int)] {\n  counts(events).map(|(k, v)| (k, v))\n}\n```",
+          "input": 1152,
+          "output": 38,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "2d8e66426cd723c11715a328cfea2ac60cc5d77e5ead1c7cc0f656712a1422b9"
+        }
+      ]
+    },
+    {
+      "task": "histogram",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "```python\nMap.to_list(Map.from_list(List.map((x, x), events))).sort_by(lambda (k, v): k)\n```",
+          "input": 258,
+          "output": 30,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "f76517210293d9330ddbb1271e33ca1fe63408b0056790b369e75817262f9e78"
+        },
+        {
+          "raw": "```python\nMap.to_list(Map.from_list(List.map((x, x), events))).sort_by(lambda (k, v): k)\n```",
+          "input": 326,
+          "output": 30,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "e0d7f56868a9cb87d9d0fd5ec907e49dd8d683c0e5a311ffab962c63fb920ee2"
+        }
+      ]
+    },
+    {
+      "task": "histogram",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "Map.to_list(Data.counts(events))",
+          "input": 418,
+          "output": 9,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Map.to_list(Data.counts(events))",
+          "prompt_hash": "77dea2b630900ee388eef3af37da64dbd904c37d95482b18529a70885af800c3"
+        }
+      ]
+    },
+    {
+      "task": "histogram",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(events: List[Int]) -> List[(Int, Int)] {\n    Map.to_list(Data.counts(events))\n}\n```",
+          "input": 843,
+          "output": 30,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Map.to_list(Data.counts(events))",
+          "prompt_hash": "d53b91f379286b639864bb94a080d423f0a37572bcbc3490e0ca2ce3927658fb"
+        }
+      ]
+    },
+    {
+      "task": "length_counts",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(labels: List[String]) -> List[(Int, Int)] {\n  counts(labels).map(|(label, count)| (String.length(label), count))\n}\n```",
+          "input": 1069,
+          "output": 40,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "ca67cbfaa68503695e06cca6974d0699c9f039fbeaee894504ccd3e590f939fb"
+        },
+        {
+          "raw": "```emela\nfn answer(labels: List[String]) -> List[(Int, Int)] {\n  counts(labels).map(|(label, count)| (String.length(label), count))\n}\n```",
+          "input": 1147,
+          "output": 40,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "d667cce5898c2e0a97119650630e82812aae74991ba5b7f590885555bb7c5565"
+        }
+      ]
+    },
+    {
+      "task": "length_counts",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "labels |> Data.counts |> Map.to_list",
+          "input": 411,
+          "output": 10,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "1ba33c577984d9c4bc528ad22b27f03ea36466cc425d19c75e9ea637702d2a69"
+        },
+        {
+          "raw": "labels |> List.map(String.length) |> Data.count_by(_) |> Map.to_list",
+          "input": 459,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "9d4efa2b4829ce0d63ab47b40b358fb9a74eb52674a5e51ee4047a040912584e"
+        }
+      ]
+    },
+    {
+      "task": "length_counts",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "```python\nMap.to_list(List.map((lambda x: (String.length(x), 1)), labels))\n```",
+          "input": 251,
+          "output": 24,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "bbfb744dda2e252336f6fa6979cd05232b54e8275894ac7bd95b91d022c2d762"
+        },
+        {
+          "raw": "```python\nList.map((lambda x: (String.length(x), 1)), labels)\n```",
+          "input": 313,
+          "output": 21,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "5b733bb5f3f5e9384c0c4cbad87a1431ac20c7cd62eaa155866f87fac0ad6fbc"
+        }
+      ]
+    },
+    {
+      "task": "length_counts",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\nData.count_by(String.length, labels)\n|> Map.to_list\n```",
+          "input": 460,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "a9e015837fdf00f4d538fa42073b6e32d9731078e52b00985f58e59c6ab18512"
+        },
+        {
+          "raw": "```python\nData.group_by(String.length, labels) |> Map.to_list\n```",
+          "input": 517,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "4b1fd2e1d42a2d5460fb9dd07ce53ada02f224b4b3e986d2e83bf80b9e7e568c"
+        }
+      ]
+    },
+    {
+      "task": "length_counts",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(labels: List[String]) -> List[(Int, Int)] {\n    Map.to_list(Data.count_by(labels, String.length))\n}\n```",
+          "input": 836,
+          "output": 33,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Map.to_list(Data.count_by(labels, String.length))",
+          "prompt_hash": "c695ce9bf75689b36d82fe9c042dcd82c17246ce815e3f0458e9d5dcec13423e"
+        }
+      ]
+    },
+    {
+      "task": "regroup",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(names: List[String]) -> List[(Int, List[String])] {\n  let grouped = Data.group_by(names, String.length);\n  Map.to_list(grouped)\n}\n```",
+          "input": 840,
+          "output": 41,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "15fe63cb4f62ff086e98ef2a32c51e520b1cfa36830657b4e202162d61dadb3a"
+        },
+        {
+          "raw": "```lean\nfn answer(names: List[String]) -> List[(Int, List[String])] {\n  let grouped = Data.group_by(names, String.length);\n  Map.to_list(grouped)\n}\n```",
+          "input": 919,
+          "output": 41,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "5b242504a863824ca91993bfc1b3221858e5b9b8776ea98dd99ca57d9c99734b"
+        }
+      ]
+    },
+    {
+      "task": "regroup",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "Map.to_list(List.zip_with(String.length, names))",
+          "input": 255,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Unknown or disallowed function List.zip_with",
+          "prompt_hash": "77e5f39c8c91c1897f3210715414bff388d27068709f2e33f895bf0264b072da"
+        },
+        {
+          "raw": "List.map(names, fn name -> {String.length(name), [name]} end) |> Map.to_list()",
+          "input": 302,
+          "output": 23,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "41315e09f470ac1e3d04e6a08d83a03c257d1561b49d69b36a54f968b54b867b"
+        }
+      ]
+    },
+    {
+      "task": "regroup",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(names: List[String]) -> List[(Int, List[String])] {\n  let chunks = Data.JsonLines.fn.chunks(names, String.length);\n  let counts = Data.JsonLines.fn.counts(chunks);\n  let result = Map.to_list(counts);\n  result\n}\n```",
+          "input": 1073,
+          "output": 64,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "6a353e6f5a70eb224b3bd80431e3ae459ea742f589edd428188aea3700c3633a"
+        },
+        {
+          "raw": "```emela\nfn answer(names: List[String]) -> List[(Int, List[String])] {\n  let chunks = Data.JsonLines.fn.chunks(names, String.length);\n  let counts = Map.to_list(Data.JsonLines.fn.counts(chunks));\n  counts\n}\n```",
+          "input": 1175,
+          "output": 57,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "b9cd28009c9755ab3e3b9f2af324cf7b3879ab1c85e27c4295d5dcd9ffe82244"
+        }
+      ]
+    },
+    {
+      "task": "regroup",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\nfn answer(names: List[String]) -> List[(Int, List[String])] {\n  let grouped = group_by(names, String.length);\n  let result = Map.to_list(grouped);\n  return result;\n}\n```",
+          "input": 464,
+          "output": 47,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "86af40d4119ffe96bd36775877507495db40b8612e3d40a16ff8d9d4f5329532"
+        },
+        {
+          "raw": "```python\nfn answer(names: List[String]) -> List[(Int, List[String])] {\n  let grouped = group_by(names, String.length);\n  return Map.to_list(grouped);\n}\n```",
+          "input": 549,
+          "output": 41,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "7edf7487a70b04f194d0b0ad5636d0c108222cb66fb4ce15eb227156aea5d76e"
+        }
+      ]
+    },
+    {
+      "task": "regroup",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "Map.to_list(Data.count_by(names, String.length))",
+          "input": 415,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[(Int, List[String])]`, found `List[(Int, Int)]`",
+          "code": "Map.to_list(Data.count_by(names, String.length))",
+          "prompt_hash": "d98c49f5276128aad8c3b74565bc0af2444bb099e839afb7ffc56fbd745eedb5"
+        },
+        {
+          "raw": "Map.to_list(Data.count_by(names, String.length))",
+          "input": 481,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `List[(Int, List[String])]`, found `List[(Int, Int)]`",
+          "code": "Map.to_list(Data.count_by(names, String.length))",
+          "prompt_hash": "a7c815f7597fdf7091dc18379060b4058359a27e910464f6c33b63e5d52b5311"
+        }
+      ]
+    },
+    {
+      "task": "distinct",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(ids: List[Int]) -> List[Int] = unique ids\n```",
+          "input": 824,
+          "output": 20,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "4748400326ac185251691452fd9ff502db6b4c1f42d3454e3b5c20d2401d383a"
+        },
+        {
+          "raw": "```lean\nfn answer(ids: List[Int]) -> List[Int] = filter (fn id -> not (exists id' in ids where id' != id)) ids\n```",
+          "input": 882,
+          "output": 37,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "fcbe8fe230f0eac75c3718ba578f0038435044c913f6ef1828afe390c05fcd25"
+        }
+      ]
+    },
+    {
+      "task": "distinct",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "Data.unique(ids)",
+          "input": 399,
+          "output": 5,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.unique(ids)",
+          "prompt_hash": "7ff403d260928181637d700fb4310f3ca9159ea6eacc800f06a03be81f77ebd9"
+        }
+      ]
+    },
+    {
+      "task": "distinct",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "```python\nList.filter((id, idx) => Map.get(id, idx) === None)(Map.to_list(Map.from(ids, (id, _) => (id, 0))))\n```",
+          "input": 239,
+          "output": 40,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "5e8992738302ec586e30e7042a47edee82ec2c5a7e1fd0fb5a3d6c3219c8d323"
+        },
+        {
+          "raw": "```python\nList.filter((id, idx) => Map.get(id, idx) === None)(Map.to_list(Map.from(ids, (id, _) => (id, 0))))\n```",
+          "input": 317,
+          "output": 40,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "681cd801c3c224d1ba7ee1e7886bf14849befbd58b2f236875dfb2aa8a71a303"
+        }
+      ]
+    },
+    {
+      "task": "distinct",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "Data.unique(ids)",
+          "input": 448,
+          "output": 5,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.unique(ids)",
+          "prompt_hash": "f20736cec9e76f7b1ca61a79c5277af6afdaae4e1ca2e12284673ae9579fb240"
+        }
+      ]
+    },
+    {
+      "task": "distinct",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nunique(ids)\n```",
+          "input": 1057,
+          "output": 9,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "741096fa147f7fd2f7fad3a866d36ff130c9061f7183ef1a2d7ca47928e68571"
+        },
+        {
+          "raw": "```emela\nunique(ids)\n```",
+          "input": 1102,
+          "output": 9,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "b7915f89fd70e4f8d00ede22e8f06cb0b88ccf8a126c8c1bf40121d0c074d95b"
+        }
+      ]
+    },
+    {
+      "task": "representatives",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(words: List[String]) -> List[String] {\n    Data.counts(words).map_values(String.length).keys.sort().map(Map.get(Data.count_by(words, String.length), _))\n}\n```",
+          "input": 825,
+          "output": 45,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "ad0272a5f45abb62de51d769eeed6c7edab9f3146a09b6e04ebd67f373bbe819"
+        },
+        {
+          "raw": "```lean\nfn answer(words: List[String]) -> List[String] {\n    Data.counts(words).map_values(String.length).keys.sort().map(Map.get(Data.group_by(words, String.length), _))\n}\n```",
+          "input": 906,
+          "output": 45,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "0c7e674e129c3b03db533c9da009a36a3eb3bd67517740f07c177ea126038d78"
+        }
+      ]
+    },
+    {
+      "task": "representatives",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\nData.unique_by(words, String.length)\n```",
+          "input": 449,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.unique_by(words, String.length)",
+          "prompt_hash": "82da2deb8930916925662c88b8465d6423740920d64cd486658090c83a220a33"
+        }
+      ]
+    },
+    {
+      "task": "representatives",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(words: List[String]) -> List[String] = unique_by(words, String.length)\n```",
+          "input": 1058,
+          "output": 25,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "8138650863addeb941c4d09fbd4885bf13738f79ce56b4d8d535bf772505e36f"
+        },
+        {
+          "raw": "```emela\nfn answer(words: List[String]) -> List[String] = unique_by(words, String.length)\n```",
+          "input": 1121,
+          "output": 25,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "85786ecf831024690d2e648bbf4ecd65b679221648347addc7238e039ea0c4bb"
+        }
+      ]
+    },
+    {
+      "task": "representatives",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "```String.length(String.join(\"\", Map.to_list(Map.filter(fn(x) -> String.length(x) > 0, words))))\n```",
+          "input": 240,
+          "output": 27,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "9b6d9ab6dd8153d0cc453a1e0f6774aaafc86ea238105ed949a71a6200433519"
+        },
+        {
+          "raw": "```String.length(String.join(\"\", Map.to_list(Map.filter(fn(x) -> String.length(x) > 0, words))))\n```",
+          "input": 305,
+          "output": 27,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "80d97f1b12db075e8702bfa5fb6032bd3903a66ee7a8b34e5df06d11d7ae2828"
+        }
+      ]
+    },
+    {
+      "task": "representatives",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "```python\nData.group_by(words, String.length).values()\n```",
+          "input": 400,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "9ad4cb16483cd8ad700f90c141ec4e5aa3b3e8986d215b613c5a757026ca10f0"
+        },
+        {
+          "raw": "```python\nData.counts(Data.unique(words)).keys()\n```",
+          "input": 451,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "157c0946c58f855d53dd5407fbf390bb2ba5da5c665081cc47cdfe1f6858226c"
+        }
+      ]
+    },
+    {
+      "task": "ints",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "```python\ndef answer(body: String) -> List[Int]:\n    return Data.JsonLines.decode(body).map(String.length).filter(lambda x: x == 0 or x > 0).map(int)\n```",
+          "input": 368,
+          "output": 44,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "dc983aff5cf5d52c761e03791f97274b3b576a5c5dce4f3bc678ed77d7f37c4e"
+        },
+        {
+          "raw": "```python\ndef answer(body: String) -> List[Int]:\n    return Data.JsonLines.decode(body).filter(lambda x: x == 0 or x > 0).map(int)\n```",
+          "input": 450,
+          "output": 40,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "198d99f397aeb19bf50ac437d42ae32ca4fd785e4e8a3d59ead3fe00878c18c8"
+        }
+      ]
+    },
+    {
+      "task": "ints",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(body: String) -> List[Int] {\n  JsonLines.decode[Int](body)\n}\n```",
+          "input": 571,
+          "output": 26,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "403b994de3a8b7366679bd778820ade0897179ce826508108d7996e29ab22d9f"
+        },
+        {
+          "raw": "```emela\nfn answer(body: String) -> List[Int] {\n  JsonLines.decode[Int](body).filter_map(|x| if x.is_int() then Some(x as Int) else None)\n}\n```",
+          "input": 635,
+          "output": 45,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "451b0a55f38b2627a9dedbd0eceefb9ce951a724a0bf35cb20e26335408284cd"
+        }
+      ]
+    },
+    {
+      "task": "ints",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn(body, fn lines ->\n  case Map.to_list(lines) do\n    [{_, \"Int\"}, {_, i, v}] when is_integer(v) -> [i]\n    _ -> []\n  end\nend)",
+          "input": 237,
+          "output": 49,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "b17ce4f0782eeb3adfd5378aca2b5a1702f6ed0a8c1826356717c4544b6615f8"
+        },
+        {
+          "raw": "Data.JsonLines.fn(body, fn lines ->\n  case Map.to_list(lines) do\n    [{_, \"Int\"}, {i, v}] when is_integer(v) -> [i]\n    _ -> []\n  end\nend)",
+          "input": 324,
+          "output": 48,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "9e25defffb86a6fef5c5c870fde213b93d8930bc06e5f5cbb43e13d9103e5923"
+        }
+      ]
+    },
+    {
+      "task": "ints",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\nData.JsonLines.decode[String](body).map(String.length)\n```",
+          "input": 343,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "3072be29236c5c938d1548cfe2f748c3f18b9ea0194e666de70fbaf9acb1f9d6"
+        },
+        {
+          "raw": "```python\nData.JsonLines.decode[Int](body).map(String.length)\n```",
+          "input": 398,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "b2666df5cdcfb6da87288e8cc258ef949a0eb640d674161c4f25107530d55e61"
+        }
+      ]
+    },
+    {
+      "task": "ints",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(body: String): List[Int] := \n  let lines := Data.JsonLines.decode body;\n  if lines.is_empty then [] else\n    match lines.head with\n      | Some (JsonLines.LineError _) => []\n      | Some (JsonLines.LineSuccess x) =>\n        match JsonLines.to_string [x] with\n          | \"null\\n\" => []\n          | _ => List.map String.length lines\n```",
+          "input": 617,
+          "output": 92,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "214d5da5e95b48f4d652d9ff897047a0cc6e793b3af48170621daa057f99a870"
+        },
+        {
+          "raw": "```lean\nfn answer(body: String): List[Int] := \n  let lines := Data.JsonLines.decode body;\n  if lines.is_empty then [] else\n    match lines.head with\n      | Some (JsonLines.LineError _) => []\n      | Some (JsonLines.LineSuccess x) =>\n        match JsonLines.to_string [x] with\n          | \"null\\n\" => []\n          | _ => List.map String.length lines\n```",
+          "input": 747,
+          "output": 92,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "5d32cb6132cc137362008219dab7a81d1181e364f444f7d76bdeddf3558dd567"
+        }
+      ]
+    },
+    {
+      "task": "dynamic",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "payload |> JsonLines.parse",
+          "input": 334,
+          "output": 6,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "389e3f20b2b16e73caf467d48cf3bee1de041aead4e28a2a7073dc4d9600cd97"
+        },
+        {
+          "raw": "payload |> JsonLines.parse |> List.map(JsonLines.decode)",
+          "input": 378,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "0c9f338369c99e7b01352ce66215e94470a088d1455c821b04c80765e14d7245"
+        }
+      ]
+    },
+    {
+      "task": "dynamic",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "payload |> String.split(\"\\n\") |> List.map(fn row -> Data.JsonLines.parse(row) end)",
+          "input": 359,
+          "output": 22,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "91f2cc62d97821568b712ef312a3f55ee54a7c9ad6a53ae110edb14763c7690f"
+        },
+        {
+          "raw": "payload |> String.split(\"\\n\") |> List.map(fn row -> Data.JsonLines.parse(row) end)",
+          "input": 419,
+          "output": 22,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "545ba7f33ee9838ab88595c991544292e441b0cbe638603ce4252a0a55e546af"
+        }
+      ]
+    },
+    {
+      "task": "dynamic",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "payload.split(\"\\n\").map(String.length).map(JsonLines.fn)",
+          "input": 562,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "280b558663fd0efad0a905ba776bb0225afdcc7502c1fc3fca0f81156a59ba07"
+        },
+        {
+          "raw": "payload.split(\"\\n\").map(String.length).map(JsonLines.fn(payload))",
+          "input": 615,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "aee91d53b6246b0106f314721f5b44ca1f3e16b8a3a7499bc5c278c46619562a"
+        }
+      ]
+    },
+    {
+      "task": "dynamic",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn(payload, fn => fn.split(\"\\n\").map(String.length).map(fn => Data.JsonLines.fn(fn)))",
+          "input": 228,
+          "output": 27,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "91ee18a47eaf0d36cdef89e979dc861a9f8ecb0e90b1403ddcd8b2d1c622fad0"
+        },
+        {
+          "raw": "Data.JsonLines.fn(payload, fn => fn.split(\"\\n\").map(String.length).map(Data.JsonLines.fn))",
+          "input": 293,
+          "output": 24,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "a735bcf6333a9def239b0753479878944645d652f1a0787f0644b6b568d0a3ab"
+        }
+      ]
+    },
+    {
+      "task": "dynamic",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```python\nfn answer(payload: String) -> List[Dynamic] = JsonLines.parse(payload)\n```",
+          "input": 608,
+          "output": 22,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "43ab653f72365a1941f0ef7d5faae27f96087b77ef0286e030c69bd226bf803f"
+        },
+        {
+          "raw": "```python\nfn answer(payload: String) -> List[Dynamic] = JsonLines.parse(payload)\n```",
+          "input": 668,
+          "output": 22,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "c8e74501745af3c07ad01baed0d9ab862f473e765cad966948ff7c4871222128"
+        }
+      ]
+    },
+    {
+      "task": "serialize",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn(List.map(String.length, Map.to_list(Map.from_list(enumerate(scores)))))",
+          "input": 242,
+          "output": 21,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "4086998a2054ef8291ceb5b9c42dfc0104098afd435cbcf0add808eed732acf1"
+        },
+        {
+          "raw": "Data.JsonLines.fn(List.map(String.length, Map.to_list(Map.from_list(enumerate(scores)))))",
+          "input": 299,
+          "output": 21,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "4dc9378f2fec55f72a72d886611ac7290e7291d5e9fe4f959e37bc5e5c4d866d"
+        }
+      ]
+    },
+    {
+      "task": "serialize",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "JsonLines.fn.to_string(List.map(scores, fn x => JsonLines.fn.encode(x)))",
+          "input": 576,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "f45db07a92908ae59a8c57fb770a6197c3b597efe5dc600737539f2698cf8d4b"
+        },
+        {
+          "raw": "JsonLines.fn.to_string(List.map(scores, fn x => JsonLines.fn.encode(x)))",
+          "input": 633,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "fd091c8ad8f11586b6f7219cba698f44c690e266a92188e48018c6005237bebd"
+        }
+      ]
+    },
+    {
+      "task": "serialize",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "```jsonlines.encode(scores)\n```",
+          "input": 373,
+          "output": 8,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "afe974ca7b10523e2842f2443546a11b361947470f8d216f35107b8a963e862f"
+        },
+        {
+          "raw": "```jsonlines.to_string([String.length(String.of_int(score)) for score in scores])\n```",
+          "input": 419,
+          "output": 20,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "f367c51c516b0dc443627edafbeaf9038c25b52afaa26c62d04678654ad5c122"
+        }
+      ]
+    },
+    {
+      "task": "serialize",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```jsonlines\nencode(scores)\n```",
+          "input": 348,
+          "output": 9,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "6a12b5edda5260f4797dc5edd8ec140b30a5132af9a28f80ecc3566fcc08a2a7"
+        },
+        {
+          "raw": "```jsonlines\nData.JsonLines.encode(scores)\n```",
+          "input": 393,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "4285e7317cd470231822594ed5279430f08369480a23a011deb4bec5b956d032"
+        }
+      ]
+    },
+    {
+      "task": "serialize",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(scores: List[Int]) -> String = JsonLines.encode(scores)\n```",
+          "input": 622,
+          "output": 20,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "68de4cbc2a0fab4f61d6b2470a172da88967ca9847a7b90e0864de94b7c57d3f"
+        },
+        {
+          "raw": "```lean\nfn answer(scores: List[Int]) -> String = JsonLines.encode(scores)\n```",
+          "input": 680,
+          "output": 20,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "995b7586c546a80b346affa32e68c747b87e71f9008adef636f21caae3b9b66e"
+        }
+      ]
+    },
+    {
+      "task": "dynamic_text",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "String.join(\"\\n\", List.map(Data.JsonLines.encode, values))",
+          "input": 367,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "8e6f58895513a714a839a677ead1789371b2cba46fbbe4f81c6f6362efa3be5e"
+        },
+        {
+          "raw": "String.join(\"\\n\", List.map(Data.JsonLines.encode, values))",
+          "input": 420,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "715a72d42843cf57f7cf7a9ce1aefbe0e61e0fa4a7b68ec4ab4b7dfe2832ef9f"
+        }
+      ]
+    },
+    {
+      "task": "dynamic_text",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn(values, lambda x: f\"{x}\\n\")",
+          "input": 236,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "a7dae7c7df13473259946549761e4298b897bed9fd596aa04ec83af1ca6d5d6f"
+        },
+        {
+          "raw": "Data.JsonLines.fn(values, lambda x: f\"{String.length(x)}\\n\" if String.length(x) > 0 else \"\")",
+          "input": 290,
+          "output": 29,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "124d9561fdb22b4d3eb723a44e5a92ebb82d27e8fe22e081623ec40f5d2af5bf"
+        }
+      ]
+    },
+    {
+      "task": "dynamic_text",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "String.join(\"\\n\", values.map(Data.JsonLines.encode))",
+          "input": 342,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "735fd79cf36da3eb0cfb4e4731b43b8fc5cec23f520d1490b9b8209de7640808"
+        },
+        {
+          "raw": "String.join(\"\\n\", List.map(Data.JsonLines.encode, values))",
+          "input": 393,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "27257033932be306cb46f517dbf9d7cca08d00b44553bd6adff71b96e887e4fb"
+        }
+      ]
+    },
+    {
+      "task": "dynamic_text",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "String.join(values.map(String.to_string), \"\\n\")",
+          "input": 570,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "8418f29684f2e249ae52d5318465633cc15c6a604b17ae92172673c23d73d25c"
+        },
+        {
+          "raw": "String.join(values.map(String.to_string), \"\\n\")",
+          "input": 620,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "2f06362cada7e2b82395a2e4288aeebec1144f114867eff7bf92355717c7b209"
+        }
+      ]
+    },
+    {
+      "task": "dynamic_text",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(values: List[Dynamic]): String = \n  values.map(String.length).map(\\n -> \"\\n\" ++ n.toString()).join(\"\")\n```",
+          "input": 616,
+          "output": 35,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "d9a0688601eec10fcbb55b48ac6f5b6c5009c144d249b9f5b1ca4187680f3cd9"
+        },
+        {
+          "raw": "```lean\nfn answer(values: List[Dynamic]): String = \n  values.map(String.length).map(\\n -> \"\\n\" ++ n.toString()).join(\"\")\n```",
+          "input": 689,
+          "output": 35,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "71a81d0c1f406becbbedc722c00d52aec7cc8143c1bd1f538acf2e2093924b10"
+        }
+      ]
+    },
+    {
+      "task": "area",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```scala\nData.JsonLines.fn(List.length(Grid.size(height, width)))\n```",
+          "input": 446,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "b3ff04ea09a0676172ccaac090070eda9fa3b4f3b6dd3d341ff963a5ec37cfcf"
+        },
+        {
+          "raw": "```scala\nData.JsonLines.fn(List.length(Grid.size(height, width)))\n```",
+          "input": 499,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "683b1d89935dac4c4b211c8319559e381fc8d047aee7e06f698ee44680508b6f"
+        }
+      ]
+    },
+    {
+      "task": "area",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(height: Int, width: Int) -> Int = Grid.size(height, width)\n```",
+          "input": 952,
+          "output": 24,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "9e5f61492d769704f1d211698c8d99037ca65eda881f4dcf05189721fabcbd23"
+        },
+        {
+          "raw": "```lean\nfn answer(height: Int, width: Int) -> Int = if height < 0 || width < 0 then 0 else Grid.size(height, width)\n```",
+          "input": 1014,
+          "output": 38,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "e50beff3db6380237fd8fd7175a6f5643620531b766bbbf471a9d69f83c02e16"
+        }
+      ]
+    },
+    {
+      "task": "area",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn(height * width)",
+          "input": 482,
+          "output": 9,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "e068673e813024c7b82ff2a5f5e0614b00958dfe8257ce9a0acb518f88f0303e"
+        },
+        {
+          "raw": "Data.JsonLines.fn(max(0, height * width))",
+          "input": 529,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "5c5c24fa92e4ff7c1b7b884580d2619f4156fc73613c3d1ac8f43427c30cb5d1"
+        }
+      ]
+    },
+    {
+      "task": "area",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(height: Int, width: Int) -> Int = size(height, width)\n```",
+          "input": 775,
+          "output": 24,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "f8bb0ac0a6e1cb4f66f5a3bad3101b3f993c620060f6b11f39cc8e57ef06afde"
+        },
+        {
+          "raw": "```emela\nfn answer(height: Int, width: Int) -> Int = if height < 0 || width < 0 then raise InvalidShape(height, width) else size(height, width)\n```",
+          "input": 837,
+          "output": 43,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "afcd50c2a79442c30c29bcbc0a74564e65e6d56b30e42c11fc3596b0dd85760c"
+        }
+      ]
+    },
+    {
+      "task": "area",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn(height * width)",
+          "input": 246,
+          "output": 9,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "40cdcb145ba2886830a5eea134bf310d63a03a2d37c8f1ade3dd33db1bb9c5d9"
+        },
+        {
+          "raw": "Data.JsonLines.fn(height * width)",
+          "input": 293,
+          "output": 9,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "d30152b972d554f6fc84a00db4dcf3bf45fcfd49f38647020ac6fb0c5428cd61"
+        }
+      ]
+    },
+    {
+      "task": "pixel",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn(width * height + y * width + x)",
+          "input": 498,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "a11bc65fecb212a0b496dbf46f2b9a0eeb988ea9c01dad8fc84d93217746dacb"
+        },
+        {
+          "raw": "Data.JsonLines.fn(width * height + y * width + x)",
+          "input": 551,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "b82c67e304607edab702dc101b9df067cf15cba2a2d73275261f16191749c9f5"
+        }
+      ]
+    },
+    {
+      "task": "pixel",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```scala\nGrid.offset(height, width, y, x)\n```",
+          "input": 462,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Grid.offset(height, width, y, x)",
+          "prompt_hash": "dcedbf844ecd76dc5daaff69febe07760cb1778ce2750cd2230e4eb5c308b1eb"
+        }
+      ]
+    },
+    {
+      "task": "pixel",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nGrid.offset(height, width, y, x)\n```",
+          "input": 968,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Grid.offset(height, width, y, x)",
+          "prompt_hash": "0ea60677523b3917b6ceb09cd7bc02d08a3ed1df6aa47178c03df3622336d636"
+        }
+      ]
+    },
+    {
+      "task": "pixel",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn { |width, height, x, y| width * y + x }",
+          "input": 262,
+          "output": 21,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "7aa05b5d541f077a4ef6e2d1c8bf2848f71c63b33c81b175cf53a6031d39ee65"
+        },
+        {
+          "raw": "Data.JsonLines.fn { |width, height, x, y| width * (height - 1) + x }",
+          "input": 321,
+          "output": 26,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "30c539fd3987206b784c9de71caf72cffff1a3c826232b42199f49b30b9dee23"
+        }
+      ]
+    },
+    {
+      "task": "pixel",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(width: Int, height: Int, x: Int, y: Int) -> Int = offset(height, width, y, x)\n```",
+          "input": 791,
+          "output": 36,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "4034cd37635b7df6cf178df3d6ce6937f4f72e432c05a253165e3f9a0e328702"
+        },
+        {
+          "raw": "```emela\nfn answer(width: Int, height: Int, x: Int, y: Int) -> Int = offset(height, width, y, x)\n```",
+          "input": 865,
+          "output": 36,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "3b0c4377d0bf52f96feee77087923e77d89bcc86ce921ecce9e2f4d866be58d8"
+        }
+      ]
+    },
+    {
+      "task": "coords",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(width: Int, height: Int, i: Int) -> (Int, Int) = Grid.position(height, width, i)\n```",
+          "input": 961,
+          "output": 34,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "1ea15f36b02547152f5651b19e694bcc350220b59c8df3de3fe67862d09121c3"
+        },
+        {
+          "raw": "```lean\nfn answer(width: Int, height: Int, i: Int) -> (Int, Int) = Grid.position(height, width, i)\n```",
+          "input": 1033,
+          "output": 34,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "2e961a60701ae65f694d6cd8284b659fe10f06a3b51526e1a0b1f2587618e3d4"
+        }
+      ]
+    },
+    {
+      "task": "coords",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(width: Int, height: Int, i: Int) -> (Int, Int) = position(height, width, i)\n```",
+          "input": 784,
+          "output": 34,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "122e8f6d2f67e5e852d219e18374646cde4ae1f031b655500969860b0bbe5d25"
+        },
+        {
+          "raw": "```emela\nfn answer(width: Int, height: Int, i: Int) -> (Int, Int) = position(height, width, i)\n```",
+          "input": 856,
+          "output": 34,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "396870ff9de1840c50503bbd776750846fadd1b1e6423c06351a8c8c45604c07"
+        }
+      ]
+    },
+    {
+      "task": "coords",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "```python\ndef answer(width, height, i):\n    return (i // width, i % width)\n```",
+          "input": 255,
+          "output": 24,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "8668e3dd245cc8db919179e71213f6ab0732ab89b15f51ff1705267828c1751d"
+        },
+        {
+          "raw": "```python\ndef answer(width, height, i):\n    return (i // width, i % width)\n```",
+          "input": 317,
+          "output": 24,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "82a075048457725d028230adf95699fe9a48a7b4dcd31999a54cf42afacd06a6"
+        }
+      ]
+    },
+    {
+      "task": "coords",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```scala\ndef answer(width: Int, height: Int, i: Int): (Int, Int) = {\n  val row = Grid.offset(height, width, i / width, i % width)\n  val col = i % width\n  (row, col)\n}\n```",
+          "input": 455,
+          "output": 59,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "32c58a6ac7a53814af1ed7b0be3681f13147bd1ab8f84ced433b9b4269aa9137"
+        },
+        {
+          "raw": "```scala\ndef answer(width: Int, height: Int, i: Int): (Int, Int) = {\n  val row = Grid.offset(height, width, i / width, i % width)\n  val col = i % width\n  (row, col)\n}\n```",
+          "input": 552,
+          "output": 59,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "47d7149b708c7f61435bd6f0032440b1de86b7e8f8addac49015714b597941f3"
+        }
+      ]
+    },
+    {
+      "task": "coords",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "```python\ndef answer(width: Int, height: Int, i: Int) -> (Int, Int):\n    return Grid.position(height, width, i)\n```",
+          "input": 491,
+          "output": 35,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "6d199c2858dfb581c8f195bb61b77e9b3608307990eecb0f9841749b5e5cb982"
+        },
+        {
+          "raw": "```python\ndef answer(width: Int, height: Int, i: Int) -> (Int, Int):\n    return Grid.position(height, width, i)\n```",
+          "input": 564,
+          "output": 35,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "84e9df13e3b30c913a32e9807b28ae2ccca32d4382c478b533e6e006b3635eec"
+        }
+      ]
+    },
+    {
+      "task": "transpose",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "```python\nData.JsonLines.fn(source).map(lambda x: (x // width) * width + (width - 1 - x % width))\n```",
+          "input": 246,
+          "output": 33,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "e8113bf2dc53527065ab640e0c39df465fd5becf0684457f33d83284f62a8356"
+        },
+        {
+          "raw": "```python\nData.JsonLines.fn(source).map(lambda x: (x // width) * width + (width - 1 - x % width))\n```",
+          "input": 317,
+          "output": 33,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "6d4d9c6264ed21b2c4f4ffe32e542b5d95ec6072d97903f75ac470d699518df7"
+        }
+      ]
+    },
+    {
+      "task": "transpose",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "```python\nsource // width + source % width * height\n```",
+          "input": 482,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "922fdb0498f91499bcd791f3bf3f4cdeb584ee8041dd8a5e7dcb2ab788df2c7e"
+        },
+        {
+          "raw": "```python\nsource // width + source % width * height\n```",
+          "input": 535,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "fce0dbd4cbf201e4840d93ff276899bc90f03492535ba03961c60cb0371456f3"
+        }
+      ]
+    },
+    {
+      "task": "transpose",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(height: Int, width: Int, source: Int) -> Int = Grid.offset(width, height, source % width, source / width)\n```",
+          "input": 952,
+          "output": 36,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "730f8e7e2b3a19f7cb6dd84d0861fcbfda4b201019a6328312d60d209e78cb4c"
+        },
+        {
+          "raw": "```lean\nfn answer(height: Int, width: Int, source: Int) -> Int = Grid.offset(width, height, source % width, source / height)\n```",
+          "input": 1026,
+          "output": 36,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "6a5013d6d31d956b1d1b1169c2a758635eae072fd5aae8e893ef6ffeab32f408"
+        }
+      ]
+    },
+    {
+      "task": "transpose",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(height: Int, width: Int, source: Int) -> Int = transpose_index(width, height, source)\n```",
+          "input": 775,
+          "output": 31,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "9d5bd6c4dcdc4a5e6cf4e68b8afbdd2dfd9daff2e51680b8ba28c78bbb20cf7d"
+        },
+        {
+          "raw": "```emela\nfn answer(height: Int, width: Int, source: Int) -> Int = transpose_index(width, height, source)\n```",
+          "input": 844,
+          "output": 31,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "e9a25f7cc87fc246da7fbd4fe5d90bf72d26fc1e28e3dd4a148bfef9b5b4a13e"
+        }
+      ]
+    },
+    {
+      "task": "transpose",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```scala\nGrid.offset(height, width, source / width, source % width)\n```",
+          "input": 446,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "6a84ee01541cd9e82669009a77f7862c1b7318851ea5f3eacfc296179498bf1d"
+        },
+        {
+          "raw": "```scala\nGrid.transpose_index(width, height, source)\n```",
+          "input": 503,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Grid.transpose_index(width, height, source)",
+          "prompt_hash": "c52ccaafabbf9bfc43186f17e4a43594c0f3411f60e18031863511a413217279"
+        }
+      ]
+    },
+    {
+      "task": "scanline",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "Grid.row_range(h, w, y).start + Grid.offset(w, h, y, 0)",
+          "input": 497,
+          "output": 23,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "f12814afaae1157867bf612697c9ae30cdfaf353f9cda87831b13089442cafe2"
+        },
+        {
+          "raw": "Grid.row_range(h, w, y).start + Grid.offset(w, h, y, 0)",
+          "input": 558,
+          "output": 23,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "698e600a8c1abd8fbd0c9a3308a230bb1c3b3d7e551daac457a70ac532d9c750"
+        }
+      ]
+    },
+    {
+      "task": "scanline",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(h: Int, w: Int, y: Int) -> (Int, Int) = Grid.offset(w, h, y, 0)\n```",
+          "input": 967,
+          "output": 37,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "3ee73179b843db367ba035aadaf18d13ea8d899daff30d346670d1785bd10e9f"
+        },
+        {
+          "raw": "```lean\nfn answer(h: Int, w: Int, y: Int) -> (Int, Int) = Grid.offset(w, h, y, 0)\n```",
+          "input": 1042,
+          "output": 37,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "1bc08a4b1a7d27ed44801081bebbb7b898c71d6cbfd7a5e63e72edc2667824c1"
+        }
+      ]
+    },
+    {
+      "task": "scanline",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\ndef answer(h: int, w: int, y: int) -> (int, int):\n    return Grid.offset(h, w, y, 0), Grid.offset(h, w, y + 1, 0)\n```",
+          "input": 461,
+          "output": 52,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "310bc90cb46e5761047ba780b41a52d133edfbabf760bf870962291ca87c3b62"
+        },
+        {
+          "raw": "```python\ndef answer(h: int, w: int, y: int) -> (int, int):\n    return Grid.offset(h, w, y, 0), Grid.offset(h, w, y + 1, 0)\n```",
+          "input": 551,
+          "output": 52,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "d26b98725db4b804dcdaccbac38c51402d1ae164b3f61b0077a797f472a035eb"
+        }
+      ]
+    },
+    {
+      "task": "scanline",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(h: Int, w: Int, y: Int) -> (Int, Int) = row_range(h, w, y)\n```",
+          "input": 790,
+          "output": 35,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "3eea60e8da092670c8f283a18ff572ed1b664a4e2467c782bde10218f41be58e"
+        },
+        {
+          "raw": "```emela\nfn answer(h: Int, w: Int, y: Int) -> (Int, Int) = row_range(h, w, y)\n```",
+          "input": 863,
+          "output": 35,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "ba614372f5ad42d6622e51f8335a4378edb796450c098236da63956b3943740e"
+        }
+      ]
+    },
+    {
+      "task": "scanline",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "String.length(String.join(\"\", List.map(fn(x) => String.join(\"\", List.map(fn(y) => \"x\", List.range(0, w))), List.range(0, h)))) - 1",
+          "input": 261,
+          "output": 41,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "5581148b28085f23eab627062946b1088dbd1d8036a9add66e619c267403718c"
+        },
+        {
+          "raw": "String.length(String.join(\"\", List.map(fn(x) => String.join(\"\", List.map(fn(y) => \"x\", List.range(0, w))), List.range(0, h)))) - 1",
+          "input": 340,
+          "output": 41,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "a6dddb95586c5ae4b3b339b869fa02d3186e5d3e53ad5db757fd24ee83e87dd2"
+        }
+      ]
+    },
+    {
+      "task": "read_cell",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn(buffer, width * height, x, y).fn(0, 0, width).fn(x, y)",
+          "input": 286,
+          "output": 29,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "1d4e999e97047138631fd5c9e8775dc56c7d0694f876b1982aebb9a7248ee9b8"
+        },
+        {
+          "raw": "Data.JsonLines.fn(buffer, width * height, x, y).fn(0, 0, width).fn(x, y)",
+          "input": 353,
+          "output": 29,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "1d6891b18e6f14731ec79e95ebbecf709721dabe44d7bd97139c0fa341ea683a"
+        }
+      ]
+    },
+    {
+      "task": "read_cell",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn(buffer).map(String.length).get(x * height + y)",
+          "input": 486,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "c94b9aec755b72939ed0bdaffe129a27db2c078c65d9e7d13c66903ddaf24fd0"
+        },
+        {
+          "raw": "Data.JsonLines.fn(buffer).map(String.length).get(x * height + y)",
+          "input": 542,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "9a8fcd5cef39e899720ed957098abfb90a0494ef9f6e0300a53b728e3b9ce32f"
+        }
+      ]
+    },
+    {
+      "task": "read_cell",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```scala\nGrid.get(buffer, height, width, y * width + x)\n```",
+          "input": 992,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "6308f205c84bd7d84a511eb6c63861c4b07317c45e43074c97d140f786ab779f"
+        },
+        {
+          "raw": "```scala\nif (width * height != buffer.length) throw WrongLength(width * height, buffer.length);\nGrid.get(buffer, y * width + x)\n```",
+          "input": 1049,
+          "output": 34,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "f67aa4b243de7e361b1ebd54aa61a6eda8e1a107a76ee4344dd2e4d735f563da"
+        }
+      ]
+    },
+    {
+      "task": "read_cell",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn(buffer: Array[Int], width: Int, height: Int, x: Int, y: Int) -> Int = {\n  if (width * height != buffer.length) raise \"Invalid dimensions\"\n  Grid.get(buffer, height, width, y, x)\n}",
+          "input": 522,
+          "output": 59,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "29d3af0e16f8a2a82273690dc9fbc59616e960068f2dc2a50254d9a46838d7d5"
+        },
+        {
+          "raw": "Data.JsonLines.fn(buffer: Array[Int], width: Int, height: Int, x: Int, y: Int) -> Int = {\n  if (width * height != buffer.length) raise \"Invalid dimensions\"\n  Grid.get(buffer, height, width, y, x)\n}",
+          "input": 619,
+          "output": 59,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "0d1aeb35278fb0299c9dedc74da707c8e10cd707b31866eedddac1923bc2d792"
+        }
+      ]
+    },
+    {
+      "task": "read_cell",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(buffer: Array[Int], width: Int, height: Int, x: Int, y: Int) -> Int fails InvalidShape | InvalidCell | WrongLength {\n  let size = width * height;\n  if buffer.length != size { throw WrongLength(size, buffer.length); }\n  let offset = Grid.offset(height, width, y, x);\n  buffer[offset]\n}\n```",
+          "input": 815,
+          "output": 84,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "15186d4e3680a83cb8b9fe2a7c3221ffe844ea0b889e640422211bafdc8db708"
+        },
+        {
+          "raw": "```emela\nfn answer(buffer: Array[Int], width: Int, height: Int, x: Int, y: Int) -> Int fails InvalidShape | InvalidCell | WrongLength {\n  let size = Grid.size(height, width);\n  if buffer.length != size { throw WrongLength(size, buffer.length); }\n  let offset = Grid.offset(height, width, y, x);\n  buffer[offset]\n}\n```",
+          "input": 937,
+          "output": 86,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "49ece0efb4bb65dd11df5bfbb5eca39551bb51555aed5a50bb9ea71d4eb8eb0c"
+        }
+      ]
+    },
+    {
+      "task": "pack_distinct",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "```python\nList.map(List.filter(Data.JsonLines.fn(xs), lambda x: not Map.has_key(Map.to_list(xs), x)), lambda xs: List.take(xs, k))\n```",
+          "input": 255,
+          "output": 38,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "a2760209866d1319befcf4fe9354b326e5dc4851f57898c48ae0d00ba30608ac"
+        },
+        {
+          "raw": "```python\nList.map(List.filter(Data.JsonLines.fn(xs), lambda x: not Map.has_key(Map.to_list(xs), x)), lambda xs: List.take(xs, k))\n```",
+          "input": 331,
+          "output": 38,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "5bf4b0ad3b33715c343a47356c02539c04c7696ee726fef5c3076e6cfbb1cbd5"
+        }
+      ]
+    },
+    {
+      "task": "pack_distinct",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "```python\nData.unique(Data.chunks(xs, k))\n```",
+          "input": 599,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Data.unique(Data.chunks(xs, k))",
+          "prompt_hash": "5a0b2ad73f658d49e284ac5a7924991165be4e7b15e4642e133c25f8155fa150"
+        },
+        {
+          "raw": "```python\nData.chunks(Data.unique(xs), k)\n```",
+          "input": 650,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.chunks(Data.unique(xs), k)",
+          "prompt_hash": "fed5b49ef9a30d763f2096645c51382368c3b2e9ae4ae7a922f860792195ec73"
+        }
+      ]
+    },
+    {
+      "task": "pack_distinct",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\nchunks(unique(xs), k)\n```",
+          "input": 621,
+          "output": 11,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "b069363b20c36f2f893ad7e0a32ebeccdc4ff1ee550abcbe9523f86210aca5f0"
+        },
+        {
+          "raw": "```python\nchunks(unique(xs), k)\n```",
+          "input": 668,
+          "output": 11,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "68204eac1525d96f34af352367d05ed7512b87c3279f3e488b2ffca1e1edcf4a"
+        }
+      ]
+    },
+    {
+      "task": "pack_distinct",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(xs: List[Int], k: Int) -> List[List[Int]] {\n  unique_by(xs, fn(x) { x }) |> chunks(k)\n}\n```",
+          "input": 1073,
+          "output": 39,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "14c11d5cfa884432f2ff53dd3fd5fe2710b28b12dd5ebb443445e9723ad105ec"
+        },
+        {
+          "raw": "```emela\nfn answer(xs: List[Int], k: Int) -> List[List[Int]] {\n  unique_by(xs, fn(x) { x }) |> chunks(k)\n}\n```",
+          "input": 1150,
+          "output": 39,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "039c86d152889e441a02907ae6807c0611041ee8c5b0677b8d6f91114955a4b1"
+        }
+      ]
+    },
+    {
+      "task": "pack_distinct",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nData.chunks(xs, k)\n```",
+          "input": 1431,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Data.chunks(xs, k)",
+          "prompt_hash": "a6e4553841522b135e4af0fe36bcdf8cd91a1feaaa78ba94c4bdcc6b13556731"
+        },
+        {
+          "raw": "```lean\nData.chunks(xs, k).map(Data.unique)\n```",
+          "input": 1480,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "9a0342d3a03d08dc332a117e5c1cc24660ac610627c72b6e42d6b01aa6f5f4fd"
+        }
+      ]
+    },
+    {
+      "task": "windows_distinct",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\nchunks(unique(stream), n)\n```",
+          "input": 630,
+          "output": 11,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "f650d5e2d10a784ffd5d69041a2220b6dede01eeb5b3c8dda87a863fa3382662"
+        },
+        {
+          "raw": "```python\nchunks(unique(stream), n)\n```",
+          "input": 677,
+          "output": 11,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "bbe5d8a40e22e0ca5f983979d1a023fb9f3da19f096b60df2c50a03f5a5e9e20"
+        }
+      ]
+    },
+    {
+      "task": "windows_distinct",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "```python\nData.windows(Data.unique(stream), n)\n```",
+          "input": 608,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.windows(Data.unique(stream), n)",
+          "prompt_hash": "3ffe1d2a675301b17d8e7cec40db7518fdab9cf76f59c5c39e6738dbb355df4c"
+        }
+      ]
+    },
+    {
+      "task": "windows_distinct",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(stream: List[Int], n: Int) -> List[List[Int]] {\n    Data.unique(Data.chunks(stream, n))\n}\n```",
+          "input": 1440,
+          "output": 33,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Data.unique(Data.chunks(stream, n))",
+          "prompt_hash": "789114cd0f1745b5af3532cb79d891b72a46f16f718a7448b221fb820d824cde"
+        },
+        {
+          "raw": "```lean\nfn answer(stream: List[Int], n: Int) -> List[List[Int]] {\n    Data.unique(Data.chunks(stream, n))\n}\n```",
+          "input": 1510,
+          "output": 33,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Data.unique(Data.chunks(stream, n))",
+          "prompt_hash": "674bbe87d9728dacd73277649d546847e8728315e159f1fde79919930187192b"
+        }
+      ]
+    },
+    {
+      "task": "windows_distinct",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(stream: List[Int], n: Int) -> List[List[Int]] {\n  unique_by(stream, fn(x) { x })\n    .windows(n)\n}\n```",
+          "input": 1082,
+          "output": 40,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "8decee0247e6d0fac44b76ac383fe30bb76f8b625bbaf99989729b3919797573"
+        },
+        {
+          "raw": "```emela\nfn answer(stream: List[Int], n: Int) -> List[List[Int]] {\n  unique_by(stream, fn(x) { x })\n    .windows(n)\n}\n```",
+          "input": 1160,
+          "output": 40,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "2f1888e2ab7335e80d933fdcbae451fceafa7699467558b9cfa986913225e953"
+        }
+      ]
+    },
+    {
+      "task": "windows_distinct",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "```python\nList.filter(List.zip_with((lambda x, y: x != y), stream, List.tail(stream)), (lambda x: len(x) == n))\n```",
+          "input": 264,
+          "output": 36,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "888f521938abaf2441584b2729c41def33fe5c9fe054f8d5f8e4b52030e013d9"
+        },
+        {
+          "raw": "```python\nList.filter(List.zip_with((lambda x, y: x != y), stream, List.tail(stream)), (lambda x: len(x) == n))\n```",
+          "input": 338,
+          "output": 36,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "653f6d2e5eee23ab86d205e9a865681fd70525b5522d0c949046efbc11cad5a3"
+        }
+      ]
+    },
+    {
+      "task": "frames_count",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(data: List[Int], n: Int) -> Int {\n  windows(data, n).length\n}\n```",
+          "input": 1076,
+          "output": 29,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "c3ba2b1ee1b653a54dfddc357f079164bcb069f668ba95f07a4db421ea55d50f"
+        },
+        {
+          "raw": "```emela\nfn answer(data: List[Int], n: Int) -> Int {\n  windows(data, n).length\n}\n```",
+          "input": 1141,
+          "output": 29,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "68cdc92f12ccd9fc305a92489618c3960f9ef3166482c382ab9f15ad11b259dc"
+        }
+      ]
+    },
+    {
+      "task": "frames_count",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(data: List[Int], n: Int) -> Int = if n <= 0 then Data.InvalidLength(n) else List.length(Data.chunks(data, n))\n```",
+          "input": 852,
+          "output": 40,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "7b03555ad96441f8f5d96f2972f755b10367cd64590e1dd6e0543909272ebeb8"
+        },
+        {
+          "raw": "```lean\nfn answer(data: List[Int], n: Int) -> Int = if n <= 0 then Data.InvalidLength(n) else List.length(Data.chunks(data, n))\n```",
+          "input": 930,
+          "output": 40,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "cb904d86e6490f6a499290ee6e3b14b9eef16cef89cc3796f2cac52578d24752"
+        }
+      ]
+    },
+    {
+      "task": "frames_count",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn(data, lambda n: len(data) - n + 1 if n > 0 else None)",
+          "input": 258,
+          "output": 26,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "bec0d5deac1f810ef637cf0e44e3d57b0a2206c0f820894533ab2e064476e07e"
+        },
+        {
+          "raw": "Data.JsonLines.fn(data, lambda n: len(data) - n + 1 if n > 0 else None)",
+          "input": 322,
+          "output": 26,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "02d34cc3ba6790fe1331fa12780e85d2ebac24f8fd887921d5925e8d97e190a6"
+        }
+      ]
+    },
+    {
+      "task": "frames_count",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "Data.windows(data, n).length",
+          "input": 418,
+          "output": 8,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "116830f9e7827ac80842fc0fe654a66577ac9021c0b127a67c102dc3d2497d50"
+        },
+        {
+          "raw": "Data.windows(data, n).length",
+          "input": 462,
+          "output": 8,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "6086c75eb39748c44ee27076d681f5dfe46d1f41d6ba7776d118bc5938f57071"
+        }
+      ]
+    },
+    {
+      "task": "frames_count",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "Data.chunk_ranges(List.length(data), n).length",
+          "input": 445,
+          "output": 11,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "2599e261874774a1a3bc66157941256e4775c028c530b0e582a843fed5395597"
+        },
+        {
+          "raw": "Data.chunks(data, n).length",
+          "input": 492,
+          "output": 9,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "1604d0c85b7a47e233e0617b851fe6a1bee1995c784e1a3aff698d7433f3ed25"
+        }
+      ]
+    },
+    {
+      "task": "ranges_for_list",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "Data.chunk_ranges(List.length(tokens), stride).map { case (start, end) => (start, end - 1) }",
+          "input": 448,
+          "output": 28,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "85e8103469c51022439230c277cfbd8d00426fd8ded1c7bd081c36096b2a491a"
+        },
+        {
+          "raw": "Data.chunk_ranges(List.length(tokens), stride).map { case (start, end) => (start, end - 1) }",
+          "input": 514,
+          "output": 28,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "9b902aef6e4e00c34ff4f34d133cf03e6d1b1ab0c718acd28ed231be2d356cba"
+        }
+      ]
+    },
+    {
+      "task": "ranges_for_list",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(tokens: List[Int], stride: Int) -> List[(Int, Int)] {\n  chunk_ranges(List.length(tokens), stride)\n}\n```",
+          "input": 1079,
+          "output": 35,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "b350120b6dbb0b9e42fc29d6bc82b42cca778ec8f21dd1aa8d866586cd1e6689"
+        },
+        {
+          "raw": "```emela\nfn answer(tokens: List[Int], stride: Int) -> List[(Int, Int)] {\n  chunk_ranges(List.length(tokens), stride)\n}\n```",
+          "input": 1150,
+          "output": 35,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "ce0ed83860f9a65991ac113ef1fd030505163b21c80444b25b8438034f046ce9"
+        }
+      ]
+    },
+    {
+      "task": "ranges_for_list",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "List.zipWithIndex(tokens).map { case (token, index) => (index, min(index + stride, List.length(tokens))) }",
+          "input": 261,
+          "output": 29,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "0188ec4978b11018d7cb957bbf28a6b3da9fe7d19159346d92cdaa1d32b776ef"
+        },
+        {
+          "raw": "List.zipWithIndex(tokens).map { case (token, index) => (index, min(index + stride, List.length(tokens))) }",
+          "input": 328,
+          "output": 29,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "943b7e78eb0c96ab139f383eb05aab805a4e265e9ba378a268dba280abcae484"
+        }
+      ]
+    },
+    {
+      "task": "ranges_for_list",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\nList.zip_exact(List.range(0, List.length(tokens)), List.map(lambda i: (i + stride) * stride, List.range(0, List.length(tokens) // stride)))\n```",
+          "input": 421,
+          "output": 42,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "b47e09eed8a612b785aab9cd3c5f755e666c92652906cf8e57d996c3712f2083"
+        },
+        {
+          "raw": "```python\nList.zip_exact(List.range(0, List.length(tokens)), List.map(lambda i: (i + stride) * stride, List.range(0, List.length(tokens) // stride)))\n```",
+          "input": 501,
+          "output": 42,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "504fb6626c1130a6d6e163780ab326c918d663aecc92509c9c78a07c54749cb8"
+        }
+      ]
+    },
+    {
+      "task": "ranges_for_list",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(tokens: List[Int], stride: Int) -> List[(Int, Int)] {\n    let len := List.length tokens;\n    if len < stride then [] else [(0, stride - 1)] ++ answer(List.slice_exact(tokens, stride, len), stride)\n}\n```",
+          "input": 855,
+          "output": 62,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "0a088afcfe14504c4262e481d196024e8b52b700ba8d8c480442c0b6875efde1"
+        },
+        {
+          "raw": "```lean\nfn answer(tokens: List[Int], stride: Int) -> List[(Int, Int)] {\n    let len := List.length tokens;\n    if len < stride then [] else [(0, stride - 1)] ++ answer(List.slice_exact(tokens, stride, len), stride)\n}\n```",
+          "input": 955,
+          "output": 62,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "d2a8663bf683c374f39d7e21f3d7296354acc49bc5d3c2345fc2877036ca85bc"
+        }
+      ]
+    },
+    {
+      "task": "count_reps",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\nData.count_by(words, String.length)\n```",
+          "input": 449,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `Int`, found `Map[Int, Int]`",
+          "code": "Data.count_by(words, String.length)",
+          "prompt_hash": "1ae9104b98c213713609b8db2ee70265bd2297c9f8bd9ce545d8d7207dbfe576"
+        },
+        {
+          "raw": "```python\nData.counts(words)\n```",
+          "input": 509,
+          "output": 10,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3001 type mismatch: expected `Int`, found `Map[String, Int]`",
+          "code": "Data.counts(words)",
+          "prompt_hash": "70bc5abede3e4b0700dd65c85d2de57ab807200f4e3aac9d77a75b03299e32d3"
+        }
+      ]
+    },
+    {
+      "task": "count_reps",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(words: List[String]) -> Int {\n  counts(words).values().max()\n}\n```",
+          "input": 1058,
+          "output": 25,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "50d5fa673d2724544c527a682c0a5b69dd33acc54629160c190ad45f498ed49a"
+        },
+        {
+          "raw": "```emela\nfn answer(words: List[String]) -> Int {\n  counts(words).values().max()\n}\n```",
+          "input": 1119,
+          "output": 25,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "991d3eb768dc1400d3684da04c2e9e9276f5bfe69d8bd7fff2863ee1b985c8ea"
+        }
+      ]
+    },
+    {
+      "task": "count_reps",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "```String.length(List.map(String, words)) - List.length(Map.to_list(Map.from_list(words)))\n```",
+          "input": 240,
+          "output": 22,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "50489e80d476da00674f10756b425f7f14cfc96283401638ade3b53bba218d08"
+        },
+        {
+          "raw": "```String.length(List.map(String, words)) - List.length(Map.to_list(Map.from_list(words))) + 1\n```",
+          "input": 300,
+          "output": 26,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "0b73e3a7ae490c9b5571929c2d32449d42d85f572a27638575ad8451207e3e27"
+        }
+      ]
+    },
+    {
+      "task": "count_reps",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(words: List[String]) -> Int {\n  Data.counts(words).values.sum\n}\n```",
+          "input": 825,
+          "output": 25,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "015c115626f2210244e0fe3b1907270b0ce10dea2e8eb1bf650bb47ab2cdbe33"
+        },
+        {
+          "raw": "```lean\nfn answer(words: List[String]) -> Int {\n  Data.count_by(words, String.length).values.sum\n}\n```",
+          "input": 886,
+          "output": 28,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "0025b0780cc1069c80f562709c9c37e3001d869c1a9c0b918ca3a62542c556c1"
+        }
+      ]
+    },
+    {
+      "task": "count_reps",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "Data.counts(words).values |> List.length",
+          "input": 400,
+          "output": 10,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "0f1b13a640a85999dedc9d7bb0789fa5a4d781f75e3f702d98560c5247c0a880"
+        },
+        {
+          "raw": "Data.group_by(words, String.length).values |> List.length",
+          "input": 448,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "b2c6ae2e0c5e1325548c9c22d8e04b6819e39f6f7ae8328b09a08e2d443684ea"
+        }
+      ]
+    },
+    {
+      "task": "read_distinct",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn(body).map(String.length).distinct.toList()",
+          "input": 244,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "1aea8066e1ecc8ca4ac39e20d9417899be0df2e52e9e8b2afc85be85d381b6d4"
+        },
+        {
+          "raw": "Data.JsonLines.fn(body).map(String.length).distinct.toList()",
+          "input": 294,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "fcde4525f1cd48b1550de617c96dce029425508d633c9fb396a91e1c9d93f983"
+        }
+      ]
+    },
+    {
+      "task": "read_distinct",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "```python\nData.JsonLines.decode(body).map(String.length).unique().map(Data.JsonLines.encode)\n```",
+          "input": 532,
+          "output": 23,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "e0a9ab3bf6130bb0b58754a85f21651793715a2172c276b026068dad1f564f3b"
+        },
+        {
+          "raw": "```python\nData.JsonLines.decode(body).map(String.length).unique().map(Data.JsonLines.encode)\n```",
+          "input": 591,
+          "output": 23,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "7f5f876f1d16516bc7d56ca20ee2b767ef7649b7bb1cda43b64d16813a47a1d3"
+        }
+      ]
+    },
+    {
+      "task": "read_distinct",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\nData.JsonLines.decode(body).map(String.length).unique()\n```",
+          "input": 556,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "4aab9cb76ea05256d4092fd28de06cd6e46ce4325964df562f28a26586ad7a15"
+        },
+        {
+          "raw": "```python\nData.JsonLines.decode(body).map(String.length).unique_by(identity)\n```",
+          "input": 609,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "9fa8d09476d5e94867bd2defb43437465c7795ed25c19532622f4196cee1cfaf"
+        }
+      ]
+    },
+    {
+      "task": "read_distinct",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(body: String) -> List[Int] {\n    let lines := Data.JsonLines.decode body;\n    let unique_lines := Data.unique lines;\n    unique_lines\n}\n```",
+          "input": 1206,
+          "output": 40,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "1ac5d0cc5ee5e9ee94aded6291326fa56907524c3eb8a19a8587d1d22e913dbb"
+        },
+        {
+          "raw": "```lean\nfn answer(body: String) -> List[Int] {\n    let lines := Data.JsonLines.decode body;\n    let unique_lines := Data.unique lines;\n    unique_lines\n}\n```",
+          "input": 1284,
+          "output": 40,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "846841856afb7e82b4b5211aee74f0830dfe03c9c8c4f60bbd6ffe434ac81f27"
+        }
+      ]
+    },
+    {
+      "task": "read_distinct",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.parse(body).unique_by(String.length)",
+          "input": 1393,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "fd2d5109190754c5be08ef87d5042dffda9ca16b0660d283c18b4a1830a66c30"
+        },
+        {
+          "raw": "Data.JsonLines.parse(body).map(String.length).unique()",
+          "input": 1441,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "219068f4636959f39000de69ac8e14d19dfaa9881f38ab25d238f2a5614406c8"
+        }
+      ]
+    },
+    {
+      "task": "write_distinct",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn(List.filter((a,b) => a != b, Map.to_list(Map.from_list(enumerate(ids)))))",
+          "input": 243,
+          "output": 27,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "bee1bb4e3b00c17540f1969dee00863209fb94dd3840c4e6f6e25f2565a2f681"
+        },
+        {
+          "raw": "Data.JsonLines.fn(List.filter((a,b) => a != b, Map.to_list(Map.from_list(enumerate(ids)))))",
+          "input": 308,
+          "output": 27,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "33a6a0468b3ad2590060ef6a6b17cf3ebb3d368c4ec5546eeef65af9340a81e3"
+        }
+      ]
+    },
+    {
+      "task": "write_distinct",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nString.join(unique(ids), \"\\n\")\n```",
+          "input": 1392,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "314b68bcc7d3f83e454837e82e4a3f652f0ffe1acab6263faaf35820c5ac40c1"
+        },
+        {
+          "raw": "```emela\nString.join(unique(ids), \"\\n\")\n```",
+          "input": 1444,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "5b7996e24ef095cbb9c356baa2c11d8d842b3efda7ce50f9e64678fc93adfaf4"
+        }
+      ]
+    },
+    {
+      "task": "write_distinct",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\nData.JsonLines.encode(Data.unique(ids))\n```",
+          "input": 555,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "e7f961e780ee761c0d77486d8a5f619e5cf2d312c8878c7371e9fa222b9e59f3"
+        },
+        {
+          "raw": "```python\nData.JsonLines.encode(Data.unique(ids))\n```",
+          "input": 604,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "0746ffd7242aae187f45c1e68998434b2fe438a9b9639117b184a726368b482c"
+        }
+      ]
+    },
+    {
+      "task": "write_distinct",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "```python\nData.JsonLines.encode(Data.unique(ids))\n```",
+          "input": 531,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "23f6dc5e45bfa637f21f4106eb5aec739d13e32d757005cbe8f549233dd41029"
+        },
+        {
+          "raw": "```python\nData.JsonLines.encode(Data.unique(ids))\n```",
+          "input": 580,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "3ce5424f62fedd326486d6813f4fbc90986e0c0281ec0a7a11a2aeac2fd2f79c"
+        }
+      ]
+    },
+    {
+      "task": "write_distinct",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(ids: List[Int]) -> String {\n    Data.JsonLines.encode(Data.unique(ids))\n}\n```",
+          "input": 1205,
+          "output": 25,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "b6816f27c92f485dc7122753056d9b8b42fd5137e00f274148c1967a552d82a9"
+        },
+        {
+          "raw": "```lean\nfn answer(ids: List[Int]) -> String {\n    Data.JsonLines.encode(Data.unique(ids))\n}\n```",
+          "input": 1266,
+          "output": 25,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Only parameter names and qualified calls are permitted.",
+          "prompt_hash": "0db5970ee77de22d0304f8449f2a5abc3aed98cd5595de806292800e18bac31e"
+        }
+      ]
+    },
+    {
+      "task": "transpose_twice",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(h: Int, w: Int, i: Int) -> Int = Grid.offset(w, h, i / w, i % w)\n```",
+          "input": 970,
+          "output": 36,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "209a90117cf2f776d9e72d1e9d9dd6035a116a4bad1be3e1a96c248fe31534cc"
+        },
+        {
+          "raw": "```lean\nfn answer(h: Int, w: Int, i: Int) -> Int = Grid.offset(w, h, i / w, i % w)\n```",
+          "input": 1044,
+          "output": 36,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "e6ef7bf737c912b13beb68cba1bcef311170f808c18cd21cd2281fbb8181257d"
+        }
+      ]
+    },
+    {
+      "task": "transpose_twice",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn(String.length(Grid.offset(h, w, i, h - 1)))",
+          "input": 500,
+          "output": 20,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "2a680080bf43010f9c9afaddfc16d6f10f08fe8dba9498e79794d177e424a9d6"
+        },
+        {
+          "raw": "Data.JsonLines.fn(String.length(Grid.offset(h, w, i, h - 1)))",
+          "input": 558,
+          "output": 20,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "24f69edbf115758e89dab6443046af4b245e1948ec283dfd0f526c560ee6b1d8"
+        }
+      ]
+    },
+    {
+      "task": "transpose_twice",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn { |h, w, i| if i < h * w then Data.JsonLines.fn { |j| (i / w) + j }[i % w] else raise \"Invalid index\" end }",
+          "input": 264,
+          "output": 49,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "9b92fd5914532d9b4f98e625249704fad99716e07f56f7a418ed58f2ebe56197"
+        },
+        {
+          "raw": "Data.JsonLines.fn { |h, w, i| if i < h * w then Data.JsonLines.fn { |j| (i / w) + j }[i % w] else raise \"Invalid index\" end }",
+          "input": 351,
+          "output": 49,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "67ec981608cd6b497750e72b0262a614e73b7c0440d7bfa20ae3b5667e8c9592"
+        }
+      ]
+    },
+    {
+      "task": "transpose_twice",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(h: Int, w: Int, i: Int) -> Int = transpose_index(w, h, i)\n```",
+          "input": 793,
+          "output": 31,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "29a30b2cd7f6fb2076ba5dbbee29fb0dff18c480832a2b5d96e42293fe95b1bc"
+        },
+        {
+          "raw": "```emela\nfn answer(h: Int, w: Int, i: Int) -> Int = transpose_index(w, h, i)\n```",
+          "input": 862,
+          "output": 31,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "52fb2cb68cd7999d59c130a0fddc7354e9afe635f8976a7107c59671d7d7e4c8"
+        }
+      ]
+    },
+    {
+      "task": "transpose_twice",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```scala\nGrid.offset(h, w, i / w, i % w)\n```",
+          "input": 464,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "4adcd5d08177af6a25e0b20e9c5d1313df71bcb7c52c09dd2524b88476ce19f9"
+        },
+        {
+          "raw": "```scala\nGrid.transpose_index(w, h, Grid.offset(h, w, i / w, i % w))\n```",
+          "input": 521,
+          "output": 26,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "d294f03d5d05d148e2ed765cf9d03a9eaba554643f1dd01c19bc99b926a717db"
+        }
+      ]
+    },
+    {
+      "task": "transposed_pixel",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(width: Int, height: Int, x: Int, y: Int) -> Int fails InvalidShape | InvalidCell {\n  if width <= 0 || height <= 0 || x < 0 || y < 0 || x >= width || y >= height {\n    throw InvalidCell(y, x)\n  }\n  transpose_index(height, width, offset(width, height, y, x))\n}\n```",
+          "input": 803,
+          "output": 90,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "81ea68154c40fdd49235798c71b35f69e69be69f3a5485c3e23409def4070df8"
+        },
+        {
+          "raw": "```emela\nfn answer(width: Int, height: Int, x: Int, y: Int) -> Int fails InvalidShape | InvalidCell {\n  if width <= 0 || height <= 0 || x < 0 || y < 0 || x >= width || y >= height {\n    throw InvalidCell(y, x)\n  }\n  transpose_index(height, width, offset(width, height, y, x))\n}\n```",
+          "input": 931,
+          "output": 90,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "ab29ae0cd1ae59e9fb76cddab5d09fe7c9ff30cc9517ec1b690f7bfdb849a121"
+        }
+      ]
+    },
+    {
+      "task": "transposed_pixel",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "```python\nGrid.offset(Grid.size(width, height), x, y)\n```",
+          "input": 474,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "compile",
+          "feedback": "E3101 wrong number of arguments: `offset` takes 4, found 3",
+          "code": "Grid.offset(Grid.size(width, height), x, y)",
+          "prompt_hash": "cbc43210301d8db33ae556048b624b9a17e92314e3f90f7e4dc9a4a0c7ad0599"
+        },
+        {
+          "raw": "```python\nGrid.offset(width, height, x, y)\n```",
+          "input": 538,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "hidden",
+          "code": "Grid.offset(width, height, x, y)",
+          "prompt_hash": "569396a9928937071f6e91e31a035f187f4f16f5803c5496608276ad921c134f"
+        }
+      ]
+    },
+    {
+      "task": "transposed_pixel",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "```python\nData.JsonLines.fn(width, height, x, y) do |data|\n  if x < 0 || x >= width || y < 0 || y >= height\n    raise \"InvalidCell\"\n  end\n  Grid.transpose_index(height, width, y * width + x)\nend\n```",
+          "input": 510,
+          "output": 66,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "67f9ef877920d7c29fb633f81c354d86afbe32bd519f941a4979790bf2d2a6a6"
+        },
+        {
+          "raw": "```python\nData.JsonLines.fn(width, height, x, y) do |data|\n  if x < 0 || x >= width || y < 0 || y >= height\n    raise \"InvalidCell\"\n  end\n  Grid.transpose_index(height, width, y * width + x)\nend\n```",
+          "input": 614,
+          "output": 66,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "8c80a3c80e0e656c00dfb7b402e80fa7e0f21482fb9e2a5c7aa37fca3625efc7"
+        }
+      ]
+    },
+    {
+      "task": "transposed_pixel",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nfn answer(width: Int, height: Int, x: Int, y: Int) -> Int fails InvalidCell {\n    if x < 0 || x >= width || y < 0 || y >= height then\n        InvalidCell(x, y)\n    else\n        Grid.offset(height, width, y, x)\n}\n```",
+          "input": 980,
+          "output": 72,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "3bab38f439643de77266cd2b11a980eed43a9aca1e2190603af4fcf52f25646b"
+        },
+        {
+          "raw": "```lean\nfn answer(width: Int, height: Int, x: Int, y: Int) -> Int fails InvalidCell {\n    if x < 0 || x >= width || y < 0 || y >= height then\n        InvalidCell(x, y)\n    else\n        Grid.offset(height, width, y, x)\n}\n```",
+          "input": 1090,
+          "output": 72,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "ca12372f1ff37fd29963def87f1f1054f04a53df9d41792ce9aebba470c3a523"
+        }
+      ]
+    },
+    {
+      "task": "transposed_pixel",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn(width * height - 1 - (y * width + x))",
+          "input": 274,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "f489337d9a7181947db16934f2ec620ed717db340af5b0b5be2dd4b4a3f31a17"
+        },
+        {
+          "raw": "Data.JsonLines.fn((width - 1) * y + x)",
+          "input": 331,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "974eef12cb31e8067228cf49b6b9afeb9f7c92c50515e2369d2e0198cd903578"
+        }
+      ]
+    },
+    {
+      "task": "pixel_batches",
+      "mode": "card",
+      "attempts": [
+        {
+          "raw": "```lean\nData.chunk_ranges(w * h, batch)\n  |> List.map (fun x => (x * batch, min (x + 1) w * h))\n```",
+          "input": 1569,
+          "output": 38,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "89b7deac04dd318e455c1896cae73561bcbafb8a32761cd52a110b7aad2d30eb"
+        },
+        {
+          "raw": "```lean\nData.chunk_ranges(w * h, batch)\n  |> List.map (fun x => (x * batch, min (x + 1) w * h))\n```",
+          "input": 1645,
+          "output": 38,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "f8d1ded689544dc86388db7a8c3a4147a9a0d7bd04a6854267b0868b66bdac95"
+        }
+      ]
+    },
+    {
+      "task": "pixel_batches",
+      "mode": "bare",
+      "attempts": [
+        {
+          "raw": "Data.JsonLines.fn { (w: Int, h: Int, batch: Int) => \n  val totalPixels = w * h\n  if (batch <= 0 || batch > totalPixels) {\n    throw new IllegalArgumentException(\"Batch size must be greater than 0 and less than or equal to the total number of pixels.\")\n  }\n  val pixelPerBatch = totalPixels / batch\n  val remainder = totalPixels % batch\n  \n  val intervals = List.range",
+          "input": 272,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "8a6ad1ba444a3ce6de7f28bdfc5b6ea0acdc1d8a11b5f184f5640a630c78e0ff"
+        },
+        {
+          "raw": "Data.JsonLines.fn { (w: Int, h: Int, batch: Int) => \n  val totalPixels = w * h\n  if (batch <= 0 || batch > totalPixels) {\n    throw new IllegalArgumentException(\"Batch size must be greater than 0 and less than or equal to the total number of pixels.\")\n  }\n  val pixelPerBatch = totalPixels / batch\n  val remainder = totalPixels % batch\n  \n  val intervals = List.range",
+          "input": 407,
+          "output": 96,
+          "stop": "length",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "f001f10b59e4b3957674a2a94313da8905604dfc971d65690190273660d204dd"
+        }
+      ]
+    },
+    {
+      "task": "pixel_batches",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "Data.chunk_ranges(w * h, batch)",
+          "input": 629,
+          "output": 10,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "ccb7a8a72454f0fcd2229325b03f33353caa25fbf92e43c5340934de3ec82714"
+        },
+        {
+          "raw": "Data.chunks(Data.zip_exact(Data.slice_exact(Grid.get(Data.JsonLines.fn(\"path/to/data.json\"), 0, w * h), 0, batch), Data.repeat(batch)), batch)",
+          "input": 677,
+          "output": 40,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "58345afff900623bfcc09fecee1e12c03919caf696d97c849f903f7be2ad0df1"
+        }
+      ]
+    },
+    {
+      "task": "pixel_batches",
+      "mode": "hint",
+      "attempts": [
+        {
+          "raw": "Data.chunk_ranges(w * h, batch).map { case (start, end) => (start / w, end / w) }",
+          "input": 692,
+          "output": 29,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "05182301eb09288af44e0bb3ea40777fcb6408e1b3e58d1492440338e2d58711"
+        },
+        {
+          "raw": "Data.chunk_ranges(w * h, batch).map { case (start, end) => (start / w, end / w - 1) }",
+          "input": 759,
+          "output": 32,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "68d9df8e5b184c33a02166f4651c4d2988773035e3c1a39f33c397ce1ec5b698"
+        }
+      ]
+    },
+    {
+      "task": "pixel_batches",
+      "mode": "docs",
+      "attempts": [
+        {
+          "raw": "```emela\nfn answer(w: Int, h: Int, batch: Int) -> List[(Int, Int)] {\n  chunk_ranges(w * h, batch)\n}\n```",
+          "input": 1616,
+          "output": 38,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "b949c3d188c8608797c2c106479ee511381c103d5f43ee9d19bd4d1a812a30e6"
+        },
+        {
+          "raw": "```emela\nfn answer(w: Int, h: Int, batch: Int) -> List[(Int, Int)] {\n  chunk_ranges(w * h, batch)\n}\n```",
+          "input": 1692,
+          "output": 38,
+          "stop": "stop",
+          "outcome": "format",
+          "feedback": "Use a single expression with variables and qualified calls only.",
+          "prompt_hash": "3477705f89a9d3aa934497b44a2f4add70aea50822695853498e220cf5478c9c"
+        }
+      ]
+    }
+  ]
+}

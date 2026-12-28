@@ -1,0 +1,47 @@
+import Data.{InvalidRange}
+import Data.JsonLines.{LineDecode, LineSyntax}
+import Grid.{InvalidShape, InvalidRow, WrongLength}
+import Std.Array
+import Std.Console.{Console, SystemConsole}
+import Std.Json
+
+# The checker appends the actual read_row definition from src/main.emel.
+fn input(n: Int) {
+  n match {
+    -3 -> "1\n\n"
+    -2 -> "null\n"
+    -1 -> "0\n!\n"
+    _  -> JsonLines.encode(List.range(0, n))
+  }
+}
+
+fn observe(text: String, h: Int, w: Int, r: Int) -> String {
+  Json.encode(read_row(text, h, w, r)) escape {
+    LineSyntax(i, _, _)    -> "LineSyntax #{i}"
+    LineDecode(i, _, _, _) -> "LineDecode #{i}"
+    InvalidShape(a, b)     -> "InvalidShape #{a} #{b}"
+    WrongLength(a, b)      -> "WrongLength #{a} #{b}"
+    InvalidRow(i)          -> "InvalidRow #{i}"
+    InvalidRange(..)       -> "InvalidRange"
+  }
+}
+
+fn report(h: Int, w: Int) -> () uses { Console } {
+  out <- Console
+  rows = List.append(List.range(-1, 5), [2147483646, 2147483647])
+  List.each(rows, |r| {
+    List.each(List.range(-3, 17), |n| {
+      result = observe(input(n), h, w, r)
+      out.print_line("read_row #{h} #{w} #{r} #{n}\t#{result}")
+    })
+  })
+}
+
+fn main() {
+  with SystemConsole {
+    dims = List.range(-1, 5)
+    List.each(dims, |h| List.each(dims, |w| report(h, w)))
+    report(46341, 46341)
+    report(2147483647, 0)
+  }
+}

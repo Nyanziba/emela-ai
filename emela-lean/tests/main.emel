@@ -1,0 +1,97 @@
+import Std.Array.{Array}
+import Std.Console.{Console, SystemConsole}
+import Std.Process.{Args, SystemArgs, ExitCode}
+import Std.Queue.{Queue}
+
+error Retry
+
+fn mark(label: String, value: Bool) -> Bool uses { Console } {
+  console <- Console
+  console.print_line(label)
+  value
+}
+
+fn tail_ok(n: Int, a: Int, b: Int) -> Bool {
+  if n == 0 { a == 9 && b == 3 } else { n > 0 && tail_ok(n - 1, b, a) }
+}
+
+fn tail_failure(n: Int) -> ExitCode fails Retry {
+  if n == 0 { fail Retry } else { tail_failure(n - 1) }
+}
+
+fn inspect_rules() -> () uses { Console } {
+  c <- Console
+  c.print_line("#{1 + 2 * 3},#{10 - 4 - 1},#{True || False && False}")
+  c.print_line("#{False && panic("rhs")},#{True || panic("rhs")}")
+  c.print_line("#{mark("lhs", True) && mark("rhs", False)}")
+  a = Array.from_list([2, 2, 3, 5])
+  b = Array.set(a, 2, 9)
+  c.print_line("#{Array.get(a, -1)},#{Array.get(a, 2)},#{Array.get(b, 2)},#{Array.get(a, 4)}")
+  c.print_line("#{Array.lower_bound(a, 2)},#{Array.binary_search(a, 2)},#{Array.lower_bound(a, 6)}")
+  c.print_line("#{List.map([1, 4, 9], |x| x + 1)},#{List.get([7, 8], -1)}")
+  pairs: List[Int] = [22, 11, 23, 10, 24, 12, 25]
+  c.print_line("#{List.sort_by(pairs, |x, y| Ord.compare(x / 10, y / 10))}")
+  c.print_line("#{List.drop(pairs, -1)},#{List.take(pairs, -1)},#{List.take(pairs, 3)}")
+  c.print_line("#{Some(3).map(|x| x + 1)},#{Option.or(None, 5)}")
+  with q = Queue(capacity: 2) {
+    c.print_line("#{q.try_offer(4)},#{q.try_offer(5)},#{q.try_offer(6)}")
+    c.print_line("#{q.try_take()},#{q.try_offer(7)},#{q.size()}")
+    q.close()
+    q.close()
+    c.print_line("#{q.try_take()},#{q.try_take()},#{q.try_take()},#{q.try_offer(8)}")
+  }
+}
+
+# ARITHMETIC
+
+fn main() -> ExitCode fails Retry {
+  with SystemConsole, SystemArgs {
+    args <- Args
+    args.list() match {
+      ["tail-ok"] -> if tail_ok(1000001, 3, 9) { Process.exit_code(23) } else { Process.exit_code(24) }
+      ["tail-failure"] -> tail_failure(1000000)
+      ["pipeline"] -> {
+        pipeline()
+        Process.exit_code(0)
+      }
+      ["matrix"] -> {
+        matrix()
+        Process.exit_code(0)
+      }
+      ["virtual-search"] -> {
+        c <- Console
+        # SEARCH_CASES
+        Process.exit_code(0)
+      }
+      ["virtual-match"] -> {
+        c <- Console
+        last = (1500000000, 1499999999, 1500000000)
+        c.print_line("#{find_bisect(last, 1)},#{find_fixed(last, 1)}")
+        Process.exit_code(0)
+      }
+      ["rules"] -> {
+        inspect_rules()
+        Process.exit_code(23)
+      }
+      ["one"] -> Process.exit_code(1)
+      ["defect-number"] -> Process.exit_code(101)
+      ["largest"] -> Process.exit_code(255)
+      ["bad-low"] -> Process.exit_code(-1)
+      ["bad-high"] -> Process.exit_code(256)
+      ["fail"] -> fail Retry
+      ["panic"] -> panic("probe")
+      ["div-zero"] -> Process.exit_code(7 / 0)
+      ["rem-zero"] -> Process.exit_code(7 % 0)
+      ["array-negative"] -> {
+        _ = Array.set(Array.from_list([1]), -1, 3)
+        Process.exit_code(0)
+      }
+      ["array-high"] -> {
+        _ = Array.set(Array.from_list([1]), 1, 3)
+        Process.exit_code(0)
+      }
+      ["empty-queue"] -> with q = Queue[Int](capacity: 0) { Process.exit_code(q.size()) }
+      _ -> Process.exit_code(0)
+    }
+  }
+}

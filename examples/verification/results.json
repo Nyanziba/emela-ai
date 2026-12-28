@@ -1,0 +1,153 @@
+{
+  "fingerprint": "675bde49e4ff57cf25577ae4587d8d58e269ca99be43bd3b3c3f9302d1221067",
+  "runs": {
+    "emela 0.29.3+8e113a0": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 7,
+        "native": 7,
+        "wasm": 7
+      },
+      "fresh": true,
+      "counterexamples": {
+        "read_row": [
+          {
+            "target": "js",
+            "input": "read_row 1 2 0 2",
+            "expected": "[0,1]",
+            "actual": "[0]",
+            "before": "Grid.row_range(rows, cols, row)",
+            "after": "Grid.row_range(cols, rows, row)"
+          }
+        ]
+      }
+    },
+    "emela 0.29.2+aa404b0": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 7,
+        "native": 7,
+        "wasm": 7
+      },
+      "fresh": true,
+      "counterexamples": {
+        "read_row": [
+          {
+            "target": "js",
+            "input": "read_row 1 2 0 2",
+            "expected": "[0,1]",
+            "actual": "[0]",
+            "before": "Grid.row_range(rows, cols, row)",
+            "after": "Grid.row_range(cols, rows, row)"
+          }
+        ]
+      }
+    },
+    "emela 0.29.3+8f97d96": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 7,
+        "native": 7,
+        "wasm": 7
+      },
+      "fresh": true,
+      "counterexamples": {
+        "read_row": [
+          {
+            "target": "js",
+            "input": "read_row 1 2 0 2",
+            "expected": "[0,1]",
+            "actual": "[0]",
+            "before": "Grid.row_range(rows, cols, row)",
+            "after": "Grid.row_range(cols, rows, row)"
+          }
+        ]
+      }
+    },
+    "emela 0.29.3+d9a7064": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 7,
+        "native": 7,
+        "wasm": 7
+      },
+      "fresh": true,
+      "counterexamples": {
+        "read_row": [
+          {
+            "target": "js",
+            "input": "read_row 1 2 0 2",
+            "expected": "[0,1]",
+            "actual": "[0]",
+            "before": "Grid.row_range(rows, cols, row)",
+            "after": "Grid.row_range(cols, rows, row)"
+          }
+        ]
+      }
+    },
+    "emela 0.29.3+4fe285d": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 7,
+        "native": 7,
+        "wasm": 7
+      },
+      "fresh": true,
+      "counterexamples": {
+        "read_row": [
+          {
+            "target": "js",
+            "input": "read_row 1 2 0 2",
+            "expected": "[0,1]",
+            "actual": "[0]",
+            "before": "Grid.row_range(rows, cols, row)",
+            "after": "Grid.row_range(cols, rows, row)"
+          }
+        ]
+      }
+    }
+  },
+  "theorems": {
+    "ExampleProof.after_decode": "verification/ExampleProof.lean:45",
+    "ExampleProof.axes_matter": "verification/ExampleProof.lean:139",
+    "ExampleProof.encoded_batches": "verification/ExampleProof.lean:124",
+    "ExampleProof.encoded_row": "verification/ExampleProof.lean:102",
+    "ExampleProof.first_bad_line": "verification/ExampleProof.lean:112",
+    "ExampleProof.first_decoder_error": "verification/ExampleProof.lean:39",
+    "ExampleProof.last_cell_fixed": "verification/ExampleProof.lean:191",
+    "ExampleProof.length_before_row": "verification/ExampleProof.lean:58",
+    "ExampleProof.machine_transpose_twice": "verification/ExampleProof.lean:177",
+    "ExampleProof.probe_distinguishes": "verification/ExampleProof.lean:213",
+    "ExampleProof.read_row_exact": "verification/ExampleProof.lean:93",
+    "ExampleProof.row_cells": "verification/ExampleProof.lean:74",
+    "ExampleProof.row_error": "verification/ExampleProof.lean:65",
+    "ExampleProof.shape_first": "verification/ExampleProof.lean:34",
+    "ExampleProof.shape_swap_iff": "verification/ExampleProof.lean:163",
+    "ExampleProof.transpose_fixed_iff": "verification/ExampleProof.lean:184",
+    "ExampleProof.transpose_pair_iff": "verification/ExampleProof.lean:199",
+    "ExampleProof.xy_swap_iff": "verification/ExampleProof.lean:146"
+  },
+  "cases": {
+    "read_row": 6080
+  }
+}

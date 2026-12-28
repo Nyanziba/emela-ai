@@ -1,0 +1,4 @@
+## Accept exactly the zero-based indices of a sequence with the given length.
+pub fn contains(length: Int, index: Int) -> Bool {
+  0 <= index && index < length
+}

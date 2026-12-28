@@ -1,0 +1,210 @@
+"""Translate the bounded arithmetic fragment in the reviewed seven Grid definitions."""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import re
+from pathlib import Path
+
+SOURCE = Path(__file__).resolve().parents[1] / "src/lib.emel"
+DEST = Path(__file__).with_name("GridProof") / "Machine.lean"
+VARS = {
+    "rows": "h",
+    "cols": "w",
+    "row": "r",
+    "col": "c",
+    "index": "i",
+    "total": "total",
+    "start": "start",
+    "expected": "n",
+    "actual": "actual",
+}
+
+
+def translate(expr):
+    """Only translate operators whose integer semantics are modelled here."""
+
+    def term(t):
+        if isinstance(t, ast.Name) and t.id in VARS:
+            return VARS[t.id]
+        if isinstance(t, ast.Constant) and type(t.value) is int and 0 <= t.value <= 2147483647:
+            return str(t.value)
+        if isinstance(t, ast.BoolOp) and isinstance(t.op, ast.Or):
+            return " ∨ ".join(term(x) for x in t.values)
+        if isinstance(t, ast.Compare) and len(t.ops) == 1:
+            symbol = {
+                ast.Lt: "<",
+                ast.Gt: ">",
+                ast.GtE: "≥",
+                ast.LtE: "≤",
+                ast.NotEq: "≠",
+                ast.Eq: "=",
+            }.get(type(t.ops[0]))
+            if symbol:
+                return f"{term(t.left)} {symbol} {term(t.comparators[0])}"
+        if isinstance(t, ast.BinOp):
+            lhs, rhs = term(t.left), term(t.right)
+            if isinstance(t.op, ast.Mult):
+                width = (
+                    "wide"
+                    if all(
+                        isinstance(x, ast.Call) and x.func.attr == "from_int"
+                        for x in (t.left, t.right)
+                    )
+                    else "narrow"
+                )
+                return f"{width} ({lhs} * {rhs})"
+            if isinstance(t.op, ast.Add):
+                return f"narrow ({lhs} + {rhs})"
+            if isinstance(t.op, ast.Div):
+                return f"Int.tdiv {lhs} {rhs}"
+            if isinstance(t.op, ast.Mod):
+                return f"Int.tmod {lhs} {rhs}"
+        if isinstance(t, ast.Tuple) and len(t.elts) == 2:
+            return f"({term(t.elts[0])}, {term(t.elts[1])})"
+        if (
+            isinstance(t, ast.Call)
+            and isinstance(t.func, ast.Attribute)
+            and (
+                isinstance(t.func.value, ast.Name)
+                and t.func.value.id == "Int64"
+                and len(t.args) == 1
+                and not t.keywords
+            )
+        ):
+            arg = term(t.args[0])
+            if t.func.attr == "from_int":
+                return arg
+            if t.func.attr == "to_int":
+                return "narrow " + arg
+        raise ValueError(f"Unsupported Grid arithmetic: {expr}")
+
+    try:
+        return term(ast.parse(expr.replace("||", " or "), mode="eval").body)
+    except SyntaxError as e:
+        raise ValueError(f"Review Grid expression: {expr}") from e
+
+
+def extract(source):
+    def read(name, params, pattern):
+        found = re.findall(
+            rf"^(?:pub )?fn {name}(?:\[A\])?\(([^)]*)\) -> [^{{]+\{{\n(.*?)^\}}$",
+            source,
+            re.MULTILINE | re.DOTALL,
+        )
+        if len(found) != 1:
+            raise ValueError(f"Expected one {name} definition")
+        args, body = found[0]
+        if [a.partition(":")[0].strip() for a in args.split(",")] != params.split():
+            raise ValueError(f"Review arguments of {name}")
+        match = re.fullmatch(pattern, " ".join(body.split()))
+        if not match:
+            raise ValueError(f"Review control flow of {name}")
+        return [translate(expr) for expr in match.groups()]
+
+    neg, product, overflow, out = read(
+        "size",
+        "rows cols",
+        r"if (.+?) \{ fail InvalidShape\(rows:, cols:\) \} total = (.+?) "
+        r"if (.+?) \{ fail InvalidShape\(rows:, cols:\) \} (.+)",
+    )
+    invalid, flat = read(
+        "checked_offset", "rows cols row col", r"if (.+?) \{ fail InvalidCell\(row:, col:\) \} (.+)"
+    )
+    read(
+        "offset", "rows cols row col", r"size\(rows, cols\) checked_offset\(rows, cols, row, col\)"
+    )
+    outside, point = read(
+        "position",
+        "rows cols index",
+        r"total = size\(rows, cols\) if (.+?) \{ fail InvalidIndex\(index:\) \} (.+)",
+    )
+    (transposed,) = read(
+        "transpose_index", "rows cols index", r"\(row, col\) = position\(rows, cols, index\) (.+)"
+    )
+    wrongrow, begin, span = read(
+        "row_range",
+        "rows cols row",
+        r"size\(rows, cols\) if (.+?) \{ fail InvalidRow\(row:\) \} start = (.+?) (\(.+\))",
+    )
+    (wronglen,) = read(
+        "get",
+        "cells rows cols row col",
+        r"expected = size\(rows, cols\) actual = Array.size\(cells\) "
+        r"if (.+?) \{ fail WrongLength\(expected:, actual:\) \} "
+        r"index = checked_offset\(rows, cols, row, col\) "
+        r"Option.or_fail\(Array.get\(cells, index\), InvalidCell\(row:, col:\)\)",
+    )
+    return f"""-- Generated by verification/bridge.py. Recheck the matching control flow before updating.
+import GridProof.Model
+
+namespace GridProof
+
+def wide (x : Int) := x.bmod (2 ^ 64)
+def narrow (x : Int) := x.bmod (2 ^ 32)
+
+def machineSize (h w : Int) : Except Error Int :=
+  if {neg} then .error (.shape h w)
+  else
+    let total := {product}
+    if {overflow} then .error (.shape h w)
+    else .ok ({out})
+
+def machineCell (h w r c : Int) : Except Error Int :=
+  if {invalid} then .error (.cell r c)
+  else .ok ({flat})
+
+def machineOffset (h w r c : Int) : Except Error Int :=
+  match machineSize h w with
+  | .error e => .error e
+  | .ok _ => machineCell h w r c
+
+def machinePosition (h w i : Int) : Except Error (Int × Int) :=
+  match machineSize h w with
+  | .error e => .error e
+  | .ok total =>
+    if {outside} then .error (.index i)
+    else .ok {point}
+
+def machineTranspose (h w i : Int) : Except Error Int :=
+  match machinePosition h w i with
+  | .error e => .error e
+  | .ok (r, c) => .ok ({transposed})
+
+def machineRow (h w r : Int) : Except Error (Int × Int) :=
+  match machineSize h w with
+  | .error e => .error e
+  | .ok _ =>
+    if {wrongrow} then .error (.row r)
+    else
+      let start := {begin}
+      .ok {span}
+
+def machineGet {{α : Type}} (xs : Array α) (h w r c : Int) : Except Error α :=
+  match machineSize h w with
+  | .error e => .error e
+  | .ok n =>
+    let actual := narrow xs.size
+    if {wronglen} then .error (.storage n actual)
+    else match machineCell h w r c with
+    | .error e => .error e
+    | .ok i => match xs[i.toNat]? with
+      | none => .error (.cell r c)
+      | some x => .ok x
+
+end GridProof
+"""
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true")
+    args = parser.parse_args()
+    model = extract(SOURCE.read_text(encoding="utf-8"))
+    if args.write:
+        DEST.write_text(model, encoding="utf-8")
+    elif not DEST.is_file() or DEST.read_text(encoding="utf-8") != model:
+        raise SystemExit(
+            "Grid extraction is stale. Review verification/bridge.py and Machine.lean."
+        )

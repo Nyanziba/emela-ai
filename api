@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+tools=$(CDPATH='' cd -P "$(dirname "$0")/tools" && pwd)
+if [ "${1-}" = image-plan ]; then
+    shift
+    exec "$tools/run" "$tools/image_plan.py" "$@"
+fi
+exec "$tools/run" "$tools/search.py" "$@"

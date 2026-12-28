@@ -1,0 +1,323 @@
+{
+  "header": {
+    "schema": 1,
+    "compiler": "emela 0.29.2+aa404b0",
+    "model": {
+      "name": "qwen2.5-coder:3b",
+      "digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+      "quantization": "Q4_K_M",
+      "ollama": "0.15.6"
+    },
+    "seed": 42,
+    "options": {
+      "temperature": 0,
+      "num_predict": 96,
+      "num_ctx": 8192
+    },
+    "modes": [
+      "plan"
+    ],
+    "attempts": 2,
+    "tasks": [
+      "storage_4",
+      "at_4",
+      "sample_4",
+      "locate_4",
+      "rotate_4",
+      "span_4",
+      "moved_1",
+      "moved_2",
+      "moved_3",
+      "moved_4",
+      "moved_pair_4",
+      "restored_4"
+    ],
+    "task_digest": "151f964016fe90214251da59833bc843ee3d3f742291f4963c0ef6654e6aeb87",
+    "sources": {
+      "Data": {
+        "Pome.toml": "1f4cb580689d6b8aba2d5698a5fbf7856b28f951536ca9773bcc9a7d6795043c",
+        "src/json_lines.emel": "d2e37c86489ff8f1642b904991e30050f06b9416d8633c3f76fec3bdc8a43095",
+        "src/lib.emel": "49d05b453691ef9dbf14ba3f5353999286bc3fc86ef0e6bfc533c0e9d646b063"
+      },
+      "Grid": {
+        "Pome.toml": "0cd4a56c250e2d214ac13c31c461156b33cb181d6b37605cf279d82b1ee53f63",
+        "src/lib.emel": "f5375d9419d6ffc101a6dcffd9f5b77422f48e00ab039df4b9ab27f67b39c857"
+      }
+    },
+    "prompts": "95373225775ff78d451c7b8ba3ec0909d0790826267687e80d5421e60588abbe",
+    "suite": "images",
+    "format": {
+      "type": "object",
+      "properties": {
+        "expr": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "expr"
+      ],
+      "additionalProperties": false
+    },
+    "concise": true,
+    "types": {
+      "Grid.get": "fn get[A](cells: Array[A], rows: Int, cols: Int, row: Int, col: Int) -> A fails InvalidShape | InvalidCell | WrongLength",
+      "Grid.offset": "fn offset(rows: Int, cols: Int, row: Int, col: Int) -> Int fails InvalidShape | InvalidCell",
+      "Grid.position": "fn position(rows: Int, cols: Int, index: Int) -> (Int, Int) fails InvalidShape | InvalidIndex",
+      "Grid.row_range": "fn row_range(rows: Int, cols: Int, row: Int) -> (Int, Int) fails InvalidShape | InvalidRow",
+      "Grid.size": "fn size(rows: Int, cols: Int) -> Int fails InvalidShape",
+      "Grid.transpose_index": "fn transpose_index(rows: Int, cols: Int, index: Int) -> Int fails InvalidShape | InvalidIndex",
+      "List.length": "fn length[A](xs: List[A]) -> Int",
+      "Std.Map.to_list": "fn to_list[K, V](m: Map[K, V]) -> List[(K, V)]",
+      "String.length": "fn length(s: String) -> Int"
+    },
+    "vocabulary": "fbb34276b6c064ddd074d31383b258f2e6035d06106eb69786736a4a5d9ba63f"
+  },
+  "runs": [
+    {
+      "task": "storage_4",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.size(nx, ny)\"\n}",
+          "input": 109,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "hidden",
+          "code": "Grid.size(nx, ny)",
+          "prompt_hash": "ea9e2b18efcf364f61392de7ff3ef95c346fed6e2fe12aa07fdc49d37a464e89"
+        }
+      ]
+    },
+    {
+      "task": "at_4",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.offset(v, u, ny, nx)\"\n}",
+          "input": 120,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": " InvalidCell(row: 3, col: 5)",
+          "code": "Grid.offset(v, u, ny, nx)",
+          "prompt_hash": "3ef7f6bab168c72eb4abc6edab67b23529da10849706f022cb7592dd673c8334"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Grid.size(ny, Grid.transpose_index(ny, nx, u))\"\n}",
+          "input": 177,
+          "output": 25,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Grid.size(ny, Grid.transpose_index(ny, nx, u))",
+          "prompt_hash": "75f8dc4252b18ec3a662d3fa906694e31e799e77aef81b8a7be3225e158403d9"
+        }
+      ]
+    },
+    {
+      "task": "sample_4",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\n    \"expr\": \"Grid.get(samples, ny, nx, v, u)\"\n}",
+          "input": 169,
+          "output": 20,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Grid.get(samples, ny, nx, v, u)",
+          "prompt_hash": "114efe63864e753e123266c2756505ada81882b64fc74323e25dd39e8eb5c4be"
+        }
+      ]
+    },
+    {
+      "task": "locate_4",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.position(nx, ny, k)\"\n}",
+          "input": 137,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Grid.position(nx, ny, k)",
+          "prompt_hash": "9b9b66d040f08e133e10438e875fe9e713843953f2840c18d3c3c35f1b51489f"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Grid.position(nx, ny, k)\"\n}",
+          "input": 190,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Grid.position(nx, ny, k)",
+          "prompt_hash": "e6b72bf0ad407a1a802dcccb76201166fe5cbe93a32f52c14caa2b42fd3df8f0"
+        }
+      ]
+    },
+    {
+      "task": "rotate_4",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.transpose_index(ny, nx, k)\"\n}",
+          "input": 121,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Grid.transpose_index(ny, nx, k)",
+          "prompt_hash": "a7783859b1eacb3dc7408ebbcf3ffe2bfcab2745a964d85954cdafad59d7ade7"
+        }
+      ]
+    },
+    {
+      "task": "span_4",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.row_range(ny, nx, v)\"\n}",
+          "input": 145,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Grid.row_range(ny, nx, v)",
+          "prompt_hash": "e88a0bb3a5489a705e7fae2f20e7e1a10d981893d33df24770518a5fab01b6bf"
+        }
+      ]
+    },
+    {
+      "task": "moved_1",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"Grid.transpose_index(height, width, Grid.offset(y, x, height, width))\"}",
+          "input": 128,
+          "output": 22,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": " InvalidCell(row: 2, col: 4)",
+          "code": "Grid.transpose_index(height, width, Grid.offset(y, x, height, width))",
+          "prompt_hash": "bccd1ad5797fce6d5edbbf2118b6364431e26701453e3d8a3ad37cced049b80a"
+        },
+        {
+          "raw": "{\"expr\":\"Grid.offset(y, x, height, width)\"}",
+          "input": 189,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": " InvalidCell(row: 2, col: 4)",
+          "code": "Grid.offset(y, x, height, width)",
+          "prompt_hash": "2cc05cb1f0a94b9a3c6e17c1fac71ed48a47fe7aba94e0a6f269175c3ce1e282"
+        }
+      ]
+    },
+    {
+      "task": "moved_2",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"Grid.transpose_index(rows, cols, Grid.offset(rows, cols, row, col))\"}",
+          "input": 128,
+          "output": 22,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Grid.transpose_index(rows, cols, Grid.offset(rows, cols, row, col))",
+          "prompt_hash": "343eb2d21a48696768ac4dae72319589bc40820eb1ab5664ad25c88c401fb11f"
+        }
+      ]
+    },
+    {
+      "task": "moved_3",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.transpose_index(h, w, Grid.offset(y, x, h, w))\"\n}",
+          "input": 128,
+          "output": 25,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": " InvalidCell(row: 2, col: 4)",
+          "code": "Grid.transpose_index(h, w, Grid.offset(y, x, h, w))",
+          "prompt_hash": "71e906f662ed47c5508df2a40834ab36088faacab8e3a9cce2e12073e568e3dc"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Grid.offset(y, x, h, w)\"\n}",
+          "input": 192,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": " InvalidCell(row: 2, col: 4)",
+          "code": "Grid.offset(y, x, h, w)",
+          "prompt_hash": "57e1a99cf9df169b327b711617767354dfaadd73f8c795f16e62026799a187a1"
+        }
+      ]
+    },
+    {
+      "task": "moved_4",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.transpose_index(ny, nx, Grid.offset(ny, nx, v, u))\"\n}",
+          "input": 129,
+          "output": 27,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Grid.transpose_index(ny, nx, Grid.offset(ny, nx, v, u))",
+          "prompt_hash": "7e48848fa211ec45e4074b8cf070f11f930ecdba14e966a5f38ae91f022d2ec4"
+        }
+      ]
+    },
+    {
+      "task": "moved_pair_4",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Grid.position(ny, nx, Grid.transpose_index(ny, nx, k))\"\n}",
+          "input": 144,
+          "output": 25,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Grid.position(ny, nx, Grid.transpose_index(ny, nx, k))",
+          "prompt_hash": "12b610887aadfe870d528b3686a5185fad2ff1cb19af299331e8d71319c821cc"
+        },
+        {
+          "raw": "{\n  \"expr\": \"Grid.position(ny, nx, Grid.transpose_index(ny, nx, k))\"\n}",
+          "input": 206,
+          "output": 25,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Grid.position(ny, nx, Grid.transpose_index(ny, nx, k))",
+          "prompt_hash": "5bb17faa0629cec2d69d49fe2a47615a6e50e2137a17a8c1cc703f9a7dbb13c0"
+        }
+      ]
+    },
+    {
+      "task": "restored_4",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"Grid.transpose_index(ny, nx, k)\"}",
+          "input": 127,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Grid.transpose_index(ny, nx, k)",
+          "prompt_hash": "e3389b44933450c4ef7b3daf9d9554fd6ca152a45a5d5dd89952582e4daa243b"
+        },
+        {
+          "raw": "{\"expr\":\"Grid.offset(ny, nx, k, k)\"}",
+          "input": 179,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": " InvalidCell(row: 9, col: 9)",
+          "code": "Grid.offset(ny, nx, k, k)",
+          "prompt_hash": "a68e4cf1a25fb455379a4a479125a2da611a20e86193d551764739fb57ef660a"
+        }
+      ]
+    }
+  ]
+}

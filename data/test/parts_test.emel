@@ -1,0 +1,65 @@
+import Std.Array
+import Lib.{InvalidSize, InvalidLength, InvalidRange, LengthMismatch}
+
+@test
+fn chunks_keep_the_tail() {
+  assert Lib.chunks([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]
+  assert Lib.chunks(["a", "b"], 1) == [["a"], ["b"]]
+  assert Lib.chunks([1, 2], 2147483647) == [[1, 2]]
+  empty: List[Int] = []
+  assert Lib.chunks(empty, 4) == []
+}
+
+@test
+fn reject_non_positive_sizes_even_on_empty_inputs() {
+  empty: List[Int] = []
+  e1 = Some(Lib.chunks(empty, 0)) escape { InvalidSize(0) -> None }
+  e2 = Some(Lib.windows(empty, -1)) escape { InvalidSize(-1) -> None }
+  e3 = Some(Lib.chunk_ranges(0, 0)) escape { InvalidSize(0) -> None }
+  assert e1 == None
+  assert e2 == None
+  assert e3 == None
+}
+
+@test
+fn windows_need_a_complete_group() {
+  assert Lib.windows([1, 2, 3, 4], 2) == [[1, 2], [2, 3], [3, 4]]
+  assert Lib.windows([1, 2], 1) == [[1], [2]]
+  assert Lib.windows([1, 2], 2) == [[1, 2]]
+  assert Lib.windows([1, 2], 2147483647) == []
+}
+
+@test
+fn ranges_are_half_open_and_never_add_past_the_limit() {
+  assert Lib.chunk_ranges(0, 2) == []
+  assert Lib.chunk_ranges(5, 2) == [(0, 2), (2, 4), (4, 5)]
+  assert Lib.chunk_ranges(2147483647, 1500000000) == [(0, 1500000000), (1500000000, 2147483647)]
+  assert Lib.chunk_ranges(2147483647, 2147483647) == [(0, 2147483647)]
+  invalid = Some(Lib.chunk_ranges(-1, 3)) escape { InvalidLength(-1) -> None }
+  assert invalid == None
+}
+
+@test
+fn exact_slice_rejects_clipping() {
+  a = Array.from_list([10, 20, 30])
+  assert Lib.slice_exact(a, 1, 3).to_list() == [20, 30]
+  assert Lib.slice_exact(a, 3, 3).to_list() == []
+  assert Lib.slice_exact(a, 0, 3).to_list() == [10, 20, 30]
+  for_bad = [(-1, 0), (0, 4), (2, 1), (4, 4)]
+  List.each(for_bad, |(i, j)| {
+    bad = {
+      Lib.slice_exact(a, i, j)
+      None
+    } escape { InvalidRange(from:, to:, length:) -> Some((from, to, length)) }
+    assert bad == Some((i, j, 3))
+  })
+}
+
+@test
+fn exact_zip_reports_the_first_missing_position() {
+  assert Lib.zip_exact([1, 2], ["A", "B"]) == [(1, "A"), (2, "B")]
+  short = Some(Lib.zip_exact([1], [2, 3])) escape { LengthMismatch(1) -> None }
+  long = Some(Lib.zip_exact([1, 2, 3], [4, 5])) escape { LengthMismatch(2) -> None }
+  assert short == None
+  assert long == None
+}
