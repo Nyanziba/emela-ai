@@ -172,12 +172,51 @@ def projections(entries):
     for log, plan in entries.values():
         runs = catalog.read_json(catalog.ROOT / log["file"])["runs"]
         for mode in log["metrics"]:
+            if mode == "example-plan":
+                continue
             rows = [r for r in runs if r["mode"] == mode]
             passed, count, calls, tokens, cost = project(plan, rows)
             lines.append(
                 f"| `{log['generated_with']}` | `{log['model']['name']}` | "
                 f"[{log['constraint']}](../{log['file']}) | {mode} | {passed}/{count} | "
                 f"{calls} | {tokens:,} | {cost} |"
+            )
+    return lines
+
+
+def choices(logs):
+    """Show only real, paired trials. A saved model reply is never used as a new generation."""
+    lines = []
+    for log in logs:
+        if not {"plan", "example-plan"} <= log["metrics"].keys():
+            continue
+        data = catalog.read_json(catalog.ROOT / log["file"])
+        decisions = data["header"]["selection"]["decisions"]
+        trials = {(r["task"], r["mode"]): r["attempts"] for r in data["runs"]}
+        lines += [
+            "",
+            f"### [`{log['model']['name']}` と `{log['generated_with']}` の公開例による選択](../{log['file']})",
+            "",
+            (
+                "分割の対象だけを示します。残った式が 1 個なら直接採用し、それ以外は通常の候補で生成します。"
+                "各欄の矢印は同じ課題の plan → example-plan です。成否には先頭の例以外の採点も含みます。"
+            ),
+            "",
+            "| 課題 | 残った数 / 試した数 | 公開例で選んだ式 | 成否 | 呼び出し | 入出力トークン |",
+            "|---|---:|---|---|---:|---:|",
+        ]
+        for key in data["header"]["tasks"]:
+            if key not in decisions:
+                continue
+            item = decisions[key]
+            name = f"`{item['candidate']}`" if item["candidate"] else "保留"
+            both = [trials[key, m] for m in ("plan", "example-plan")]
+            outcomes = " → ".join("合格" if t[-1]["outcome"] == "pass" else "不合格" for t in both)
+            calls = " → ".join(str(sum(a["stop"] != "direct" for a in t)) for t in both)
+            tokens = " → ".join(str(sum(a["input"] + a["output"] for a in t)) for t in both)
+            lines.append(
+                f"| `{key}` | {len(item['choices'])}/{item['tested']} | {name} | "
+                f"{outcomes} | {calls} | {tokens} |"
             )
     return lines
 
@@ -261,25 +300,28 @@ def results(records):
     if logs:
         lines += [
             "",
-            "## 保存した回答の成績",
+            "## 実測したモデル呼び出しと成績",
             "",
             (
                 "同一の回答は再採点しても 1 回だけ集計します。トークンは失敗を含む入力と出力の合計です。"
+                "呼び出しは再試行を含む生成回数です。直接選択は最初にモデルを使わず式を返した問数です。"
+                "example-plan は公開例を実行して候補を選び、残りは plan と同じ条件で解きます。"
                 "[測定条件と限界](../bench/updates/README.md)も参照してください。"
             ),
             "",
-            "| 生成時の Emela | モデル | 制約 | 渡した情報 | 初回成功 | 最終成功 | 入出力トークン | 成功あたり |",
-            "|---|---|---|---|---:|---:|---:|---:|",
+            "| 生成時の Emela | モデル | 制約 | 方式 | 初回成功 | 最終成功 | 入出力トークン | 成功あたり | 呼び出し | 直接選択 |",
+            "|---|---|---|---|---:|---:|---:|---:|---:|---:|",
         ]
         for log in logs.values():
             for mode, row in log["metrics"].items():
                 cost = row["per_success"] if row["passed"] else "—"
+                calls = row.get("calls", row["n"] + row["retries"] - row["direct"])
                 lines.append(
                     f"| `{log['generated_with']}` | `{log['model']['name']}` | "
                     f"[{log['constraint']}](../{log['file']}) | {mode} | {row['first']}/{row['n']} | "
-                    f"{row['passed']}/{row['n']} | {row['total']:,} | {cost} |"
+                    f"{row['passed']}/{row['n']} | {row['total']:,} | {cost} | {calls} | {row['direct']} |"
                 )
-    return lines + projections(generated) + [""]
+    return lines + choices(logs.values()) + projections(generated) + [""]
 
 
 def report():

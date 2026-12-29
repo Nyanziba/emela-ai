@@ -1,7 +1,32 @@
 {
-  "fingerprint": "8098aa451c41ddeba79f5a694ee2eb0d1582acabfa2caaf9125e6efc1f307ad1",
+  "fingerprint": "0ff3e59a80c0811d1f182e01c8eb4bf145ac3cf940c0f7d18284ee39035cdff3",
   "runs": {
     "emela 0.29.2+aa404b0": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 9,
+        "native": 9,
+        "wasm": 9
+      },
+      "fresh": true,
+      "counterexamples": {
+        "read_row": [
+          {
+            "target": "js",
+            "input": "read_row 1 2 0 2",
+            "expected": "[0,1]",
+            "actual": "[0]",
+            "before": "Grid.row_range(rows, cols, row)",
+            "after": "Grid.row_range(cols, rows, row)"
+          }
+        ]
+      }
+    },
+    "emela 0.29.3+8021dc2": {
       "targets": [
         "js",
         "native",
@@ -50,36 +75,15 @@
           }
         ]
       }
-    },
-    "emela 0.29.3+02b6754": {
-      "targets": [
-        "js",
-        "native",
-        "wasm"
-      ],
-      "tests": {
-        "js": 9,
-        "native": 9,
-        "wasm": 9
-      },
-      "fresh": true,
-      "counterexamples": {
-        "read_row": [
-          {
-            "target": "js",
-            "input": "read_row 1 2 0 2",
-            "expected": "[0,1]",
-            "actual": "[0]",
-            "before": "Grid.row_range(rows, cols, row)",
-            "after": "Grid.row_range(cols, rows, row)"
-          }
-        ]
-      }
     }
   },
   "theorems": {
     "ExampleProof.after_decode": "verification/ExampleProof.lean:45",
     "ExampleProof.axes_matter": "verification/ExampleProof.lean:139",
+    "ExampleProof.calls_saved": "verification/ExampleProof.lean:283",
+    "ExampleProof.choose_abstains": "verification/ExampleProof.lean:274",
+    "ExampleProof.choose_iff": "verification/ExampleProof.lean:259",
+    "ExampleProof.choose_intended": "verification/ExampleProof.lean:267",
     "ExampleProof.cut_example_ambiguous": "verification/ExampleProof.lean:234",
     "ExampleProof.cut_probe_distinguishes": "verification/ExampleProof.lean:242",
     "ExampleProof.cuts_need_positions": "verification/ExampleProof.lean:220",

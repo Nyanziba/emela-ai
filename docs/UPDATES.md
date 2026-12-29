@@ -62,13 +62,32 @@ Python 3.11 以降、Git、GitHub への接続を使います。公開された 
 AI の新規測定は明示的に `--measure` を付けたときです。モデルはローカル Ollama の `qwen2.5-coder:3b` です。指定先はループバックで、ポートは既定値 11434 か `--port` で選びます。検証が通ってから入力文を作るので、古い照合状態を示す注意書きが混ざるのを防げます。
 
 ```sh
-./update --verify v0.29.3 --measure
-./update --verify main \
-  --answers bench/updates/v0.29.3.json \
-  --answers bench/updates/v0.29.3-typed.json
+./update --verify pinned --measure
+EMELA="$PWD/emela-lean/.sources/emela/target/debug/emela" \
+  ./tools/run tests/compare_selection.py
+```
+
+下の例は `8021dc2` で生成した結果と、手元の `0.29.2+aa404b0` での試走を正式版に適用したときのものです。小さいモデルは追加測定です。これから測る場合は `--output` に未使用の名前を指定してください。公開済みの回答を再採点するだけなら、最後のコマンドだけを使えます。
+
+```sh
+EMELA="$PWD/emela-lean/.sources/emela/target/debug/emela" \
+  ./evaluate --run --suite updates --typed --concise --attempts 1 --seed 42 \
+  --modes plan example-plan --model qwen2.5-coder:0.5b \
+  --output bench/updates/main-8021dc2e73d1-small.json --resume
+./update --verify v0.29.3 \
+  --answers bench/updates/main-8021dc2e73d1.json \
+  --answers bench/updates/main-8021dc2e73d1-typed.json \
+  --answers bench/updates/main-8021dc2e73d1-small.json \
+  --answers bench/updates/installed-aa404b0-typed.json
 ```
 
 `--answers` は生成済みの式を対象コンパイラで再採点します。生成時と同じコンパイラなら入力文のハッシュも照合します。別のコンパイラで再採点しても、新しくモデルを呼んだ回数には加えません。課題やライブラリのソースが変わって再現できない場合は、新しい条件で測定し直します。`--measure` と `--answers` の両方を省いても、参考解答とモデルを使わない分割の候補選択を検査します。
+
+別の版で測るときは、新しい検証記録の `assessment.answers[].file` にある名前を使います。`--measure` では既存の測定と入力が違う場合、ファイル名に識別用のハッシュが付きます。
+
+`--measure` は従来の 5 条件に `example-plan` を加え、12 問を各 1 回試します。これは毎回 72 回生成するという意味ではありません。公開例で決められた問の生成は省き、型と候補だけで解く `plan` と同じ入力文を用意して残りを比較します。[比較だけを行う手順](EVALUATION.md) もあります。
+
+分割候補の選択は、証明の目録とライブラリの入力、対象コンパイラでの 3 環境の照合と誤実装の検出を確認した後に行います。ログには目録のハッシュ、試した式の数、例を通った候補、選択した式を記録します。`--replay` では公開例で選択をやり直し、保存した結果と違えば停止します。`--report` はモデルやコンパイラを使わず記録を集計します。
 
 ## 4　履歴を見直して PR に含める
 

@@ -1,10 +1,10 @@
 # 検証対象の版
 
-[固定したコミット](upstream.json) は 2026 年 12 月 29 日 15 時 33 分（日本時間）に確認した公式 `main` です。Emela のバージョン番号が同じでも、コミットによって標準関数、診断、生成するコードが変わります。[更新手順](UPDATES.md) と [前回との差分](PROGRESS.md) も参照してください。
+[固定したコミット](upstream.json) は 2026 年 12 月 29 日 20 時 01 分（日本時間）に確認した公式 `main` です。Emela のバージョン番号が同じでも、コミットによって標準関数、診断、生成するコードが変わります。[更新手順](UPDATES.md) と [前回との差分](PROGRESS.md) も参照してください。
 
 | 対象 | 仕様 | コンパイラ | 確認範囲 |
 |---|---|---|---|
-| 公式 main | [29cb3b0](https://github.com/emela-lang/spec/tree/29cb3b07a92c54a857a5b5591c907092fae75cb2) | [02b6754](https://github.com/emela-lang/emela/tree/02b675477c377b3e4341504c0b85946aec2e3016) | 同梱仕様 31 ファイルと公式の索引、コンパイラの対応表・証明・実行、ライブラリと利用例、AI 回答の再採点 |
+| 公式 main | [b82d32a](https://github.com/emela-lang/spec/tree/b82d32ae9b8b0d1da0820c9608b48553a1b50e10) | [8021dc2](https://github.com/emela-lang/emela/tree/8021dc2e73d1571a3f1e9e7fec500640ec75d68b) | 同梱仕様 31 ファイルと公式の索引、コンパイラの対応表・証明・実行、ライブラリと利用例、AI 評価 |
 | [正式版 v0.29.3](https://github.com/emela-lang/emela/releases/tag/v0.29.3) | [9411eb3](https://github.com/emela-lang/spec/tree/9411eb3d968012375812430106fe83279205a3a9) | [6368ef0](https://github.com/emela-lang/emela/tree/6368ef09328cc3ebc7cb4a86939706775e00f9fc) | 同梱仕様 31 ファイル、ライブラリと利用例、標準関数の有無、依存の重複、NaN の比較、AI 評価 |
 | 手元の配布版 | ライブラリの基準と同じ | `0.29.2+aa404b0` | ライブラリと利用例の回帰検査 |
 
@@ -12,7 +12,7 @@
 
 ## 実際に異なる結果
 
-| 検査 | v0.29.3 | main の 02b6754 |
+| 検査 | v0.29.3 | main の 8021dc2 |
 |---|---|---|
 | `Map` と `Set` の `any`・`all` | 4 関数とも公開されていない | 4 関数とも公開。空、成功、短絡、途中の失敗を 3 環境で各 200 通り照合 |
 | 同じキーを通常依存とテスト依存に宣言 | 拒否、診断番号なし | 拒否、`E2308` |
@@ -25,7 +25,18 @@
 
 ## コンパイラ側の検査
 
-[別冊](../emela-lean/README.md) で仕様 293 節中 83 節と実装 83 ファイルを 76 組に対応づけました。登録定理は 548 件です。このうち 354 件が抽出した定義を直接または間接に参照します。[検証記録](../emela-lean/dist/VERIFICATION.json) には 4 組の反例と 3 組の版による差が含まれます。各節の一部の規則を扱っており、全節の証明、抽出器の正しさ、全ての変換での意味保存は引き続き課題です。
+[別冊](../emela-lean/README.md) で仕様 294 節中 86 節と実装 88 ファイルを 80 組に対応づけました。登録定理は 569 件です。このうち 375 件が抽出した定義を直接または間接に参照します。[検証記録](../emela-lean/dist/VERIFICATION.json) には 4 組の反例と 3 組の版による差が含まれます。各節の一部の規則を扱っており、全節の証明、抽出器の正しさ、全ての変換での意味保存は引き続き課題です。
+
+[前回の記録](https://github.com/Nyanziba/emela-ai/blob/c8ca1959e1b7d5f0a92d26ffd847f58c3196bbaf/docs/PROGRESS.md) から、次の 4 組を追加しました。
+
+このうち `8021dc2` で加えた 4 組には計 21 件の新しい定理があります。別に、上流が `W3003` を登録したため、[以前の未登録を示す定理](https://github.com/Nyanziba/emela-ai/blob/c8ca1959e1b7d5f0a92d26ffd847f58c3196bbaf/emela-lean/Emela/DiagnosticCodes.lean) を [登録済みであることを示す定理](../emela-lean/Emela/DiagnosticCodes.lean#L125) に置き換えました。この版では 22 件追加、1 件取り下げ、差し引き 21 件増です。
+
+| 対応 | Lean で確認した条件 | 実行で確認する例 |
+|---|---|---|
+| [共有のある自己比較](../emela-lean/docs/PAIRS.md#shared-self) | 有限の二分構造で NaN を見落とさず、子の展開回数がオブジェクト数の 8 倍以下 | JS で共有の形、深さ、NaN の位置を変え、判定と展開回数を 840 件照合 |
+| [escape の末尾呼び出し](../emela-lean/docs/PAIRS.md#escape-tail) | 選択と束縛が同じとき、ループ化で枝の結果と状態を保存 | 3 環境でガード付きの再帰と入れ子のループを入力 12 万まで実行 |
+| [同名の効果とハンドラ](../emela-lean/docs/PAIRS.md#named-supply) | 名前を付けた項と `by` の右側では括弧の有無で解決先が変わる | `Tasks` で括弧を外す場所により E4108 と E4301 が分かれる |
+| [公開関数の注釈](../emela-lean/docs/PAIRS.md#public-signature) | W3003 の発生条件と補う注釈、補完の冪等性 | 警告 4 件の位置と編集内容を検査し、2 回目の自動修正では差分がないことを確認 |
 
 ```sh
 ./update --check

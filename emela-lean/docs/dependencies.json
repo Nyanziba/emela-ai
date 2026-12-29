@@ -1,8 +1,8 @@
 {
   "inputs": {
-    "Emela.lean": "1db39b73ddfcbee6354527eb7e3c8ba2d3e0f76dffb9f0d96c9e4dead1f6c266",
+    "Emela.lean": "a39d60e86ef5975cdd39af01459ccd643ac4dbc4c3ba8bc8c1e66cc9d2bf6483",
     "Audit.lean": "78697ed39f32dad8f2c76ad2590275117b1825e09c3760085d1786af267ab758",
-    "docs/catalog.json": "5830a4fe2fc149726d66d488551dfe0cb40a669a777856693a5929ec69c2a772",
+    "docs/catalog.json": "8ffb7945eb21898d2aeff4917dec00aac4b1572558df92ae2542c08644461c5d",
     "Emela/Arithmetic.lean": "3439c72ce9cf7420a514e3fe4ea0bdcb5c38bec63197bd9254dc79ec49e6cf8e",
     "Emela/Arrays.lean": "ecd02ba9a3b2b907ccbbddc31b1c3a9315b72090ef08228888c1bdfd201d5a31",
     "Emela/Backend.lean": "bf60fdae06bfd5db9d7d26740e982e6900c49ffa10aa8a87943965c173886851",
@@ -12,14 +12,15 @@
     "Emela/Checked.lean": "bc3de30e1f7110c24a93203211cdf033fa7f1a5db93e8aa326345ba9b5c19924",
     "Emela/CheckedIndex.lean": "8604ac3d1dce4ad2656eaf5969bd534877170efb62d58233dd2f75ae77c12f95",
     "Emela/CheckedRules.lean": "b13c37b195c38598387f0fa99b9df11620bb2051bcfc48a4fa10c2b39d2dc3c0",
-    "Emela/Checker.lean": "cf8fe844e75c725cec04fceed9f12ceb4affd2e54ae8529a22976b28f6d45eb9",
+    "Emela/Checker.lean": "4e726327ccea2052c541d7529344e84fbf1f502f81e91c6bdef3adb257d94820",
     "Emela/Corners.lean": "57384b7ad040e90826a19342de6f62f7f3d75efeed0def1853885c8ad61326c5",
     "Emela/Counters.lean": "0b72c8777a6497b4fe935893268d6fb1c8938d64a89b3c1cdd08d8594736d147",
-    "Emela/DiagnosticCodes.lean": "c49cf3a1e0a97237952ca119b7427297dc42dcac65a9402555e7a3b433493364",
-    "Emela/DiagnosticRules.lean": "6249ede00cf5fb5b118ad4fab1c5069abd4add7f6fa9c9ed9d0676d2585abd6f",
+    "Emela/DiagnosticCodes.lean": "227df0ba7280d22a0e4c6e3fa2e3f4085dbd5b6f888aa861b5f6bbc5b44d6b86",
+    "Emela/DiagnosticRules.lean": "86c9c16afb29b1d7a7d96bfc493c196d5123f4cd74e6db56a167ec1853c63fb1",
     "Emela/DigitRules.lean": "42bf074bdd5c07565717c99c068077646542a8794374db87ea2724960a29a8d6",
     "Emela/Entry.lean": "6b2195a90f8e6db0cbc8a772bf3443f9dccf9b975df0332c62c9e7ff072d8145",
-    "Emela/Extracted.lean": "04ab8104a606bcf660ab75391715cc0bf0fc37303c25ea4a3a6106664ae424f5",
+    "Emela/EscapeTail.lean": "61da49f46d18adffd4a2c45d1cc060c10da8b58ce1b951f4244d953575ec667c",
+    "Emela/Extracted.lean": "7b47f3d9306d343f43027ed900ef24ed8236796027acb1d2ce2ef5e631e9f4fe",
     "Emela/Features.lean": "0f2fd9b7b68989bf47df77f6f1c0325c092c64145c06b1a4b4d8e9b86cca58c9",
     "Emela/FinitePatterns.lean": "fda1ce680dd524a44a7b74d504b10eebe6d63001ce32f7a5de1cc6eb3d261430",
     "Emela/Folding.lean": "07965c22c367ee102b2b31f8666e0a23b0b6fabf2f5903955e7ffd6b7d71ece1",
@@ -40,6 +41,7 @@
     "Emela/ManifestCheck.lean": "3d818764cd10db7d3c37da7f4f0551710dcb971083419c55b18b6c914246db10",
     "Emela/Matching.lean": "07a57961fd568073a0f0da75c60c79cb1cc684313c16ddfee14213ac96184398",
     "Emela/Matrix.lean": "9ce47fb4bdcbdbbb84bed3f674202f3fd24e5236aa9776a7248ee82fb447775d",
+    "Emela/NamedSupply.lean": "56a13e87977a0e54d274fa9f36a9a415553aa2a8c6f64fefc43334175f34ccd1",
     "Emela/Names.lean": "fbe77f3536fa14f0d5a051afd806ff54b5cbdc93c2be96fe0ceb2e12550a4b37",
     "Emela/Numerals.lean": "68e8f90de92652d332306932d1dc1a5cb229a71198b01eaa28ec436273cb49e3",
     "Emela/OrderedPredicates.lean": "38cd649688e85b1f3d665216e29ad3e2078346e2fa732c3c179450ba76e33bb8",
@@ -48,6 +50,7 @@
     "Emela/PositionRules.lean": "327adc3feb596bcd322023029d02d1d021bbe6badfd6610077e126e2b93ba151",
     "Emela/Positions.lean": "a72261adeffff023a96a2bef886f27775f0eb1f46fe2459db131a5635103da60",
     "Emela/Pratt.lean": "8f4507d7804d6cc4f6ba20884e9829810bf864a8fa76f1b45d1dd8589dc33d0d",
+    "Emela/PublicSignature.lean": "d97bd26d9923b726b50a2484366b8162c12935080c8b2c0da966cef945389ae4",
     "Emela/Queue.lean": "3196414a9f10c057c9ebf902696848949a53ae0f7123ed9cab33279c8a9a61d1",
     "Emela/RangeRules.lean": "37653c28505a2599bb4cb18b525743f0915122f1f1a97455251e818d80e55d48",
     "Emela/Ranges.lean": "2be66f297517274874d83fafe039660bd95be78b23d65f2d789abbe42579bdb3",
@@ -58,13 +61,14 @@
     "Emela/SearchLimit.lean": "e0af97a69514683f41c33d4682009cbc10a200f7dc3b3a27ba8d74ec13942939",
     "Emela/SearchRun.lean": "fb46de2ccc5a979968a2d0c943022597bab8a32f6bcc10e2139d084aca90f1f1",
     "Emela/Semaphore.lean": "565f85d32bad92cbcb00b3fc272231c9fc673bde0b4f8d6a893ba6c9aa212de6",
+    "Emela/Shared.lean": "8f42191f5c51d4a7429105960497bff5748ca21d7908ae267b6f7bdf88cc0d21",
     "Emela/ShortCircuit.lean": "007d834b451633f30690867eb56e03a5eda830126c90f709d21cdc667a6eaa3e",
     "Emela/Source.lean": "1d8edc2c6f072676ea36d66df44178bba31d78cacfb96eceb48d0e14bd9b8086",
     "Emela/SourceRules.lean": "56522a3c5bf8313de6d033fac3497c5f51c9d7502ae0ee0cd68513c6db8bb6fa",
     "Emela/StableSort.lean": "2d1cca15071a1368d3ff7d305fb275d3a06292bd637f4adc4800730196098740",
-    "Emela/Structural.lean": "4f10b253c236090a1eaf6ed22d7c5c9d58ed1bcf287632eb6de6d67065096841",
+    "Emela/Structural.lean": "21cc9699a7c6a80d332656a578d6b2887ab3fdd52d08ddda0c7c92ffdcdce93b",
     "Emela/Supplies.lean": "2938cc54f7e3c5786a8d84cc18557887dd0f6ef7a94031c52b166dc6b0502dd5",
-    "Emela/Tail.lean": "b9eb9655d81410fd343036bed41b1f0f17d06351813726663458326715ce69e6",
+    "Emela/Tail.lean": "51accdd1202bdee9071c498b32a3cd322b4be30f1c58c8bd893a506f70a961c5",
     "Emela/Targets.lean": "77df3a234f09a5776affc2e6cb839c7bf0b1066e49517448ed394d989231aeb9",
     "Emela/TextExpr.lean": "bf74347084cd5bb066d62660a7dca6df825582fd484bcc84e60451af929942f9",
     "Emela/Transitions.lean": "f168bebfa50ec37d6e6d840089add7267f135e1e0759d924b93aabb582c37800",
@@ -1264,21 +1268,11 @@
         "Emela.DiagnosticRules.registry"
       ]
     },
-    "Emela.DiagnosticCodes.lint_not_listed": {
-      "uses": [
-        "Emela.DiagnosticCodes.difference"
-      ],
-      "reaches": [
-        "Emela.DiagnosticCodes.combined",
-        "Emela.DiagnosticCodes.difference",
-        "Emela.DiagnosticCodes.mem_combined",
-        "Emela.DiagnosticCodes.no_repeats",
-        "Emela.DiagnosticCodes.put_perm",
-        "Emela.DiagnosticCodes.rising_iff",
-        "Emela.DiagnosticCodes.separated",
-        "Emela.DiagnosticCodes.union_table"
-      ],
+    "Emela.DiagnosticCodes.lint_registered": {
+      "uses": [],
+      "reaches": [],
       "extracted": [
+        "Emela.DiagnosticRules.bindings",
         "Emela.DiagnosticRules.official",
         "Emela.DiagnosticRules.registry"
       ]
@@ -1468,6 +1462,58 @@
       "reaches": [],
       "extracted": [
         "Emela.Extracted.exitWith"
+      ]
+    },
+    "Emela.EscapeTail.detection": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Extracted.tailInArms"
+      ]
+    },
+    "Emela.EscapeTail.dispatch_correct": {
+      "uses": [
+        "Emela.Tail.body_correct"
+      ],
+      "reaches": [
+        "Emela.Tail.body_correct"
+      ],
+      "extracted": [
+        "Emela.Extracted.rewriteArms",
+        "Emela.Extracted.tailArms"
+      ]
+    },
+    "Emela.EscapeTail.no_call_left": {
+      "uses": [
+        "Emela.Tail.all_tail_calls_replaced"
+      ],
+      "reaches": [
+        "Emela.Tail.all_tail_calls_replaced"
+      ],
+      "extracted": [
+        "Emela.Extracted.rewriteArms",
+        "Emela.Extracted.tailArms"
+      ]
+    },
+    "Emela.EscapeTail.selected_jump": {
+      "uses": [
+        "Emela.EscapeTail.dispatch_correct"
+      ],
+      "reaches": [
+        "Emela.EscapeTail.dispatch_correct",
+        "Emela.Tail.body_correct"
+      ],
+      "extracted": [
+        "Emela.Extracted.rewriteArms",
+        "Emela.Extracted.tailArms"
+      ]
+    },
+    "Emela.EscapeTail.target_preserved": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Extracted.rewriteArms",
+        "Emela.Extracted.tailArms"
       ]
     },
     "Emela.Features.flags_only_add": {
@@ -3453,6 +3499,44 @@
         "Emela.Checker.includeArm"
       ]
     },
+    "Emela.NamedSupply.binds_iff": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.opensBuiltin"
+      ]
+    },
+    "Emela.NamedSupply.empty_opens": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.opensBuiltin",
+        "Emela.Extracted.driverParens"
+      ]
+    },
+    "Emela.NamedSupply.missing_iff": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.opensBuiltin",
+        "Emela.Extracted.driverParens"
+      ]
+    },
+    "Emela.NamedSupply.named_is_not_an_implicit_open": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.opensBuiltin",
+        "Emela.Extracted.driverParens"
+      ]
+    },
+    "Emela.NamedSupply.switches_iff": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.opensBuiltin"
+      ]
+    },
     "Emela.Names.digit_collision": {
       "uses": [],
       "reaches": [],
@@ -4622,6 +4706,53 @@
         "Emela.Extracted.power",
         "Emela.Extracted.rank",
         "Emela.Extracted.rhsIncrement"
+      ]
+    },
+    "Emela.PublicSignature.fails_iff": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.omittedClauses"
+      ]
+    },
+    "Emela.PublicSignature.fixed": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.omittedClauses"
+      ]
+    },
+    "Emela.PublicSignature.idempotent": {
+      "uses": [
+        "Emela.PublicSignature.fixed"
+      ],
+      "reaches": [
+        "Emela.PublicSignature.fixed"
+      ],
+      "extracted": [
+        "Emela.Checker.omittedClauses"
+      ]
+    },
+    "Emela.PublicSignature.registered": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.lintCode",
+        "Emela.DiagnosticRules.bindings"
+      ]
+    },
+    "Emela.PublicSignature.trigger": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.omittedClauses"
+      ]
+    },
+    "Emela.PublicSignature.uses_iff": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.omittedClauses"
       ]
     },
     "Emela.Queue.after_close": {
@@ -5922,6 +6053,56 @@
       "reaches": [],
       "extracted": []
     },
+    "Emela.Shared.bounded": {
+      "uses": [
+        "Emela.Shared.hit",
+        "Emela.Shared.period"
+      ],
+      "reaches": [
+        "Emela.Shared.hit",
+        "Emela.Shared.period"
+      ],
+      "extracted": [
+        "Emela.Extracted.eqMemoPeriod",
+        "Emela.Extracted.eqSkip"
+      ]
+    },
+    "Emela.Shared.hit": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Extracted.eqSkip"
+      ]
+    },
+    "Emela.Shared.period": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Extracted.eqMemoPeriod"
+      ]
+    },
+    "Emela.Shared.self_comparison": {
+      "uses": [
+        "Emela.Shared.bounded",
+        "Emela.Shared.hit"
+      ],
+      "reaches": [
+        "Emela.Shared.bounded",
+        "Emela.Shared.hit",
+        "Emela.Shared.period"
+      ],
+      "extracted": [
+        "Emela.Extracted.eqMemoPeriod",
+        "Emela.Extracted.eqSkip"
+      ]
+    },
+    "Emela.Shared.type_limit": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Extracted.eqOverTypeLimit"
+      ]
+    },
     "Emela.ShortCircuit.chosen_trace": {
       "uses": [],
       "reaches": [],
@@ -6358,7 +6539,8 @@
         "Emela.Structural.shortcut_object"
       ],
       "extracted": [
-        "Emela.Extracted.eqShortcut"
+        "Emela.Extracted.eqShortcut",
+        "Emela.Extracted.eqSkip"
       ]
     },
     "Emela.Structural.nested_witness": {
@@ -6372,7 +6554,8 @@
         "Emela.Structural.shortcut_object"
       ],
       "extracted": [
-        "Emela.Extracted.eqShortcut"
+        "Emela.Extracted.eqShortcut",
+        "Emela.Extracted.eqSkip"
       ]
     },
     "Emela.Structural.omitted_flag_iff": {
@@ -6387,7 +6570,8 @@
         "Emela.Structural.shortcut_object"
       ],
       "extracted": [
-        "Emela.Extracted.eqShortcut"
+        "Emela.Extracted.eqShortcut",
+        "Emela.Extracted.eqSkip"
       ]
     },
     "Emela.Structural.self_with_flag": {
@@ -6402,21 +6586,24 @@
         "Emela.Structural.shortcut_object"
       ],
       "extracted": [
-        "Emela.Extracted.eqShortcut"
+        "Emela.Extracted.eqShortcut",
+        "Emela.Extracted.eqSkip"
       ]
     },
     "Emela.Structural.shortcut_leaf": {
       "uses": [],
       "reaches": [],
       "extracted": [
-        "Emela.Extracted.eqShortcut"
+        "Emela.Extracted.eqShortcut",
+        "Emela.Extracted.eqSkip"
       ]
     },
     "Emela.Structural.shortcut_object": {
       "uses": [],
       "reaches": [],
       "extracted": [
-        "Emela.Extracted.eqShortcut"
+        "Emela.Extracted.eqShortcut",
+        "Emela.Extracted.eqSkip"
       ]
     },
     "Emela.Structural.sound_flag": {
@@ -6437,7 +6624,8 @@
         "Emela.Structural.sound_flag"
       ],
       "extracted": [
-        "Emela.Extracted.eqShortcut"
+        "Emela.Extracted.eqShortcut",
+        "Emela.Extracted.eqSkip"
       ]
     },
     "Emela.Supplies.disagreement_iff": {
@@ -7944,29 +8132,49 @@
       "path": "Emela/Extracted.lean",
       "line": 263
     },
-    "Emela.Extracted.eqShortcut": {
+    "Emela.Extracted.eqMemoPeriod": {
       "path": "Emela/Extracted.lean",
       "line": 295
     },
-    "Emela.Extracted.needsParens": {
+    "Emela.Extracted.eqOverTypeLimit": {
       "path": "Emela/Extracted.lean",
-      "line": 298
+      "line": 297
     },
-    "Emela.Extracted.driverParens": {
+    "Emela.Extracted.eqSkip": {
       "path": "Emela/Extracted.lean",
-      "line": 300
+      "line": 299
     },
-    "Emela.Extracted.packageMinor": {
+    "Emela.Extracted.eqShortcut": {
       "path": "Emela/Extracted.lean",
       "line": 302
     },
+    "Emela.Extracted.needsParens": {
+      "path": "Emela/Extracted.lean",
+      "line": 305
+    },
+    "Emela.Extracted.driverParens": {
+      "path": "Emela/Extracted.lean",
+      "line": 307
+    },
+    "Emela.Extracted.packageMinor": {
+      "path": "Emela/Extracted.lean",
+      "line": 309
+    },
     "Emela.Extracted.specParens": {
       "path": "Emela/Extracted.lean",
-      "line": 304
+      "line": 311
+    },
+    "Emela.Extracted.tailInArms": {
+      "path": "Emela/Extracted.lean",
+      "line": 314
+    },
+    "Emela.Extracted.rewriteArms": {
+      "path": "Emela/Extracted.lean",
+      "line": 317
     },
     "Emela.Extracted.tailArms": {
       "path": "Emela/Extracted.lean",
-      "line": 307
+      "line": 319
     },
     "Emela.RangeRules.interval": {
       "path": "Emela/RangeRules.lean",
@@ -8083,6 +8291,18 @@
     "Emela.Checker.bindingCode": {
       "path": "Emela/Checker.lean",
       "line": 52
+    },
+    "Emela.Checker.lintCode": {
+      "path": "Emela/Checker.lean",
+      "line": 54
+    },
+    "Emela.Checker.omittedClauses": {
+      "path": "Emela/Checker.lean",
+      "line": 56
+    },
+    "Emela.Checker.opensBuiltin": {
+      "path": "Emela/Checker.lean",
+      "line": 66
     },
     "Emela.DigitRules.digitClass": {
       "path": "Emela/DigitRules.lean",
@@ -8573,6 +8793,15 @@
       ],
       "usedBy": []
     },
+    "named-supply": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.opensBuiltin",
+        "Emela.Extracted.driverParens"
+      ],
+      "usedBy": []
+    },
     "process-parens": {
       "uses": [],
       "reaches": [],
@@ -8594,13 +8823,29 @@
       ],
       "usedBy": []
     },
+    "escape-tail": {
+      "uses": [
+        "tail"
+      ],
+      "reaches": [
+        "tail"
+      ],
+      "extracted": [
+        "Emela.Extracted.rewriteArms",
+        "Emela.Extracted.tailArms",
+        "Emela.Extracted.tailInArms"
+      ],
+      "usedBy": []
+    },
     "tail": {
       "uses": [],
       "reaches": [],
       "extracted": [
         "Emela.Extracted.tailArms"
       ],
-      "usedBy": []
+      "usedBy": [
+        "escape-tail"
+      ]
     },
     "signed": {
       "uses": [],
@@ -8652,7 +8897,18 @@
       "uses": [],
       "reaches": [],
       "extracted": [
-        "Emela.Extracted.eqShortcut"
+        "Emela.Extracted.eqShortcut",
+        "Emela.Extracted.eqSkip"
+      ],
+      "usedBy": []
+    },
+    "shared-self": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Extracted.eqMemoPeriod",
+        "Emela.Extracted.eqOverTypeLimit",
+        "Emela.Extracted.eqSkip"
       ],
       "usedBy": []
     },
@@ -9265,6 +9521,16 @@
       "uses": [],
       "reaches": [],
       "extracted": [],
+      "usedBy": []
+    },
+    "public-signature": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.lintCode",
+        "Emela.Checker.omittedClauses",
+        "Emela.DiagnosticRules.bindings"
+      ],
       "usedBy": []
     },
     "diagnostic-codes": {

@@ -106,23 +106,44 @@ def zero_guard(read):
 
 
 def structural(read):
-    """Extract the identity shortcut, with object meaning a non-null JS object."""
-    runtime = read(JS + "runtime.mjs")
-    body = compact(only(r"^export function \$eq\(a, b, floats = false\) \{(.*?)^\}",
-                        runtime, "JS structural equality")[1])
-    shortcut = only(r'^const stack = \[a, b\]; while \(stack.length > 0\) \{ '
-                    r'const y = stack.pop\(\); const x = stack.pop\(\); '
-                    r'if \(x === y (&&|\|\|) (!?)\(floats (&&|\|\|) typeof x === "object" && x !== null\)\) continue;',
-                    body, "JS identity shortcut")
-    emitter = compact(read(JS + "emit/equality.rs"))
-    require('let floats = if may_hold_float(typer, ty, &mut BTreeSet::new()) { ", true" } else { "" };'
-            in emitter and 'format!("{}({a}, {b}{floats})", self.rt("$eq"))' in emitter,
+    """Extract the self-reference shortcut and memoization interval from $eq."""
+    js = read(JS + "runtime.mjs")
+    raw = only(r"^export function \$eq\(a, b, floats = false\) \{(.*?)^\}",
+               js, "JS structural equality")[1]
+    body = compact(re.sub(r"//[^\n]*", "", raw))
+    guard = only(
+        r'^const stack = \[a, b\]; let walked = 0; let seen; while \(stack.length > 0\) \{ '
+        r'const y = stack.pop\(\); const x = stack.pop\(\); if \(x === y\) \{ '
+        r'if \((!?)floats \|\| typeof x !== "object" \|\| x === null \|\| seen\?\.has\(x\)\) continue; '
+        r'if \(\+\+walked % ([1-9][0-9]*) === 0\) \(seen \?\?= new Set\(\)\).add\(x\); \} ',
+        body, "JS identity shortcut")
+    require(body[guard.end():] == (
+        'if (typeof x !== "object" || typeof y !== "object" || x === null || y === null) '
+        '{ return false; } if (Array.isArray(x)) { '
+        'if (!Array.isArray(y) || x.length !== y.length) return false; '
+        'for (let i = x.length - 1; i >= 0; i--) stack.push(x[i], y[i]); continue; } '
+        'const keys = Object.keys(x); if (keys.length !== Object.keys(y).length) return false; '
+        'for (let i = keys.length - 1; i >= 0; i--) { const k = keys[i]; '
+        'if (!Object.hasOwn(y, k)) return false; stack.push(x[k], y[k]); } } return true;'
+    ), "review order of equality traversal")
+    rust = read(JS + "emit/equality.rs")
+    emitter = compact(rust)
+    require('let floats = if may_hold_float(typer, ty) { ", true" } else { "" };' in emitter
+            and 'format!("{}({a}, {b}{floats})", self.rt("$eq"))' in emitter,
             "review emission of the float flag")
-    require("Type::Float | Type::Any => true," in emitter
-            and "Type::Tuple(ts) => ts.iter().any(|&t| may_hold_float(typer, t, seen))" in emitter,
+    analysis = function(rust, "may_hold_float")
+    limit = only(r"^const MOST_TYPES: usize = ([1-9][0-9]*); ", analysis, "type walk limit")[1]
+    require("Type::Float | Type::Any => return true," in analysis
+            and "Type::Tuple(ts) => ts," in analysis
+            and analysis.endswith("open.extend(inside.into_iter().filter(|&t| seen.insert(t))); "
+                                  "if seen.len() > MOST_TYPES { return true; } } false"),
             "review possible float types")
-    return ("def eqShortcut (identical floats object : Bool) : Bool :=\n"
-            f"  identical {shortcut[1]} {shortcut[2]}(floats {shortcut[3]} object)")
+    return (f"def eqMemoPeriod : Nat := {guard[2]}\n\n"
+            f"def eqOverTypeLimit (count : Nat) : Bool := decide ({limit} < count)\n\n"
+            "def eqSkip (identical floats object remembered : Bool) : Bool :=\n"
+            f"  identical && ({guard[1]}floats || !object || remembered)\n\n"
+            "def eqShortcut (identical floats object : Bool) : Bool :=\n"
+            "  eqSkip identical floats object false")
 
 
 def selectors(read):

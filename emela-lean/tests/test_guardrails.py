@@ -236,10 +236,12 @@ class Guardrails(unittest.TestCase):
         groups = {p["id"] for p in data["pairs"]}
         self.assertEqual(rows, codes.index(groups))
         self.assertEqual(len(rows), 211)
-        self.assertEqual(sum(bool(r["bindings"]) for r in rows.values()), 203)
-        self.assertEqual(sum(len(r["bindings"]) for r in rows.values()), 207)
+        self.assertEqual(sum(bool(r["bindings"]) for r in rows.values()), 204)
+        self.assertEqual(sum(len(r["bindings"]) for r in rows.values()), 208)
         self.assertEqual({k for k,r in rows.items() if not r["bindings"] and not r["retired"]},
-                         {"E1406", "W4101", "W3003", "W9001"})
+                         {"E1406", "W4101", "W9001"})
+        self.assertEqual(rows["W3003"]["bindings"][0]["name"], "code::OMITTED_ANNOTATIONS")
+        self.assertIn("public-signature", rows["W3003"]["pairs"])
         self.assertEqual({k for k,r in rows.items() if r["bindings"] and r["retired"]}, {"E4202"})
         self.assertEqual(rows["E2308"]["bindings"][0]["name"], "code::DEPENDENCY_IN_BOTH")
         self.assertIn("manifest-code", rows["E2308"]["pairs"])
@@ -360,6 +362,39 @@ class Guardrails(unittest.TestCase):
                 else:
                     self.assertIn("## " + anchor, file.read_text().splitlines(), (page, url))
 
+    def test_name_resolution_checks_both_handler_lookups(self):
+        import checker
+        exprs = (extract.EMELA / checker.ITEMS).read_text()
+        types = (extract.EMELA / checker.TYPE_NS).read_text()
+        rule = checker.twin_handler(exprs, types)
+        self.assertNotEqual(rule, checker.twin_handler(
+            exprs.replace("s.arg_list().is_some()", "s.arg_list().is_none()"), types))
+        for item, lookup in [
+            (exprs.replace("Expected::BoundItem", "Expected::WithItem"), types),
+            (exprs, types.replace("twin_handler(def)", "other(def)")),
+            (exprs.replace("res = Res::Def(handler);", "res = Res::Def(effect);"), types),
+        ]:
+            with self.assertRaises(ValueError):
+                checker.twin_handler(item, lookup)
+
+    def test_shared_object_walk_rejects_unmodeled_runtime_and_emitter_changes(self):
+        import emitters
+        for source, before, after in [
+            ("runtime.mjs", "seen?.has(x)", "seen?.has(y)"),
+            ("runtime.mjs", "++walked", "walked++"),
+            ("runtime.mjs", "stack.push(x[k], y[k])", "stack.push(y[k], y[k])"),
+            ("emit/equality.rs", "Type::Float | Type::Any", "Type::Float"),
+            ("emit/equality.rs", "seen.insert(t)", "seen.contains(&t)"),
+        ]:
+            def read(name):
+                content = (extract.EMELA / name).read_text()
+                if name == emitters.JS + source:
+                    self.assertIn(before, content)
+                    return content.replace(before, after)
+                return content
+            with self.subTest(source=source, before=before), self.assertRaises(ValueError):
+                emitters.structural(read)
+
     def test_mutations_in_compiler_rules_break_specific_theorems(self):
         import checker
         import checked
@@ -400,7 +435,7 @@ class Guardrails(unittest.TestCase):
             ("binding-priority", checker.binding_sites, (extract.EMELA / extract.TYPES).read_text(),
              "if !result.missing.is_empty()", "if result.missing.is_empty()",
              "Checker", "BindingCheck", "whole_iff", "location_iff"),
-            ("float-shortcut", shortcut, runtime, "!(floats && typeof", "(floats && typeof",
+            ("float-shortcut", shortcut, runtime, "!floats || typeof", "floats || typeof",
              "Extracted", "Structural", "shortcut_object", "shortcut_leaf"),
             ("midpoint", midpoint, (extract.EMELA / array_file).read_text(),
              "(low + high) / 2", "(low + high) / 3",
@@ -459,7 +494,11 @@ class Guardrails(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0, proof)
                 self.assertNotIn("Unknown identifier", diagnostic)
                 self.assertNotIn("unknown module", diagnostic.lower())
-                self.assertRegex(diagnostic, "unsolved goals|omega could not prove|[Tt]ype mismatch")
+                if key == "float-shortcut":
+                    self.assertIn("eqShortcut true false true", diagnostic)
+                    self.assertIn("is not definitionally equal", diagnostic)
+                else:
+                    self.assertRegex(diagnostic, "unsolved goals|omega could not prove|[Tt]ype mismatch")
 
     def test_report_has_checkable_pair_references(self):
         import json

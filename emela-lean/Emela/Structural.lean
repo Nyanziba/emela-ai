@@ -1,7 +1,7 @@
 import Emela.Extracted
 
-/-! Self-comparison of a finite binary value. Fields are visited in reverse
-    push order. A leaf records only whether it is NaN. -/
+/-! Self-comparison of an unshared binary tree. Fields are visited left
+    to right. A leaf records only whether it is NaN. See Shared for sharing. -/
 namespace Emela.Structural
 open Extracted
 
@@ -26,13 +26,13 @@ def stack (floats : Bool) : List Value → Bool
   | .atom nan :: rest => eqShortcut (!nan) floats false && stack floats rest
   | .pair a b :: rest =>
     if eqShortcut true floats true then stack floats rest
-    else stack floats (b :: a :: rest)
+    else stack floats (a :: b :: rest)
 termination_by todo => work todo
 decreasing_by all_goals simp [work, nodes] <;> omega
 
 theorem shortcut_object (floats : Bool) :
     eqShortcut true floats true = !floats := by
-  cases floats <;> simp [eqShortcut]
+  cases floats <;> rfl
 
 theorem shortcut_leaf (nan floats : Bool) :
     eqShortcut (!nan) floats false = !nan := by
@@ -48,8 +48,8 @@ theorem inspect_all (todo : List Value) :
   | .pair a b :: rest =>
     rw [stack, shortcut_object]
     simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-    rw [inspect_all (b :: a :: rest)]
-    simp [hasNaN, Bool.or_assoc, Bool.or_left_comm]
+    rw [inspect_all (a :: b :: rest)]
+    simp [hasNaN, Bool.or_assoc]
 termination_by work todo
 decreasing_by all_goals simp [work, nodes] <;> omega
 

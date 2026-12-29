@@ -250,4 +250,41 @@ theorem cut_probe_distinguishes :
     rfl
   · simp [chunks, chunksRev, badSize]
 
+-- The candidate family is finite. The predicate only sees the supplied example.
+def chooseUnique (candidates : List α) (passes : α → Bool) : Option α :=
+  match candidates.filter passes with
+  | [x] => some x
+  | _ => none
+
+theorem choose_iff (xs : List α) (passes : α → Bool) (x : α) :
+    chooseUnique xs passes = some x ↔ xs.filter passes = [x] := by
+  unfold chooseUnique
+  cases xs.filter passes with
+  | nil => simp
+  | cons y ys => cases ys <;> simp
+
+-- No examples can establish that the intended expression is in the family.
+theorem choose_intended {xs : List α} {passes : α → Bool} {x wanted : α}
+    (chosen : chooseUnique xs passes = some x)
+    (inFamily : wanted ∈ xs) (fits : passes wanted = true) : x = wanted := by
+  have kept := List.mem_filter.mpr ⟨inFamily, fits⟩
+  rw [(choose_iff _ _ _).mp chosen] at kept
+  exact (List.mem_singleton.mp kept).symm
+
+theorem choose_abstains {xs : List α} {passes : α → Bool} {x y : α}
+    (different : x ≠ y) (hx : x ∈ xs) (hy : y ∈ xs)
+    (px : passes x = true) (py : passes y = true) : chooseUnique xs passes = none := by
+  cases h : chooseUnique xs passes with
+  | none => rfl
+  | some z =>
+    exact False.elim (different ((choose_intended h hx px).symm.trans (choose_intended h hy py)))
+
+-- For one generation attempt per unresolved task, every unique choice saves one call.
+theorem calls_saved (decisions : List (Option α)) :
+    (decisions.filter Option.isNone).length + (decisions.filter Option.isSome).length =
+      decisions.length := by
+  induction decisions with
+  | nil => rfl
+  | cons x xs ih => cases x <;> simp <;> omega
+
 end ExampleProof

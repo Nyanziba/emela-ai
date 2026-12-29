@@ -15,7 +15,7 @@ ARCHIVE = "emela-lean.zip"
 BASE = (".gitignore", "Audit.lean", "Emela.lean", "README.md", "check",
         "lake-manifest.json", "lakefile.toml", "lean-toolchain", "sources.json")
 PATTERNS = ("Emela/*.lean", "candidates/*.diff", "tools/*.py", "tools/report.html", "tests/*.rs", "tests/*.lean",
-            "tests/*.emel", "tests/*.expected", "tests/*.toml", "tests/test_*.py", "docs/*.md", "docs/*.json",
+            "tests/*.emel", "tests/*.mjs", "tests/*.expected", "tests/*.toml", "tests/test_*.py", "docs/*.md", "docs/*.json",
             "docs/files.tsv", "docs/index.html", "docs/theorems.txt", "docs/EMELA-LICENSE.txt")
 
 

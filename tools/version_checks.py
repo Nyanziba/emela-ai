@@ -56,6 +56,8 @@ def assessment_inputs():
         for name in (
             "evaluate.py",
             "split_plan.py",
+            "certificate.py",
+            "proofdocs.py",
             "forms.py",
             "search.py",
             "grade.py",
@@ -106,15 +108,10 @@ def models(compiler):
 
 
 def check_artifacts(companion=True):
-    expected, _ = certificate.inventory()
-    manifest = catalog.read_json(certificate.INFO)
-    require(
-        expected == manifest["models"] and manifest["sha256"] == digest(certificate.BLOB.read_bytes()),
-        "Changed library certificate. Run ./certificate --write after rechecking.",
-    )
+    manifest = certificate.checked_manifest()
     if companion:
         catalog.output([LEAN / "check", "--check-files"])
-    return digest(certificate.INFO.read_bytes())
+    return manifest
 
 
 def companion_record(pins, compiler):
@@ -283,7 +280,7 @@ def assessment(exe, env, paths, measure, port, name):
         name = measurement_label(name, records())
         for suffix, flags in [
             ("", ["--guided", "--modes", "brief", "hint", "usage"]),
-            ("-typed", ["--typed", "--modes", "brief", "plan"]),
+            ("-typed", ["--typed", "--modes", "brief", "plan", "example-plan"]),
         ]:
             path = ANSWERS / (name + suffix + ".json")
             run(
@@ -420,10 +417,19 @@ def records():
         )
         for answer in record["assessment"]["answers"]:
             require(answer == answer_record(ROOT / answer["file"]), f"Changed AI log in {path}")
-            header = catalog.read_json(ROOT / answer["file"])["header"]
+            report = catalog.read_json(ROOT / answer["file"])
+            header = report["header"]
             require(
                 header["task_digest"] == record["assessment"]["task_digest"], f"Wrong suite in {path}"
             )
+            if "example-plan" in header.get("modes", []):
+                if header["compiler"] == record["compiler"]:
+                    require(
+                        header["selection"]["manifest"] == record["certificate_manifest"],
+                        f"Different selection evidence in {path}",
+                    )
+                if record["assessment_inputs"] == assessment_inputs():
+                    evaluate.validate(report, grade.load("updates"))
         logs.append(record)
     return logs
 

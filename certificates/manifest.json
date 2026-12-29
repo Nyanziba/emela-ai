@@ -1,7 +1,7 @@
 {
   "models": {
     "DataProof": {
-      "inputs": "efb177dae833d84050514b356707d345eee2dfeab601de4fd406132d53105da4",
+      "inputs": "5b5934fe7f2d63c9771cda8dcc229a6087d3ebad7ea4ad804d704cb4c694e70f",
       "theorems": [
         "DataProof.blank_line",
         "DataProof.check_ranges_accepts",
@@ -95,7 +95,7 @@
       ]
     },
     "GridProof": {
-      "inputs": "4d66337469409dcd8e66ba8882dd2f6db6a43dd1b052bf2ecd113b3a62f47821",
+      "inputs": "ad84f5c18f7c4ce32324634cf5fd0f417fa6f756a373e7b65fc4213f84e63f8e",
       "theorems": [
         "GridProof.checked_cell",
         "GridProof.get_accepts",
@@ -127,10 +127,14 @@
       ]
     },
     "ExampleProof": {
-      "inputs": "8098aa451c41ddeba79f5a694ee2eb0d1582acabfa2caaf9125e6efc1f307ad1",
+      "inputs": "0ff3e59a80c0811d1f182e01c8eb4bf145ac3cf940c0f7d18284ee39035cdff3",
       "theorems": [
         "ExampleProof.after_decode",
         "ExampleProof.axes_matter",
+        "ExampleProof.calls_saved",
+        "ExampleProof.choose_abstains",
+        "ExampleProof.choose_iff",
+        "ExampleProof.choose_intended",
         "ExampleProof.cut_example_ambiguous",
         "ExampleProof.cut_probe_distinguishes",
         "ExampleProof.cuts_need_positions",
@@ -159,6 +163,6 @@
     "Quot.sound",
     "propext"
   ],
-  "bytes": 23858365,
-  "sha256": "1b87e671a7924feb4b4fae06b95d27744ac48c4cf91b79754a8a181268dfe545"
+  "bytes": 23954574,
+  "sha256": "a034dfeaffb556b42f7951ee7a4f38b4ea97f9e538a5185904369dc61a9ed58e"
 }

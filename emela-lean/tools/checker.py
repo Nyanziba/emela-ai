@@ -14,6 +14,38 @@ SET = "crates/emela-core/lib/std/set.emel"
 PATTERNS = "crates/emela-types/src/check.rs"
 TYPE_ERRORS = "crates/emela-types/src/diagnostic.rs"
 DRIVER = "crates/emela-driver/src/diagnostic/types.rs"
+ITEMS = "crates/emela-resolve/src/resolve/lower/exprs.rs"
+TYPE_NS = "crates/emela-resolve/src/resolve/lower/types.rs"
+
+
+def twin_handler(exprs, types):
+    """Read both places where resolution can switch from an effect to its built-in handler."""
+    exprs = compact(re.sub(r"//[^\n]*", "", exprs))
+    types = compact(re.sub(r"//[^\n]*", "", types))
+    for dispatch in (
+        "Some(s) => self.supply_item(&s, Expected::BoundItem)?",
+        "self.supplied(&s, Expected::HandlerOrEffect)",
+        "Some((self.supply_item(&s, Expected::WithItem)?, None))",
+        "let item = self.supplied(s, expected)?;",
+    ):
+        require(dispatch in exprs, "review name resolution of with/by items")
+    sites = {"WithItem": "plain", "HandlerOrLayer": "layer", "BoundItem": "named", "HandlerOrEffect": "byItem"}
+    expected = r"Expected::(\w+) \| Expected::(\w+)"
+    first = only(r"let def = match expected \{ " + expected +
+                 r" => \{ self\.r\.twin_handler\(def\)\.unwrap_or\(def\) \} _ => def, \};",
+                 types, "unconditional handler contexts")
+    second = only(r"let mut res = self\.resolve_type_ns\(&p, expected\); if matches!\(expected, " +
+                  expected + r"\) && s\.arg_list\(\)\.is_(some|none)\(\) && let Res::Def\(effect\) = res "
+                  r"&& let Some\(handler\) = self\.r\.twin_handler\(effect\) \{ res = Res::Def\(handler\); \} "
+                  r"let label = self\.member_label\.take\(\); let args = self\.supply_args\(s, res\);",
+                  exprs, "parenthesized handler contexts")
+    require(set(first.groups() + second.groups()[:2]) == sites.keys(), "review handler contexts")
+    test = "args" if second[3] == "some" else "!args"
+    return ("inductive SupplySite where\n  | plain | layer | named | byItem\n  deriving DecidableEq\n\n"
+            "def opensBuiltin (site : SupplySite) (args twin : Bool) : Bool :=\n"
+            "  twin && match site with\n"
+            f"    | .{sites[first[1]]} | .{sites[first[2]]} => true\n"
+            f"    | .{sites[second[1]]} | .{sites[second[2]]} => {test}")
 
 
 def binding_sites(body):
@@ -150,10 +182,49 @@ def features(emela, spec):
     yield strings("switches", [key[1:-1] for key, s in stages if s == "some .experimental"])
 
 
+LINTS = "crates/emela-driver/src/check/lints.rs"
+
+
+def annotations(emela):
+    """Read the ordered clauses of the W3003 lint after name and type resolution."""
+    src = (emela / LINTS).read_text()
+    require("if !analysis.is_bundled_or_dependency(module) { omitted_annotations(program, "
+            "analysis, module, &mut lints); }" in compact(src), "review lint scope")
+    body = function(src, "omitted_annotations")
+    checks = only(
+        r"if (!?)data.is_pub \|\| item.body.is_(none|some)\(\) \{ continue; \} "
+        r"let params = &sig.scheme.params; let declared = item.sig.type_params.len\(\) as u32; "
+        r"let mut omitted = Vec::new\(\); if item.sig.ret.is_(none|some)\(\) \{ "
+        r'omitted.push\(format!\("-> \{\}", ty.ret.display_with\(cons, params\)\)\); '
+        r"let fails = visible\(&ty.fails, declared\); if (!?)fails.is_empty\(\) \{ "
+        r'omitted.push\(format!\("fails \{\}", fails.display_with\(cons, params\)\)\); \} \} '
+        r"if item.sig.uses.is_(none|some)\(\) \{ let uses = visible\(&ty.uses, declared\); "
+        r"if (!?)uses.is_empty\(\) \{ "
+        r'omitted.push\(format!\("uses \{\}", uses.display_uses\(cons, params\)\)\); \} \} '
+        r"if omitted.is_empty\(\) \{ continue; \} lints.push\( Diagnostic::warning\("
+        r'.*?omitted.join\(" "\) \)\) .with_code\(code::([A-Z_]+)\) '
+        r".with_span\(Span::new\(file, span.range\)\), \); \}$", body, "public signature lint")
+    warn = only(r'pub const ' + checks[7] + r': &str = "W([0-9]{4})";',
+                (emela / CODES).read_text(), "public signature warning")
+    scope = "exported" if checks[1] else "!exported"
+    body_present = "body" if checks[2] == "none" else "!body"
+    ret = "!typed" if checks[3] == "none" else "typed"
+    fails = "fails" if checks[4] else "!fails"
+    missing = "!annotated" if checks[5] == "none" else "annotated"
+    uses = "uses" if checks[6] else "!uses"
+    return (f"def lintCode : Nat := {10000 + int(warn[1])}\n\n"
+            "def omittedClauses (localModule exported body typed annotated fails uses : Bool) : List String :=\n"
+            f"  if localModule && {scope} && {body_present} then\n"
+            f'    (if {ret} then "return" :: (if {fails} then ["fails"] else []) else []) ++\n'
+            f'    (if {missing} && {uses} then ["uses"] else [])\n'
+            "  else []")
+
+
 def generate(emela=EMELA, spec=SPEC):
     require("hidden: data.is_opaque && data.module != *self.module," in (emela / SHAPES).read_text(),
             "review opaque constructor visibility")
     blocks = ["import Emela.IR", "/- Generated by tools/checker.py. -/", "namespace Emela.Checker",
               *patterns((emela / MATCH).read_text(), (spec / "spec/language/06-functions.md").read_text()),
-              *features(emela, spec), *predicates(emela), *bindings(emela), "end Emela.Checker"]
+              *features(emela, spec), *predicates(emela), *bindings(emela), annotations(emela),
+              twin_handler((emela / ITEMS).read_text(), (emela / TYPE_NS).read_text()), "end Emela.Checker"]
     return "\n\n".join(blocks) + "\n"

@@ -6,6 +6,7 @@ import argparse
 import http.client
 import json
 import random
+import re
 import sys
 from collections import Counter
 from hashlib import sha256
@@ -17,11 +18,13 @@ import catalog
 import forms
 import grade
 import search
+import split_plan
 import vocabulary
 from vocabulary import ANSWER_SCHEMA
 
 DEFAULT_MODES = ("bare", "docs", "brief", "hint", "card")
-MODES = (*DEFAULT_MODES, "usage", "plan")
+PLANS = ("plan", "example-plan")
+MODES = (*DEFAULT_MODES, "usage", *PLANS)
 SYSTEM = """Emelaの関数本体に入る式を1つだけ、1行で出力してください。説明とコードフェンスは不要です。
 引数の変数名と Module.fn(...) 形式の位置引数の呼び出しだけが使えます。入れ子で最大5回。定数、演算子、ループ、代入は禁止です。
 Data、Grid、JsonLines はインポート済みです。Data.JsonLines の関数は JsonLines.fn と書きます。
@@ -107,8 +110,8 @@ def task_plan(task, types):
     return search.plan(sigs, task["parameters"], task["type"])
 
 
-def direct(task, types):
-    candidate = task_plan(task, types)["candidate"]
+def direct(task, types, selection=None):
+    candidate = (task_plan(task, types) if selection is None else selection)["candidate"]
     if not candidate:
         return None
     return {
@@ -119,10 +122,69 @@ def direct(task, types):
     }
 
 
+def automatic(task, mode, header):
+    if mode not in PLANS:
+        return None
+    choice = header["selection"]["decisions"].get(task["id"]) if mode == "example-plan" else None
+    return direct(task, header["types"], choice)
+
+
+def finished(header, task, mode, reply):
+    if reply["outcome"] in {"pass", "hidden"}:
+        return True
+    return (
+        mode == "example-plan"
+        and reply["stop"] == "direct"
+        and task["id"] in header["selection"]["decisions"]
+    )
+
+
+def validate_selection(header, tasks):
+    """Check saved choices structurally. Replay also executes the public examples."""
+    if "example-plan" not in header["modes"]:
+        if "selection" in header:
+            raise ValueError("Unexpected public example selection")
+        return
+    selection = header.get("selection", {})
+    if set(selection) != {"manifest", "decisions"} or not re.fullmatch(
+        "[0-9a-f]{64}", selection["manifest"]
+    ):
+        raise ValueError("Missing verification evidence for example-plan")
+    decisions = selection["decisions"]
+    eligible = {t["id"]: t for t in tasks if split_plan.public_example(t) is not None}
+    if not isinstance(decisions, dict) or decisions.keys() != eligible.keys():
+        raise ValueError("Missing or unexpected example decisions")
+    for key, task in eligible.items():
+        pool = {k: header["types"][k] for k in split_plan.NAMES}
+        options = forms.forms(pool, task["parameters"], task["type"])
+        result = decisions[key]
+        choices = result["choices"]
+        if (
+            set(result) != {"candidate", "choices", "tested"}
+            or type(result["tested"]) is not int
+            or result["tested"] != len(options)
+            or choices != [expr for expr in options if expr in choices]
+            or result["candidate"] != (choices[0] if len(choices) == 1 else None)
+        ):
+            raise ValueError(f"Inconsistent example decision for {key}")
+
+
+def recheck_selection(header, tasks, emela):
+    if "example-plan" not in header["modes"]:
+        return
+    version = catalog.output([emela, "--version"]).strip()
+    manifest = split_plan.verified(version)
+    saved = header["selection"]
+    if header["compiler"] == version and manifest != saved["manifest"]:
+        raise ValueError("Changed example-plan verification evidence")
+    if split_plan.decisions(emela, tasks) != saved["decisions"]:
+        raise ValueError("Different public example selection")
+
+
 def messages(task, mode, context, structured=False, concise=False):
     if mode == "bare":
         appendix = ""
-    elif mode == "plan":
+    elif mode in PLANS:
         appendix = task_plan(task, context["types"])["context"]
     elif mode == "docs":
         roots = sorted({name.rsplit(".", 1)[0] for name in grade.pool(task)})
@@ -141,7 +203,7 @@ def messages(task, mode, context, structured=False, concise=False):
             {
                 "role": "system",
                 "content": 'Emela. Choose one expression. Positional calls. JSON {"expr":"..."}.'
-                if mode == "plan"
+                if mode in PLANS
                 else SHORT_SYSTEM,
             },
             {"role": "user", "content": (prompt + appendix).rstrip()},
@@ -266,6 +328,9 @@ def schedule(tasks, modes, seed):
 def run(args, emela, tasks):
     projects = catalog.select()
     version, material = materials(emela, projects)
+    if "example-plan" in args.modes:
+        manifest = split_plan.verified(version)
+        decisions = split_plan.decisions(emela, tasks)
     model = local_model(args.port, args.model)
     reference_count = grade.references(emela, tasks)
     print(f"Validated {len(tasks)} tasks, {reference_count} reference checks", flush=True)
@@ -292,6 +357,9 @@ def run(args, emela, tasks):
         header["concise"] = True
     if args.typed:
         header["types"] = relevant_types(tasks, material)
+    if "example-plan" in args.modes:
+        header["selection"] = {"manifest": manifest, "decisions": decisions}
+        validate_selection(header, tasks)
     if args.guided:
         header["vocabulary"] = constraint_hash(tasks, header.get("types"))
     output = args.output
@@ -309,13 +377,13 @@ def run(args, emela, tasks):
             continue
         attempts = []
         for _ in range(args.attempts):
-            result = direct(task, header["types"]) if mode == "plan" and not attempts else None
+            result = automatic(task, mode, header) if not attempts else None
             if result is None:
                 result = chat(args, dialog, task, header.get("types"))
             result.update(grade.grade(task, extract_answer(result["raw"], args.structured), emela))
             result["prompt_hash"] = message_hash(dialog)
             attempts.append(result)
-            if result["outcome"] in {"pass", "hidden"}:
+            if finished(header, task, mode, result):
                 break
             dialog = repair(dialog, result)
         record = {"task": task["id"], "mode": mode, "attempts": attempts}
@@ -371,29 +439,38 @@ def validate(report, tasks, complete=True):
         raise ValueError("Missing, duplicate or reordered trial")
     if header["attempts"] not in (1, 2, 3):
         raise ValueError("Invalid attempt cap")
-    if "plan" in modes and "types" not in header:
-        raise ValueError("The plan mode requires public signatures")
+    if any(m in PLANS for m in modes) and "types" not in header:
+        raise ValueError("Planning requires public signatures")
+    validate_selection(header, tasks)
     by_id = {t["id"]: t for t in tasks}
+    plan_hashes = {}
     for row in runs:
-        automatic = direct(by_id[row["task"]], header["types"]) if row["mode"] == "plan" else None
+        expected_direct = automatic(by_id[row["task"]], row["mode"], header)
         attempts = row["attempts"]
         if not 1 <= len(attempts) <= header["attempts"]:
             raise ValueError("Invalid number of attempts")
+        if row["mode"] in PLANS:
+            initial = attempts[0]["prompt_hash"]
+            if plan_hashes.setdefault(row["task"], initial) != initial:
+                raise ValueError("Paired planning prompts differ")
         for i, a in enumerate(attempts):
             if not isinstance(a.get("raw"), str) or not isinstance(a.get("prompt_hash"), str):
                 raise TypeError("Missing raw reply or prompt digest")
-            if i == 0 and automatic:
-                if any(a.get(k) != v for k, v in automatic.items()):
-                    raise ValueError("Automatic candidate differs from the type filter")
-            elif a.get("stop") == "direct" or not all(
-                type(a[k]) is int and a[k] > 0 for k in ("input", "output")
+            if i == 0 and expected_direct:
+                if any(a.get(k) != v for k, v in expected_direct.items()) or any(
+                    type(a[k]) is not int for k in ("input", "output")
+                ):
+                    raise ValueError("Automatic candidate differs from the selected expression")
+            elif (
+                ("selection" in header and not isinstance(a.get("stop"), str))
+                or a.get("stop") == "direct"
+                or not all(type(a[k]) is int and a[k] > 0 for k in ("input", "output"))
             ):
                 raise ValueError("Invalid token counts")
             if a["outcome"] not in {"format", "example", "compile", "hidden", "pass"}:
                 raise ValueError("Invalid outcome")
-            if (a["outcome"] in {"pass", "hidden"} or i + 1 == header["attempts"]) != (
-                i + 1 == len(attempts)
-            ):
+            terminal = finished(header, by_id[row["task"]], row["mode"], a)
+            if (terminal or i + 1 == header["attempts"]) != (i + 1 == len(attempts)):
                 raise ValueError("Unexpected retry decision")
 
 
@@ -404,6 +481,7 @@ def verify_sources(header):
 
 def replay(report, tasks, emela):
     verify_sources(report["header"])
+    recheck_selection(report["header"], tasks, emela)
     same_version = catalog.output([emela, "--version"]).strip() == report["header"]["compiler"]
     by_id = {t["id"]: t for t in tasks}
     structured = "format" in report["header"]
@@ -441,6 +519,8 @@ def metrics(report):
             "per_success": round(total / passed, 1) if passed else None,
             "last": dict(Counter(t[-1]["outcome"] for t in trials)),
         }
+        if "selection" in report["header"]:
+            result[mode]["calls"] = sum(a["stop"] != "direct" for t in trials for a in t)
     return result
 
 
@@ -479,8 +559,8 @@ def main():
     args = parser.parse_args()
     args.guided = args.guided or args.typed
     args.structured = args.structured or args.guided or args.concise
-    if "plan" in args.modes and not args.typed:
-        parser.error("The plan mode needs --typed")
+    if any(m in PLANS for m in args.modes) and not args.typed:
+        parser.error("Planning needs --typed")
     if args.stop and not all(args.stop):
         parser.error("Stop sequences must be nonempty")
     if args.guided and "bare" in args.modes:
@@ -503,6 +583,7 @@ def main():
                     raise ValueError("Use the compiler version recorded by the run")
                 if "types" in header and relevant_types(tasks, material) != header["types"]:
                     raise ValueError("The compiler produced different signatures")
+                recheck_selection(header, tasks, catalog.compiler())
                 plan = schedule(tasks, header["modes"], header["seed"])
                 dialogs = [
                     messages(t, m, material, "format" in header, header.get("concise", False))

@@ -159,7 +159,7 @@ EXAMPLES = {
     "E2308": ("通常依存と開発依存で同じ Pome を指定", "manifest-code manifest-overlap"),
     "E3001": ("型の不一致後に残る整数制約", "integer-rollback integer-alternative union-trace"),
     "W3001": ("main の戻り値", "main"),
-    "W3003": ("仕様の lint 番号。検査した公開番号表に登録なし", ""),
+    "W3003": ("公開関数の型と効果の省略", "public-signature"),
     "E4202": ("仕様では廃止。ドライバの定数が残る", ""),
     "E3004": ("整数リテラルの範囲と最小値の表し方", "literals numerals int-spelling"),
     "E3102": ("UInt8 を列挙したパターンの網羅性", "byte-match finite-match"),

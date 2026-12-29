@@ -45,6 +45,16 @@ def inventory():
     return models, sorted(roots)
 
 
+def checked_manifest():
+    """Bind the recorded roots and archive to this checkout without rerunning the kernel."""
+    expected, _ = inventory()
+    raw = INFO.read_bytes()
+    info = json.loads(raw)
+    if expected != info["models"] or info["sha256"] != sha256(BLOB.read_bytes()).hexdigest():
+        raise ValueError("Changed library certificate. Run ./certificate --write after rechecking.")
+    return sha256(raw).hexdigest()
+
+
 def inspect(path: Path, roots):
     """Resolve theorem declarations in Lean's export, not arbitrary string occurrences."""
     names = {0: ()}

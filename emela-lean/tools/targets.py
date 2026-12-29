@@ -541,6 +541,42 @@ def structural(compiler=COMPILER, *, allow_prior=False):
     return {"cases_per_target": len(rows), "different_from_spec_model": differences}
 
 
+def shared():
+    rows = oracle("SharedOracle")
+    inputs = [row.rsplit(" ", 2)[0] for row in rows]
+    require(len(set(inputs)) == len(rows) == 14 * 5 * 3 * 2, "incomplete shared graphs")
+    runtime = EMELA / "crates/emela-codegen-js/src/runtime.mjs"
+    actual = ok(["node", TESTS / "shared.mjs", runtime], stdin="\n".join(inputs)).splitlines()
+    require(len(actual) == 2 * len(rows), "incomplete shared comparisons")
+    for i, got in enumerate(actual):
+        require(got == rows[i // 2], f"shared object {i}: {got}, expected {rows[i // 2]}")
+    print(f"js: {len(actual)} shared array/object results and expansion counts match Lean", flush=True)
+
+
+def escape_tail():
+    from sources import build_env
+    for package, options, test in [
+        ("emela-core", ["--lib"], "loopify_through_escape_arms"),
+        ("emela-resolve", ["--test", "resolve"], "loop_calls_in_escape_arms"),
+    ]:
+        log = ok(["cargo", "test", "--locked", "-p", package, *options, "--", test],
+                 cwd=EMELA, env=build_env(), timeout=600)
+        require(any(line.endswith(test + " ... ok") for line in log.splitlines()),
+                f"missing successful {package} test {test}: {log[:1000]}")
+    with tempfile.TemporaryDirectory(prefix="emela-escape-") as tmp:
+        root = Path(tmp)
+        (root / "src").mkdir()
+        (root / "Pome.toml").touch()
+        shutil.copyfile(TESTS / "escape_tail.emel", root / "src/main.emel")
+        for name, cmd in commands(root):
+            ok([COMPILER, "build", "--target", name, root], timeout=300)
+            actual = run(cmd)
+            require(actual.returncode == 0 and not actual.stderr and
+                    actual.stdout.splitlines() == ["3", "5", "6", "120001", "120000"],
+                    f"{name}: escape tail calls differ: {actual}")
+            print(f"{name}: guarded and nested escape arms, counts up to 120000", flush=True)
+
+
 def ordered():
     expected = oracle("OrderedOracle")
     require(sum(line.startswith("result ") for line in expected) == 4 * 2 * 5 * 5, "ordered case count")
@@ -583,6 +619,8 @@ def verify():
     byte_and_features()
     formatter()
     print("Structural self-comparison:", structural(), flush=True)
+    shared()
+    escape_tail()
     ordered()
     library()
     with tempfile.TemporaryDirectory(prefix="emela-pair-") as tmp:

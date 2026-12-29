@@ -292,8 +292,15 @@ def emitted : Backend → Bool → Arith → Arith
   | .js, true, .div => .div
   | .js, true, .rem => .rem
 
+def eqMemoPeriod : Nat := 8
+
+def eqOverTypeLimit (count : Nat) : Bool := decide (1000 < count)
+
+def eqSkip (identical floats object remembered : Bool) : Bool :=
+  identical && (!floats || !object || remembered)
+
 def eqShortcut (identical floats object : Bool) : Bool :=
-  identical && !(floats && object)
+  eqSkip identical floats object false
 
 def needsParens (isBuilt hasInit hasFields hasRelease : Bool) := isBuilt || hasInit || hasFields || hasRelease
 
@@ -303,6 +310,11 @@ def packageMinor : Nat := 29
 
 def specParens (minor : Nat) : Bool × String :=
   if minor < 30 then (false, "W4101") else (true, "E4108")
+
+def tailInArms {α : Type} (check : α → Bool) (arms : List α) : Bool :=
+  arms.any check
+
+def rewriteArms {α β : Type} (rewrite : α → β) (arms : List α) := arms.map rewrite
 
 def tailArms {τ : Type} (op : Logic) (rhs : τ) (literal : Bool → τ) : τ × τ :=
   if op = .both then (rhs, literal false) else (literal true, rhs)

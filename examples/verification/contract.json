@@ -1,19 +1,45 @@
 {
   "module": "ExampleProof",
-  "spec": "29cb3b07a92c54a857a5b5591c907092fae75cb2",
-  "cases": {"read_row": 6080},
+  "spec": "b82d32ae9b8b0d1da0820c9608b48553a1b50e10",
+  "cases": {
+    "read_row": 6080
+  },
   "tests": [
-    "second_row_of_nonsquare", "reject_incomplete_image_before_reading_a_valid_prefix",
-    "reject_outside_and_incorrect_type", "distinguish_axes_away_from_the_diagonal",
-    "distinguish_dimensions_below_the_first_row", "transpose_changes_dimensions",
-    "probe_avoids_the_last_cell", "a_fixed_width_can_match_the_wrong_example",
+    "second_row_of_nonsquare",
+    "reject_incomplete_image_before_reading_a_valid_prefix",
+    "reject_outside_and_incorrect_type",
+    "distinguish_axes_away_from_the_diagonal",
+    "distinguish_dimensions_below_the_first_row",
+    "transpose_changes_dimensions",
+    "probe_avoids_the_last_cell",
+    "a_fixed_width_can_match_the_wrong_example",
     "cut_probe_separates_intervals_and_counts"
   ],
   "theorems": [
-    "shape_first", "first_decoder_error", "after_decode", "length_before_row", "row_error",
-    "row_cells", "read_row_exact", "encoded_row", "first_bad_line", "encoded_batches", "axes_matter",
-    "xy_swap_iff", "shape_swap_iff", "machine_transpose_twice",
-    "transpose_fixed_iff", "last_cell_fixed", "transpose_pair_iff", "probe_distinguishes",
-    "cuts_need_positions", "cut_example_ambiguous", "cut_probe_distinguishes"
+    "shape_first",
+    "first_decoder_error",
+    "after_decode",
+    "length_before_row",
+    "row_error",
+    "row_cells",
+    "read_row_exact",
+    "encoded_row",
+    "first_bad_line",
+    "encoded_batches",
+    "axes_matter",
+    "xy_swap_iff",
+    "shape_swap_iff",
+    "machine_transpose_twice",
+    "transpose_fixed_iff",
+    "last_cell_fixed",
+    "transpose_pair_iff",
+    "probe_distinguishes",
+    "cuts_need_positions",
+    "cut_example_ambiguous",
+    "cut_probe_distinguishes",
+    "choose_iff",
+    "choose_intended",
+    "choose_abstains",
+    "calls_saved"
   ]
 }

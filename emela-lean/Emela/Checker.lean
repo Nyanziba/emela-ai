@@ -51,4 +51,21 @@ def bindingSites (typeError exhaustive : Bool) (spans : List Nat) : List (Option
 
 def bindingCode : Nat := 3108
 
+def lintCode : Nat := 13003
+
+def omittedClauses (localModule exported body typed annotated fails uses : Bool) : List String :=
+  if localModule && exported && body then
+    (if !typed then "return" :: (if fails then ["fails"] else []) else []) ++
+    (if !annotated && uses then ["uses"] else [])
+  else []
+
+inductive SupplySite where
+  | plain | layer | named | byItem
+  deriving DecidableEq
+
+def opensBuiltin (site : SupplySite) (args twin : Bool) : Bool :=
+  twin && match site with
+    | .plain | .layer => true
+    | .byItem | .named => args
+
 end Emela.Checker

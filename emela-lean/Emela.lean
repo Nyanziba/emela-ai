@@ -14,6 +14,7 @@ import Emela.DiagnosticCodes
 import Emela.DiagnosticRules
 import Emela.DigitRules
 import Emela.Entry
+import Emela.EscapeTail
 import Emela.Extracted
 import Emela.Features
 import Emela.FinitePatterns
@@ -35,6 +36,7 @@ import Emela.Lists
 import Emela.ManifestCheck
 import Emela.Matching
 import Emela.Matrix
+import Emela.NamedSupply
 import Emela.Names
 import Emela.Numerals
 import Emela.OrderedPredicates
@@ -43,6 +45,7 @@ import Emela.Pipeline
 import Emela.PositionRules
 import Emela.Positions
 import Emela.Pratt
+import Emela.PublicSignature
 import Emela.Queue
 import Emela.RangeRules
 import Emela.Ranges
@@ -53,6 +56,7 @@ import Emela.Search
 import Emela.SearchLimit
 import Emela.SearchRun
 import Emela.Semaphore
+import Emela.Shared
 import Emela.ShortCircuit
 import Emela.Source
 import Emela.SourceRules

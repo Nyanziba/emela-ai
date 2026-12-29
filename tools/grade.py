@@ -114,20 +114,21 @@ def expression(task, raw):
     return rebuild(node)
 
 
-def source(task, expr, public_only):
+def source(task, expr, public_only, *, suffix=""):
+    name = "answer" + suffix
     assertions = []
     for args, wanted in task["cases"][:1] if public_only else task["cases"]:
         if wanted.startswith("!"):
             assertions.append(
-                "  failed = {\n    answer(" + args + ")\n    False\n"
+                "  failed = {\n    " + name + "(" + args + ")\n    False\n"
                 "  } escape { " + wanted[1:] + " -> True }\n  assert failed"
             )
         else:
-            assertions.append(f"  assert answer({args}) == {wanted}")
+            assertions.append(f"  assert {name}({args}) == {wanted}")
     return (
-        IMPORTS + "\nfn answer(" + task["parameters"] + ") {\n"
+        IMPORTS + "\nfn " + name + "(" + task["parameters"] + ") {\n"
         "  value: " + task["type"] + " = " + expr + "\n  value\n}\n\n"
-        "@test\nfn grade() {\n" + "\n".join(assertions) + "\n}\n"
+        "@test\nfn grade" + suffix + "() {\n" + "\n".join(assertions) + "\n}\n"
     )
 
 

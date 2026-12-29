@@ -243,7 +243,15 @@ class Releases(unittest.TestCase):
                 "different_from_spec_model": {"js": ["NaN/list"], "wasm": [], "native": []},
             },
         }
-        trial = {"n": 2, "first": 0, "passed": 0, "total": 400, "per_success": None}
+        trial = {
+            "n": 2,
+            "first": 0,
+            "passed": 0,
+            "total": 400,
+            "per_success": None,
+            "retries": 0,
+            "direct": 0,
+        }
         release["assessment"].update(
             split_plan={
                 "passed": ["x"],
@@ -288,7 +296,7 @@ class Releases(unittest.TestCase):
         self.assertEqual(out.count("/history/main-"), 1)
         self.assertEqual(out.count("/history/v0.29.3-"), 1)
         self.assertIn("別の版から再採点", out)
-        self.assertEqual(out.count("| plan | 0/2 | 0/2 | 400 | — |"), 1)
+        self.assertEqual(out.count("| plan | 0/2 | 0/2 | 400 | — | 2 | 0 |"), 1)
         self.assertIn("| 19 | 1/2 |", out)
         self.assertIn("| 対象外 | 1/2 |", out)
         self.assertIn("| 0/4 | 番号なし | 0 | 1/2 | 0/2 | 0/2 | `api.list` |", out)

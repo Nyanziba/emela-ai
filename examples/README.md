@@ -30,6 +30,10 @@
 | 長さが 3 以上なら、切れ目の個数だけを使う関数では位置による分割を全入力で再現できない | [cuts_need_positions](verification/ExampleProof.lean#L220) |
 | 長さ 9、切れ目 `[6,3,6]` では位置での分割と幅 3 での分割が同じになる | [cut_example_ambiguous](verification/ExampleProof.lean#L234) |
 | 長さ 3、切れ目 `[2]` なら、位置での分割・幅 1 での分割・引数を逆にした分割が区別できる | [cut_probe_distinguishes](verification/ExampleProof.lean#L242) |
+| 公開例に合う候補がちょうど 1 個のときだけ、その式を選ぶ | [choose_iff](verification/ExampleProof.lean#L259) |
+| 意図した式が候補に含まれ、例を通るなら、一意に選ばれた式はその式に一致する | [choose_intended](verification/ExampleProof.lean#L267) |
+| 異なる 2 式がともに例を通るときは選択を保留する | [choose_abstains](verification/ExampleProof.lean#L274) |
+| 未解決の問ごとに 1 回生成するモデルでは、生成回数と直接選択した問数の和が全問数に等しい | [calls_saved](verification/ExampleProof.lean#L283) |
 
 形状は非負、積は符号付き 32 ビットの上限以内、行の読み出しでは配列長と積が一致することが前提です。書き出し後の定理では、各レコードの表現に生の LF が含まれず、1 行単位の復号が元の値を返すと仮定します。分割幅は 1 以上、Int の上限以内です。標準 JSON 実装全体は検証範囲外です。
 
@@ -50,4 +54,4 @@
 
 - 位置による分割の [例と区別用の入力](src/main.emel#L86) は 9 件の利用側テストのうち 2 件です。`./api split-plan --probe` の[使い方](../bench/updates/README.md)と同じ条件を Emela でも試します。
 
-上記の 21 定理と `read_row` の 6,080 入力は [ライブラリ本体の集計](../docs/PROOFS.md) と分けています。`read_row` のソースから Lean モデルへの変換自体の正しさは証明していません。
+上記の 25 定理と `read_row` の 6,080 入力は [ライブラリ本体の集計](../docs/PROOFS.md) と分けています。候補選択の 4 定理は有限リストと判定関数についての性質です。意図した式が候補内にあること、Python や Emela と Lean の変換の正しさ、モデルが返す式の正しさは仮定できません。[分割の実測](../bench/updates/README.md) では、例を通った式にも別の入力で採点を行います。

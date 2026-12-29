@@ -27,12 +27,21 @@ Emela で分割、添字、集計、JSON Lines を扱うための独立したラ
 この例では、切れ目の個数 3 を幅にした式もテストを通ります。`--probe` は `n=3`、`points=[2]` で両方の式を試します。切れ目で分けると 2 区間、個数を幅にすると 3 区間です。期待する結果で絞り込めます。[区別できる理由を示した Lean 定理](examples/README.md) と [AI の回答とトークンの比較](bench/updates/README.md) も参照できます。
 
 ```sh
-./api split-plan --example '{"n":3,"points":[2],"expect":[[0,2],[2,3]]}'
+./api split-plan --verified --example '{"n":3,"points":[2],"expect":[[0,2],[2,3]]}'
 # Data.split_at_cuts(n, points)
 ./api Data.split_at_cuts --proof
 ```
 
-分割の 12 問を `qwen2.5-coder:3b` で各 1 回試しました。同じ入力文で、使える名前を絞ると 3 問、型に合う式に絞ると 9 問が正解でした。短い候補を渡すと 8 問正解で、入出力は合計 5,410 から 1,705 トークンに減りました。[各問の失敗と、先に例で選んだ場合の試算](bench/updates/README.md) を確認できます。
+`--verified` は Lean の証明ファイルと、使用中の Emela での JS・ネイティブ・Wasm の照合記録を確認します。公開例に合う式が 1 個なら、その式を返します。別の入力でも意図どおりかテストしてください。
+
+`--ask-local` を付けると、複数の式が残った場合だけローカルの Ollama に選択を頼みます。この例では 1 式に決まるので、Ollama を起動せず試せます。
+
+```sh
+./api split-plan --ask-local '指定位置で区切る' --json \
+  --example '{"n":3,"points":[2],"expect":[[0,2],[2,3]]}'
+```
+
+`--json` を外すと、選んだ式だけを返します。[12 問での実測](bench/updates/README.md) では、Qwen2.5-Coder の 3B・0.5B とも生成が **12 回から 8 回** に減りました。追加例まで合格した問数は 3B で 8 → 10、0.5B で 5 → 8 でした。これは各 1 回の比較です。意図した式が候補にない場合もあるので、[保証の条件と失敗例](docs/EVALUATION.md) を確認してください。
 
 ## 先に例を実行すると、AI に渡す問題を減らせる
 
@@ -78,7 +87,7 @@ emela run examples
 
 2 行 3 列の表で `Grid.offset(2, 3, 0, 3)` は `InvalidCell(0, 3)` です。単に `0 * 3 + 3` と計算すると次の行の先頭を読めてしまいます。`Grid.offset` は平坦化する前に両軸を検査します。
 
-[実行例と 21 定理](examples/README.md) は 1 行 1 画素の JSON Lines を読み、2 行目を取り出して分割します。欠けた画素、列数 0、型違いの入力もテストします。
+[実行例と 25 定理](examples/README.md) は 1 行 1 画素の JSON Lines を読み、2 行目を取り出して分割します。欠けた画素、列数 0、型違いの入力もテストします。
 
 ```text
 [2,1,2]
@@ -135,16 +144,16 @@ emela run examples
 
 ## 再検証する
 
-[Data の 16 関数と Grid の 6 関数](docs/PROOFS.md) について、Lean の定理は計 116 件、実行対象ごとの照合入力は 62,870 件です。JS では 33 種類の誤実装を検出しました。利用例は別に 21 定理・6,080 入力・1 種類の誤実装です。`./certificate` は合計 137 定理の [記録](certificates/manifest.json) を照合し、保存した証明を再検査します。コンパイラの定理は [別冊](emela-lean/README.md) に分けています。
+[Data の 16 関数と Grid の 6 関数](docs/PROOFS.md) について、Lean の定理は計 116 件、実行対象ごとの照合入力は 62,870 件です。JS では 33 種類の誤実装を検出しました。利用例は別に 25 定理・6,080 入力・1 種類の誤実装です。`./certificate` は合計 141 定理の [記録](certificates/manifest.json) を照合し、保存した証明を再検査します。コンパイラの定理は [別冊](emela-lean/README.md) に分けています。
 
 | コマンド | 内容 |
 |---|---|
-| `./certificate` | Emela とモデルを使わず、保存した 137 定理の証明を再検査。指定版の Lean と Lake が必要 |
+| `./certificate` | Emela とモデルを使わず、保存した 141 定理の証明を再検査。指定版の Lean と Lake が必要 |
 | `./check --quick` | ツールのテスト、整形、型検査、サンプルとライブラリの JS テスト。Lean は不要 |
 | `./check --target js` | 上記に Lean のビルド、カーネルでの再検査、公理の点検、JS との照合を追加 |
 | `./check` | JS・ネイティブ・Wasm の全てを照合 |
 | `./check --fresh --mutations --record` | 依存する宣言も再検査し、コピーに入れた誤りを検出。全て成功したら検索用の照合記録を更新 |
-| `./certificate --write` | 記録が最新の場合に 137 定理の証明を再出力し、検査してから置換 |
+| `./certificate --write` | 記録が最新の場合に 141 定理の証明を再出力し、検査してから置換 |
 | `python3 tools/eval_ab.py --verify-ref` | 10 課題 A/B ベンチマークの模範解答を baseline・enhanced・hidden で検証 |
 | `python3 tools/eval_ab.py report --markdown --inputs bench/ab_results/*.json` | 保存済みの 3 モデル A/B 結果を集計 |
 | `./evaluate --reference` | 30 問の模範解答を 105 入力で実行 |
@@ -154,8 +163,8 @@ emela run examples
 | `./evaluate --reference --suite updates` | 今回の 12 問で 47 件の期待値を検査 |
 | `./tools/run tools/proofdocs.py --check` | 公開 API、定理、照合記録と対応表のずれを検査 |
 
-- 動作確認の対象は Emela `0.29.2+aa404b0`、[正式版 v0.29.3](https://github.com/emela-lang/emela/releases/tag/v0.29.3)、[公式 main の 02b6754](https://github.com/emela-lang/emela/tree/02b675477c377b3e4341504c0b85946aec2e3016) です。`EMELA=/absolute/path/to/emela ./check` で切り替えられます。通常は `EMELA`、`PATH`、`~/.emela/bin/emela` の順で探します。Python は `EMELA_AI_PYTHON` で指定できます。
+- 動作確認の対象は Emela `0.29.2+aa404b0`、[正式版 v0.29.3](https://github.com/emela-lang/emela/releases/tag/v0.29.3)、[公式 main の 8021dc2](https://github.com/emela-lang/emela/tree/8021dc2e73d1571a3f1e9e7fec500640ec75d68b) です。`EMELA=/absolute/path/to/emela ./check` で切り替えられます。通常は `EMELA`、`PATH`、`~/.emela/bin/emela` の順で探します。Python は `EMELA_AI_PYTHON` で指定できます。
 - 照合には Lean 4.37.0 と Lake が必要です。各 `verification/lean-toolchain` に固定し、外部 Lean ライブラリは使いません。初めてのツールチェーン取得にはネットワークを使う場合があります。
 - 実行環境は macOS arm64、Python 3.15、Node.js 26.8.1、Apple clang 21、Wasmtime 52.0.0 です。ネイティブには C コンパイラ、Wasm には Wasmtime を使います。ローカルモデルを呼ぶのは `./evaluate --run` と `./update --verify … --measure` です。
 
-[固定版の選び方とコンパイラ側の確認範囲](docs/UPSTREAM.md) も参照できます。[固定した仕様](https://github.com/emela-lang/spec/tree/29cb3b07a92c54a857a5b5591c907092fae75cb2) の関連節と対応づけています。定理は Lean 上のモデルについて成立します。Emela での一致は入力を列挙した実行確認です。抽出器、標準ライブラリやコンパイラ全体の正しさは、この結果からは導けません。
+[固定版の選び方とコンパイラ側の確認範囲](docs/UPSTREAM.md) も参照できます。[固定した仕様](https://github.com/emela-lang/spec/tree/b82d32ae9b8b0d1da0820c9608b48553a1b50e10) の関連節と対応づけています。定理は Lean 上のモデルについて成立します。Emela での一致は入力を列挙した実行確認です。抽出器、標準ライブラリやコンパイラ全体の正しさは、この結果からは導けません。

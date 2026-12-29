@@ -92,7 +92,7 @@ Emela.DiagnosticCodes.cardinalities
 Emela.DiagnosticCodes.combined
 Emela.DiagnosticCodes.difference
 Emela.DiagnosticCodes.entry_iff
-Emela.DiagnosticCodes.lint_not_listed
+Emela.DiagnosticCodes.lint_registered
 Emela.DiagnosticCodes.mem_combined
 Emela.DiagnosticCodes.no_repeats
 Emela.DiagnosticCodes.number_ranges
@@ -111,6 +111,11 @@ Emela.Entry.collision
 Emela.Entry.exit_accepted
 Emela.Entry.exit_rejected
 Emela.Entry.host_roundtrip
+Emela.EscapeTail.detection
+Emela.EscapeTail.dispatch_correct
+Emela.EscapeTail.no_call_left
+Emela.EscapeTail.selected_jump
+Emela.EscapeTail.target_preserved
 Emela.Features.flags_only_add
 Emela.Features.invalid_key_and_value
 Emela.Features.listed
@@ -267,6 +272,11 @@ Emela.Matrix.correct
 Emela.Matrix.miss_iff
 Emela.Matrix.missing_default
 Emela.Matrix.total
+Emela.NamedSupply.binds_iff
+Emela.NamedSupply.empty_opens
+Emela.NamedSupply.missing_iff
+Emela.NamedSupply.named_is_not_an_implicit_open
+Emela.NamedSupply.switches_iff
 Emela.Names.digit_collision
 Emela.Names.http_collision
 Emela.Names.lexer_resolver_agree
@@ -347,6 +357,12 @@ Emela.Pratt.stop_now
 Emela.Pratt.tokens_append
 Emela.Pratt.tokens_injective
 Emela.Pratt.unique
+Emela.PublicSignature.fails_iff
+Emela.PublicSignature.fixed
+Emela.PublicSignature.idempotent
+Emela.PublicSignature.registered
+Emela.PublicSignature.trigger
+Emela.PublicSignature.uses_iff
 Emela.Queue.after_close
 Emela.Queue.bounded_counter
 Emela.Queue.close_idempotent
@@ -432,6 +448,11 @@ Emela.Semaphore.grant_spec
 Emela.Semaphore.no_barging
 Emela.Semaphore.release_conserves
 Emela.Semaphore.try_exact
+Emela.Shared.bounded
+Emela.Shared.hit
+Emela.Shared.period
+Emela.Shared.self_comparison
+Emela.Shared.type_limit
 Emela.ShortCircuit.chosen_trace
 Emela.ShortCircuit.false_and
 Emela.ShortCircuit.lowering_correct

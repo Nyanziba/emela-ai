@@ -34,13 +34,16 @@ Lean の環境で宣言の型と本体の参照をたどった。次の登録定
 | [finite-match](PAIRS.md#finite-match) | [byte-match](PAIRS.md#byte-match) · [match-guards](PAIRS.md#match-guards) · [match-literals](PAIRS.md#match-literals) | — | 2 |
 | [feature-flags](PAIRS.md#feature-flags) | — | — | 2 |
 | [unsigned-stage](PAIRS.md#unsigned-stage) | — | — | 3 |
+| [named-supply](PAIRS.md#named-supply) | — | — | 2 |
 | [process-parens](PAIRS.md#process-parens) | — | [diagnostic-transition](PAIRS.md#diagnostic-transition) | 3 |
 | [bool-lowering](PAIRS.md#bool-lowering) | — | — | 2 |
-| [tail](PAIRS.md#tail) | — | — | 1 |
+| [escape-tail](PAIRS.md#escape-tail) | [tail](PAIRS.md#tail) | — | 3 |
+| [tail](PAIRS.md#tail) | — | [escape-tail](PAIRS.md#escape-tail) | 1 |
 | [signed](PAIRS.md#signed) | — | [backend-words](PAIRS.md#backend-words) · [constant-folding](PAIRS.md#constant-folding) · [eliminate](PAIRS.md#eliminate) · [index-expression](PAIRS.md#index-expression) · [int-spelling](PAIRS.md#int-spelling) · [intervals](PAIRS.md#intervals) · [pipeline](PAIRS.md#pipeline) · [text-expression](PAIRS.md#text-expression) | 3 |
 | [unsigned](PAIRS.md#unsigned) | — | [constant-folding](PAIRS.md#constant-folding) | 1 |
 | [backend-words](PAIRS.md#backend-words) | [signed](PAIRS.md#signed) | [pipeline](PAIRS.md#pipeline) · [search-targets](PAIRS.md#search-targets) | 3 |
-| [structural-self](PAIRS.md#structural-self) | — | — | 1 |
+| [structural-self](PAIRS.md#structural-self) | — | — | 2 |
+| [shared-self](PAIRS.md#shared-self) | — | — | 3 |
 | [rounding](PAIRS.md#rounding) | — | — | 0 |
 | [pipeline](PAIRS.md#pipeline) | [backend-words](PAIRS.md#backend-words) · [constant-folding](PAIRS.md#constant-folding) · [pratt](PAIRS.md#pratt) · [signed](PAIRS.md#signed) | [eliminate](PAIRS.md#eliminate) · [index-expression](PAIRS.md#index-expression) · [intervals](PAIRS.md#intervals) · [text-expression](PAIRS.md#text-expression) | 9 |
 | [constant-folding](PAIRS.md#constant-folding) | [signed](PAIRS.md#signed) · [unsigned](PAIRS.md#unsigned) | [index-expression](PAIRS.md#index-expression) · [pipeline](PAIRS.md#pipeline) | 3 |
@@ -77,6 +80,7 @@ Lean の環境で宣言の型と本体の参照をたどった。次の登録定
 | [semaphore](PAIRS.md#semaphore) | — | — | 0 |
 | [targets](PAIRS.md#targets) | — | — | 5 |
 | [format](PAIRS.md#format) | — | — | 0 |
+| [public-signature](PAIRS.md#public-signature) | — | — | 3 |
 | [diagnostic-codes](PAIRS.md#diagnostic-codes) | — | — | 5 |
 | [manifest-overlap](PAIRS.md#manifest-overlap) | — | [manifest-code](PAIRS.md#manifest-code) | 1 |
 | [manifest-code](PAIRS.md#manifest-code) | [manifest-overlap](PAIRS.md#manifest-overlap) | — | 4 |

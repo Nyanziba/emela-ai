@@ -295,7 +295,9 @@ def main():
         help="replay an updates-suite answer log (repeatable)",
     )
     parser.add_argument(
-        "--measure", action="store_true", help="measure brief/hint/usage and typed/plan locally"
+        "--measure",
+        action="store_true",
+        help="measure vocabulary and typed modes including example-plan locally",
     )
     parser.add_argument("--port", type=int, default=11434, help="local Ollama port for --measure")
     args = parser.parse_args()

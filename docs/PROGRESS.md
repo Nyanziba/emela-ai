@@ -1,11 +1,11 @@
 # 前回の検証からの変更
 
-比較元は [`cabf2c6472`](https://github.com/Nyanziba/emela-ai/tree/cabf2c6472b70cc60fb24465eabcc193a8019bc8) です。
+比較元は [`c8ca1959e1`](https://github.com/Nyanziba/emela-ai/tree/c8ca1959e1b7d5f0a92d26ffd847f58c3196bbaf) です。
 
-- [spec `47c373e26e` → `29cb3b07a9`](https://github.com/emela-lang/spec/compare/47c373e26e09dc0f3d816dd233759e9ce6121cd5...29cb3b07a92c54a857a5b5591c907092fae75cb2)
-- [emela `8e113a0eb1` → `02b675477c`](https://github.com/emela-lang/emela/compare/8e113a0eb16fde5c127f7bf938da62393ae7cc33...02b675477c377b3e4341504c0b85946aec2e3016)
+- [emela `02b675477c` → `8021dc2e73`](https://github.com/emela-lang/emela/compare/02b675477c377b3e4341504c0b85946aec2e3016...8021dc2e73d1571a3f1e9e7fec500640ec75d68b)
+- [spec `29cb3b07a9` → `b82d32ae9b`](https://github.com/emela-lang/spec/compare/29cb3b07a92c54a857a5b5591c907092fae75cb2...b82d32ae9b8b0d1da0820c9608b48553a1b50e10)
 
-仕様 33 節、実装・テスト・ビルド入力 220 ファイルに変更があり、前回の対応のうち 44 組に直接、3 組に定理の参照を通じて関わります。
+仕様 34 節、実装・テスト・ビルド入力 191 ファイルに変更があり、前回の対応のうち 42 組に直接、8 組に定理の参照を通じて関わります。
 
 同名は前回と今回の両方に登録された名前の数です。命題や証明の内容は変わり得ます。改名は削除と追加に数えます。1 節に対応があっても、節全体の検証を意味しません。
 
@@ -15,8 +15,8 @@
 
 | 記録 | 仕様 | ライブラリと利用例の入力 | コンパイラ側の定理 | 分割の選択 | 回答の採点 |
 |---|---|---:|---:|---:|---|
-| [main `02b675477c`](../history/main-02b675477c-0e3826903e346075.json) | [`29cb3b07a9`](https://github.com/emela-lang/spec/tree/29cb3b07a92c54a857a5b5591c907092fae75cb2) | 68,950 | 548 | 4/5 | [typed](../bench/updates/v0.29.3-typed.json)（別の版から再採点）、[vocabulary](../bench/updates/v0.29.3.json)（別の版から再採点） |
-| [v0.29.3 `6368ef0932`](../history/v0.29.3-6368ef0932-f750dc1ca7958a12.json) | [`9411eb3d96`](https://github.com/emela-lang/spec/tree/9411eb3d968012375812430106fe83279205a3a9) | 68,950 | 対象外 | 4/5 | [typed](../bench/updates/v0.29.3-typed.json)（同じ版）、[vocabulary](../bench/updates/v0.29.3.json)（同じ版） |
+| [main `8021dc2e73`](../history/main-8021dc2e73-ef110548b8ba8497.json) | [`b82d32ae9b`](https://github.com/emela-lang/spec/tree/b82d32ae9b8b0d1da0820c9608b48553a1b50e10) | 68,950 | 569 | 4/5 | [typed](../bench/updates/main-8021dc2e73d1-typed.json)（同じ版）、[vocabulary](../bench/updates/main-8021dc2e73d1.json)（同じ版） |
+| [v0.29.3 `6368ef0932`](../history/v0.29.3-6368ef0932-5dffe6d98118e269.json) | [`9411eb3d96`](https://github.com/emela-lang/spec/tree/9411eb3d968012375812430106fe83279205a3a9) | 68,950 | 対象外 | 4/5 | [typed](../bench/updates/installed-aa404b0-typed.json)（別の版から再採点）、[typed](../bench/updates/main-8021dc2e73d1-small.json)（別の版から再採点）、[typed](../bench/updates/main-8021dc2e73d1-typed.json)（別の版から再採点）、[vocabulary](../bench/updates/main-8021dc2e73d1.json)（別の版から再採点） |
 
 ## 同じ入力で確かめた版の違い
 
@@ -26,20 +26,61 @@ JS・ネイティブ・Wasm の欄は[値の自己比較](../emela-lean/tests/st
 
 | コンパイラ | 公開 API | 依存先の重複 | 定数の束縛 | JS | ネイティブ | Wasm | 仕様の差 |
 |---|---:|---|---:|---:|---:|---:|---|
-| `emela 0.29.3+02b6754` | 4/4 | E2308 | 3 | 0/48 | 0/48 | 0/48 | なし |
+| `emela 0.29.3+8021dc2` | 4/4 | E2308 | 3 | 0/48 | 0/48 | 0/48 | なし |
 | `emela 0.29.3+6368ef0` | 0/4 | 番号なし | 0 | 6/48 | 0/48 | 0/48 | なし |
 
-## 保存した回答の成績
+## 実測したモデル呼び出しと成績
 
-同一の回答は再採点しても 1 回だけ集計します。トークンは失敗を含む入力と出力の合計です。[測定条件と限界](../bench/updates/README.md)も参照してください。
+同一の回答は再採点しても 1 回だけ集計します。トークンは失敗を含む入力と出力の合計です。呼び出しは再試行を含む生成回数です。直接選択は最初にモデルを使わず式を返した問数です。example-plan は公開例を実行して候補を選び、残りは plan と同じ条件で解きます。[測定条件と限界](../bench/updates/README.md)も参照してください。
 
-| 生成時の Emela | モデル | 制約 | 渡した情報 | 初回成功 | 最終成功 | 入出力トークン | 成功あたり |
-|---|---|---|---|---:|---:|---:|---:|
-| `emela 0.29.3+6368ef0` | `qwen2.5-coder:3b` | [typed](../bench/updates/v0.29.3-typed.json) | brief | 9/12 | 9/12 | 5,410 | 601.1 |
-| `emela 0.29.3+6368ef0` | `qwen2.5-coder:3b` | [typed](../bench/updates/v0.29.3-typed.json) | plan | 8/12 | 8/12 | 1,705 | 213.1 |
-| `emela 0.29.3+6368ef0` | `qwen2.5-coder:3b` | [vocabulary](../bench/updates/v0.29.3.json) | brief | 3/12 | 3/12 | 5,560 | 1853.3 |
-| `emela 0.29.3+6368ef0` | `qwen2.5-coder:3b` | [vocabulary](../bench/updates/v0.29.3.json) | hint | 2/12 | 2/12 | 5,233 | 2616.5 |
-| `emela 0.29.3+6368ef0` | `qwen2.5-coder:3b` | [vocabulary](../bench/updates/v0.29.3.json) | usage | 1/12 | 1/12 | 11,624 | 11624.0 |
+| 生成時の Emela | モデル | 制約 | 方式 | 初回成功 | 最終成功 | 入出力トークン | 成功あたり | 呼び出し | 直接選択 |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| `emela 0.29.3+8021dc2` | `qwen2.5-coder:3b` | [typed](../bench/updates/main-8021dc2e73d1-typed.json) | brief | 9/12 | 9/12 | 5,410 | 601.1 | 12 | 0 |
+| `emela 0.29.3+8021dc2` | `qwen2.5-coder:3b` | [typed](../bench/updates/main-8021dc2e73d1-typed.json) | plan | 8/12 | 8/12 | 1,705 | 213.1 | 12 | 0 |
+| `emela 0.29.3+8021dc2` | `qwen2.5-coder:3b` | [typed](../bench/updates/main-8021dc2e73d1-typed.json) | example-plan | 10/12 | 10/12 | 1,164 | 116.4 | 8 | 4 |
+| `emela 0.29.3+8021dc2` | `qwen2.5-coder:3b` | [vocabulary](../bench/updates/main-8021dc2e73d1.json) | brief | 3/12 | 3/12 | 5,560 | 1853.3 | 12 | 0 |
+| `emela 0.29.3+8021dc2` | `qwen2.5-coder:3b` | [vocabulary](../bench/updates/main-8021dc2e73d1.json) | hint | 2/12 | 2/12 | 5,233 | 2616.5 | 12 | 0 |
+| `emela 0.29.3+8021dc2` | `qwen2.5-coder:3b` | [vocabulary](../bench/updates/main-8021dc2e73d1.json) | usage | 1/12 | 1/12 | 11,624 | 11624.0 | 12 | 0 |
+| `emela 0.29.2+aa404b0` | `qwen2.5-coder:3b` | [typed](../bench/updates/installed-aa404b0-typed.json) | plan | 8/12 | 8/12 | 1,705 | 213.1 | 12 | 0 |
+| `emela 0.29.2+aa404b0` | `qwen2.5-coder:3b` | [typed](../bench/updates/installed-aa404b0-typed.json) | example-plan | 10/12 | 10/12 | 1,164 | 116.4 | 8 | 4 |
+| `emela 0.29.3+8021dc2` | `qwen2.5-coder:0.5b` | [typed](../bench/updates/main-8021dc2e73d1-small.json) | plan | 5/12 | 5/12 | 1,791 | 358.2 | 12 | 0 |
+| `emela 0.29.3+8021dc2` | `qwen2.5-coder:0.5b` | [typed](../bench/updates/main-8021dc2e73d1-small.json) | example-plan | 8/12 | 8/12 | 1,204 | 150.5 | 8 | 4 |
+
+### [`qwen2.5-coder:3b` と `emela 0.29.3+8021dc2` の公開例による選択](../bench/updates/main-8021dc2e73d1-typed.json)
+
+分割の対象だけを示します。残った式が 1 個なら直接採用し、それ以外は通常の候補で生成します。各欄の矢印は同じ課題の plan → example-plan です。成否には先頭の例以外の採点も含みます。
+
+| 課題 | 残った数 / 試した数 | 公開例で選んだ式 | 成否 | 呼び出し | 入出力トークン |
+|---|---:|---|---|---:|---:|
+| `cut_points` | 2/3 | 保留 | 不合格 → 不合格 | 1 → 1 | 156 → 156 |
+| `cut_reverse_args` | 1/3 | `Data.split_at_cuts(size, marks)` | 不合格 → 合格 | 1 → 0 | 134 → 0 |
+| `cut_count` | 1/3 | `List.length(Data.split_at_cuts(limit, points))` | 不合格 → 合格 | 1 → 0 | 127 → 0 |
+| `frames_count` | 1/3 | `List.length(Data.windows(data, n))` | 合格 → 合格 | 1 → 0 | 141 → 0 |
+| `ranges_for_list` | 1/3 | `Data.chunk_ranges(List.length(tokens), stride)` | 合格 → 合格 | 1 → 0 | 139 → 0 |
+
+### [`qwen2.5-coder:3b` と `emela 0.29.2+aa404b0` の公開例による選択](../bench/updates/installed-aa404b0-typed.json)
+
+分割の対象だけを示します。残った式が 1 個なら直接採用し、それ以外は通常の候補で生成します。各欄の矢印は同じ課題の plan → example-plan です。成否には先頭の例以外の採点も含みます。
+
+| 課題 | 残った数 / 試した数 | 公開例で選んだ式 | 成否 | 呼び出し | 入出力トークン |
+|---|---:|---|---|---:|---:|
+| `cut_points` | 2/3 | 保留 | 不合格 → 不合格 | 1 → 1 | 156 → 156 |
+| `cut_reverse_args` | 1/3 | `Data.split_at_cuts(size, marks)` | 不合格 → 合格 | 1 → 0 | 134 → 0 |
+| `cut_count` | 1/3 | `List.length(Data.split_at_cuts(limit, points))` | 不合格 → 合格 | 1 → 0 | 127 → 0 |
+| `frames_count` | 1/3 | `List.length(Data.windows(data, n))` | 合格 → 合格 | 1 → 0 | 141 → 0 |
+| `ranges_for_list` | 1/3 | `Data.chunk_ranges(List.length(tokens), stride)` | 合格 → 合格 | 1 → 0 | 139 → 0 |
+
+### [`qwen2.5-coder:0.5b` と `emela 0.29.3+8021dc2` の公開例による選択](../bench/updates/main-8021dc2e73d1-small.json)
+
+分割の対象だけを示します。残った式が 1 個なら直接採用し、それ以外は通常の候補で生成します。各欄の矢印は同じ課題の plan → example-plan です。成否には先頭の例以外の採点も含みます。
+
+| 課題 | 残った数 / 試した数 | 公開例で選んだ式 | 成否 | 呼び出し | 入出力トークン |
+|---|---:|---|---|---:|---:|
+| `cut_points` | 2/3 | 保留 | 不合格 → 不合格 | 1 → 1 | 161 → 161 |
+| `cut_reverse_args` | 1/3 | `Data.split_at_cuts(size, marks)` | 不合格 → 合格 | 1 → 0 | 136 → 0 |
+| `cut_count` | 1/3 | `List.length(Data.split_at_cuts(limit, points))` | 不合格 → 合格 | 1 → 0 | 127 → 0 |
+| `frames_count` | 1/3 | `List.length(Data.windows(data, n))` | 不合格 → 合格 | 1 → 0 | 144 → 0 |
+| `ranges_for_list` | 1/3 | `Data.chunk_ranges(List.length(tokens), stride)` | 合格 → 合格 | 1 → 0 | 161 → 0 |
 
 ## 分割の候補を先に実行した場合の試算
 
@@ -47,11 +88,11 @@ JS・ネイティブ・Wasm の欄は[値の自己比較](../emela-lean/tests/st
 
 | 生成時の Emela | モデル | 制約 | 渡した情報 | 成功 | モデル呼び出し | 入出力トークン | 成功あたり |
 |---|---|---|---|---:|---:|---:|---:|
-| `emela 0.29.3+6368ef0` | `qwen2.5-coder:3b` | [typed](../bench/updates/v0.29.3-typed.json) | brief | 10/12 | 8 | 3,790 | 379.0 |
-| `emela 0.29.3+6368ef0` | `qwen2.5-coder:3b` | [typed](../bench/updates/v0.29.3-typed.json) | plan | 10/12 | 8 | 1,164 | 116.4 |
-| `emela 0.29.3+6368ef0` | `qwen2.5-coder:3b` | [vocabulary](../bench/updates/v0.29.3.json) | brief | 6/12 | 8 | 3,935 | 655.8 |
-| `emela 0.29.3+6368ef0` | `qwen2.5-coder:3b` | [vocabulary](../bench/updates/v0.29.3.json) | hint | 6/12 | 8 | 3,693 | 615.5 |
-| `emela 0.29.3+6368ef0` | `qwen2.5-coder:3b` | [vocabulary](../bench/updates/v0.29.3.json) | usage | 5/12 | 8 | 8,225 | 1645.0 |
+| `emela 0.29.3+8021dc2` | `qwen2.5-coder:3b` | [typed](../bench/updates/main-8021dc2e73d1-typed.json) | brief | 10/12 | 8 | 3,790 | 379.0 |
+| `emela 0.29.3+8021dc2` | `qwen2.5-coder:3b` | [typed](../bench/updates/main-8021dc2e73d1-typed.json) | plan | 10/12 | 8 | 1,164 | 116.4 |
+| `emela 0.29.3+8021dc2` | `qwen2.5-coder:3b` | [vocabulary](../bench/updates/main-8021dc2e73d1.json) | brief | 6/12 | 8 | 3,935 | 655.8 |
+| `emela 0.29.3+8021dc2` | `qwen2.5-coder:3b` | [vocabulary](../bench/updates/main-8021dc2e73d1.json) | hint | 6/12 | 8 | 3,693 | 615.5 |
+| `emela 0.29.3+8021dc2` | `qwen2.5-coder:3b` | [vocabulary](../bench/updates/main-8021dc2e73d1.json) | usage | 5/12 | 8 | 8,225 | 1645.0 |
 
 <details>
 <summary>前回のどの証明に変更が関わったか</summary>
@@ -60,257 +101,225 @@ JS・ネイティブ・Wasm の欄は[値の自己比較](../emela-lean/tests/st
 |---|---|
 | [`array-bounds`](../emela-lean/docs/PAIRS.md#array-bounds) | `crates/emela-codegen-c/src/emela_runtime.c`、`crates/emela-codegen-js/src/runtime.mjs` |
 | [`array-update`](../emela-lean/docs/PAIRS.md#array-update) | `crates/emela-codegen-c/src/emela_runtime.c`、`crates/emela-codegen-js/src/runtime.mjs` |
-| [`backend-words`](../emela-lean/docs/PAIRS.md#backend-words) | `crates/emela-codegen-c/src/emela_runtime.h`、`crates/emela-codegen-c/src/emit/mod.rs`、`crates/emela-codegen-js/src/emit.rs`、`crates/emela-codegen-js/src/runtime.mjs`、`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs`、`crates/emela-lir/src/heap/defects.rs` |
-| [`bool-lowering`](../emela-lean/docs/PAIRS.md#bool-lowering) | `crates/emela-lir/src/from_core/value.rs` |
-| [`buffers`](../emela-lean/docs/PAIRS.md#buffers) | `lsp.project` |
-| [`byte-match`](../emela-lean/docs/PAIRS.md#byte-match) | `diag.list`、`crates/emela-types/src/exhaustiveness.rs`、`crates/emela-types/src/exhaustiveness/coverage.rs` |
+| [`backend-words`](../emela-lean/docs/PAIRS.md#backend-words) | `crates/emela-codegen-js/src/emit.rs`、`crates/emela-codegen-js/src/runtime.mjs` |
+| [`binding-const`](../emela-lean/docs/PAIRS.md#binding-const) | `diag.list`、`crates/emela-driver/src/diagnostic/code.rs`、`crates/emela-driver/src/diagnostic/types.rs`、`crates/emela-types/src/body.rs`、`crates/emela-types/src/check.rs`、`crates/emela-types/src/diagnostic.rs` |
+| [`byte-match`](../emela-lean/docs/PAIRS.md#byte-match) | `diag.list` |
 | [`checked-arithmetic`](../emela-lean/docs/PAIRS.md#checked-arithmetic) | `crates/emela-codegen-c/src/emela_runtime.c`、`crates/emela-codegen-js/src/runtime.mjs` |
+| [`continuation`](../emela-lean/docs/PAIRS.md#continuation) | `crates/emela-syntax/src/syntax_kind.rs` |
 | [`diagnostic-codes`](../emela-lean/docs/PAIRS.md#diagnostic-codes) | `diag`、`diag.list`、`crates/emela-driver/src/diagnostic/code.rs` |
 | [`diagnostic-location`](../emela-lean/docs/PAIRS.md#diagnostic-location) | `diag`、`lsp`、`crates/emela-driver/src/command/compiler.rs`、`crates/emela-lsp/src/convert.rs` |
-| [`diagnostic-transition`](../emela-lean/docs/PAIRS.md#diagnostic-transition) | `diag.list`、`effect.with`、`grammar.expr`、`crates/emela-driver/src/diagnostic/code.rs`、`crates/emela-driver/src/diagnostic/types.rs` |
+| [`diagnostic-transition`](../emela-lean/docs/PAIRS.md#diagnostic-transition) | `diag.list`、`effect.with`、`crates/emela-driver/src/diagnostic/code.rs`、`crates/emela-driver/src/diagnostic/types.rs`、`crates/emela-syntax/src/validation.rs` |
 | [`editor-position`](../emela-lean/docs/PAIRS.md#editor-position) | `lsp`、`crates/emela-lsp/src/convert.rs`、`crates/emela-lsp/src/server.rs` |
 | [`eliminate`](../emela-lean/docs/PAIRS.md#eliminate) | `crates/emela-core/src/opt/mod.rs` |
+| [`exit`](../emela-lean/docs/PAIRS.md#exit) | `api.std.process` |
 | [`feature-flags`](../emela-lean/docs/PAIRS.md#feature-flags) | `diag.list` |
-| [`finite-match`](../emela-lean/docs/PAIRS.md#finite-match) | `diag.list`、`crates/emela-types/src/exhaustiveness.rs` |
+| [`finite-match`](../emela-lean/docs/PAIRS.md#finite-match) | `diag.list` |
 | [`format`](../emela-lean/docs/PAIRS.md#format) | `crates/emela-cli/src/main.rs`、`crates/emela-lsp/src/server.rs` |
-| [`index-expression`](../emela-lean/docs/PAIRS.md#index-expression) | `grammar.expr`、`crates/emela-codegen-c/src/emela_runtime.h`、`crates/emela-codegen-c/src/emit/mod.rs`、`crates/emela-codegen-js/src/emit.rs`、`crates/emela-codegen-js/src/runtime.mjs`、`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs`、`crates/emela-lir/src/heap/defects.rs`、`crates/emela-resolve/src/hir.rs`、`crates/emela-types/src/body.rs` |
-| [`integer-alternative`](../emela-lean/docs/PAIRS.md#integer-alternative) | `type.rules`、`crates/emela-types/src/infer.rs` |
-| [`integer-constraints`](../emela-lean/docs/PAIRS.md#integer-constraints) | `type.rules`、`crates/emela-types/src/infer.rs` |
-| [`integer-rollback`](../emela-lean/docs/PAIRS.md#integer-rollback) | `diag.list`、`type.rules`、`crates/emela-types/src/body.rs`、`crates/emela-types/src/infer.rs` |
-| [`iterations`](../emela-lean/docs/PAIRS.md#iterations) | `fn.loop` |
-| [`keywords`](../emela-lean/docs/PAIRS.md#keywords) | `kw.contextual` |
+| [`hidden-examples`](../emela-lean/docs/PAIRS.md#hidden-examples) | `diag.list` |
+| [`index-expression`](../emela-lean/docs/PAIRS.md#index-expression) | `crates/emela-codegen-js/src/emit.rs`、`crates/emela-codegen-js/src/runtime.mjs`、`crates/emela-resolve/src/hir.rs`、`crates/emela-types/src/body.rs` |
+| [`int-spelling`](../emela-lean/docs/PAIRS.md#int-spelling) | `diag.list`、`crates/emela-types/src/body.rs` |
+| [`integer-alternative`](../emela-lean/docs/PAIRS.md#integer-alternative) | `type.rules` |
+| [`integer-constraints`](../emela-lean/docs/PAIRS.md#integer-constraints) | `type.rules` |
+| [`integer-rollback`](../emela-lean/docs/PAIRS.md#integer-rollback) | `diag.list`、`type.rules`、`crates/emela-types/src/body.rs` |
+| [`keywords`](../emela-lean/docs/PAIRS.md#keywords) | `crates/emela-syntax/src/validation.rs` |
 | [`literals`](../emela-lean/docs/PAIRS.md#literals) | `crates/emela-types/src/body.rs` |
-| [`main`](../emela-lean/docs/PAIRS.md#main) | `crates/emela-codegen-c/src/emela_runtime.c`、`crates/emela-codegen-js/src/runtime.mjs` |
-| [`manifest-code`](../emela-lean/docs/PAIRS.md#manifest-code) | `diag.list`、`crates/emela-cli/src/main.rs`、`crates/emela-cli/src/pome.rs`、`crates/emela-driver/src/command/compiler.rs`、`crates/emela-driver/src/project/pome.rs`、`crates/emela-pome/src/manifest.rs` |
-| [`manifest-overlap`](../emela-lean/docs/PAIRS.md#manifest-overlap) | `diag.list`、`crates/emela-cli/src/pome.rs`、`crates/emela-driver/src/project/pome.rs`、`crates/emela-pome/src/manifest.rs` |
-| [`match-guards`](../emela-lean/docs/PAIRS.md#match-guards) | `diag.list`、`crates/emela-types/src/exhaustiveness.rs` |
-| [`match-lists`](../emela-lean/docs/PAIRS.md#match-lists) | `crates/emela-types/src/exhaustiveness.rs` |
-| [`match-literals`](../emela-lean/docs/PAIRS.md#match-literals) | `crates/emela-types/src/exhaustiveness.rs`、`crates/emela-types/src/exhaustiveness/coverage.rs` |
-| [`match-matrix`](../emela-lean/docs/PAIRS.md#match-matrix) | `crates/emela-types/src/exhaustiveness.rs` |
+| [`main`](../emela-lean/docs/PAIRS.md#main) | `crates/emela-codegen-c/src/emela_runtime.c`、`crates/emela-codegen-js/src/runtime.mjs`、`crates/emela-core/src/lower/host.rs` |
+| [`manifest-code`](../emela-lean/docs/PAIRS.md#manifest-code) | `diag.list`、`crates/emela-cli/src/main.rs`、`crates/emela-driver/src/command/compiler.rs`、`crates/emela-driver/src/diagnostic/code.rs` |
+| [`manifest-overlap`](../emela-lean/docs/PAIRS.md#manifest-overlap) | `diag.list` |
+| [`match-guards`](../emela-lean/docs/PAIRS.md#match-guards) | `diag.list` |
 | [`numerals`](../emela-lean/docs/PAIRS.md#numerals) | `crates/emela-resolve/src/hir.rs`、`crates/emela-resolve/src/resolve/lower/exprs.rs`、`crates/emela-types/src/body.rs` |
-| [`pipeline`](../emela-lean/docs/PAIRS.md#pipeline) | `grammar.expr`、`crates/emela-codegen-c/src/emela_runtime.h`、`crates/emela-codegen-c/src/emit/mod.rs`、`crates/emela-codegen-js/src/emit.rs`、`crates/emela-codegen-js/src/runtime.mjs`、`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs`、`crates/emela-lir/src/heap/defects.rs` |
-| [`pratt`](../emela-lean/docs/PAIRS.md#pratt) | `grammar.expr` |
-| [`process-parens`](../emela-lean/docs/PAIRS.md#process-parens) | `diag.list`、`effect.layer`、`effect.with`、`Cargo.toml`、`crates/emela-driver/src/diagnostic/code.rs`、`crates/emela-driver/src/diagnostic/types.rs` |
+| [`pipeline`](../emela-lean/docs/PAIRS.md#pipeline) | `crates/emela-codegen-js/src/emit.rs`、`crates/emela-codegen-js/src/runtime.mjs` |
+| [`process-parens`](../emela-lean/docs/PAIRS.md#process-parens) | `diag.list`、`effect.with`、`crates/emela-driver/src/diagnostic/code.rs`、`crates/emela-driver/src/diagnostic/types.rs`、`crates/emela-types/src/body/with.rs` |
 | [`rounding`](../emela-lean/docs/PAIRS.md#rounding) | `crates/emela-codegen-js/src/runtime.mjs` |
-| [`rows`](../emela-lean/docs/PAIRS.md#rows) | `effect.with`、`type.rules`、`crates/emela-lir/src/from_core/pat.rs`、`crates/emela-types/src/body/errors.rs` |
-| [`search-targets`](../emela-lean/docs/PAIRS.md#search-targets) | `crates/emela-codegen-c/src/emela_runtime.c`、`crates/emela-codegen-c/src/emela_runtime.h`、`crates/emela-codegen-c/src/emit/mod.rs`、`crates/emela-codegen-js/src/emit.rs`、`crates/emela-codegen-js/src/runtime.mjs`、`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs`、`crates/emela-lir/src/heap/defects.rs` |
-| [`stable-sort`](../emela-lean/docs/PAIRS.md#stable-sort) | `trait.builtin` |
-| [`supply-form`](../emela-lean/docs/PAIRS.md#supply-form) | `effect.layer`、`effect.with` |
-| [`tail`](../emela-lean/docs/PAIRS.md#tail) | `fn.loop` |
+| [`rows`](../emela-lean/docs/PAIRS.md#rows) | `effect.with`、`type.rules`、`crates/emela-types/src/body/effects.rs`、`crates/emela-types/src/body/errors.rs` |
+| [`search-targets`](../emela-lean/docs/PAIRS.md#search-targets) | `crates/emela-codegen-c/src/emela_runtime.c`、`crates/emela-codegen-js/src/emit.rs`、`crates/emela-codegen-js/src/runtime.mjs` |
+| [`structural-self`](../emela-lean/docs/PAIRS.md#structural-self) | `crates/emela-codegen-js/src/emit.rs`、`crates/emela-codegen-js/src/emit/equality.rs`、`crates/emela-codegen-js/src/runtime.mjs` |
+| [`supply-form`](../emela-lean/docs/PAIRS.md#supply-form) | `effect.handler`、`effect.with`、`crates/emela-types/src/body/with.rs`、`crates/emela-types/src/decl/layer.rs` |
+| [`tail`](../emela-lean/docs/PAIRS.md#tail) | `crates/emela-core/src/tail.rs` |
 | [`targets`](../emela-lean/docs/PAIRS.md#targets) | `crates/emela-cli/src/main.rs` |
-| [`text-expression`](../emela-lean/docs/PAIRS.md#text-expression) | `grammar.expr`、`crates/emela-codegen-c/src/emela_runtime.h`、`crates/emela-codegen-c/src/emit/mod.rs`、`crates/emela-codegen-js/src/emit.rs`、`crates/emela-codegen-js/src/runtime.mjs`、`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs`、`crates/emela-lir/src/heap/defects.rs`、`crates/emela-resolve/src/hir.rs`、`crates/emela-types/src/body.rs` |
-| [`union-trace`](../emela-lean/docs/PAIRS.md#union-trace) | `type.rules`、`crates/emela-types/src/infer.rs` |
-| [`unsigned-stage`](../emela-lean/docs/PAIRS.md#unsigned-stage) | `diag.list` |
-| [`unwind`](../emela-lean/docs/PAIRS.md#unwind) | `effect.with`、`crates/emela-core/lib/rootstock/scheduler.emel` |
+| [`text-expression`](../emela-lean/docs/PAIRS.md#text-expression) | `crates/emela-codegen-js/src/emit.rs`、`crates/emela-codegen-js/src/runtime.mjs`、`crates/emela-resolve/src/hir.rs`、`crates/emela-types/src/body.rs` |
+| [`union-trace`](../emela-lean/docs/PAIRS.md#union-trace) | `type.rules` |
+| [`unsigned-stage`](../emela-lean/docs/PAIRS.md#unsigned-stage) | `diag.list`、`crates/emela-resolve/src/lib.rs` |
+| [`unwind`](../emela-lean/docs/PAIRS.md#unwind) | `dyn.with`、`effect.handler`、`effect.with`、`crates/emela-core/src/lower/with.rs` |
 | [`array-fusion`](../emela-lean/docs/PAIRS.md#array-fusion) | 定理を参照　[`array-update`](../emela-lean/docs/PAIRS.md#array-update) |
 | [`checked-index`](../emela-lean/docs/PAIRS.md#checked-index) | 定理を参照　[`checked-arithmetic`](../emela-lean/docs/PAIRS.md#checked-arithmetic)、[`literals`](../emela-lean/docs/PAIRS.md#literals) |
 | [`intervals`](../emela-lean/docs/PAIRS.md#intervals) | 定理を参照　[`backend-words`](../emela-lean/docs/PAIRS.md#backend-words)、[`pipeline`](../emela-lean/docs/PAIRS.md#pipeline) |
+| [`iterations`](../emela-lean/docs/PAIRS.md#iterations) | 定理を参照　[`eliminate`](../emela-lean/docs/PAIRS.md#eliminate) |
+| [`match-lists`](../emela-lean/docs/PAIRS.md#match-lists) | 定理を参照　[`match-guards`](../emela-lean/docs/PAIRS.md#match-guards) |
+| [`match-literals`](../emela-lean/docs/PAIRS.md#match-literals) | 定理を参照　[`match-guards`](../emela-lean/docs/PAIRS.md#match-guards) |
+| [`match-matrix`](../emela-lean/docs/PAIRS.md#match-matrix) | 定理を参照　[`match-guards`](../emela-lean/docs/PAIRS.md#match-guards) |
+| [`source`](../emela-lean/docs/PAIRS.md#source) | 定理を参照　[`continuation`](../emela-lean/docs/PAIRS.md#continuation) |
 
 </details>
 
 ## 同名の定理で記述が変わった箇所
 
-同名 638 件中、定理の宣言行と続く字下げ部分に差があるものは 4 件です。行の移動だけでは数えません。定義や仮定の変更で、同じ記述でも意味が変わることがあります。
+同名 684 件中、定理の宣言行と続く字下げ部分に差があるものは 3 件です。行の移動だけでは数えません。定義や仮定の変更で、同じ記述でも意味が変わることがあります。
 
-- `Emela.DiagnosticCodes.cardinalities`　[前回](https://github.com/Nyanziba/emela-ai/blob/cabf2c6472b70cc60fb24465eabcc193a8019bc8/emela-lean/Emela/DiagnosticCodes.lean#L51) → [今回](../emela-lean/Emela/DiagnosticCodes.lean#L51)
-- `Emela.DiagnosticCodes.retired_codes`　[前回](https://github.com/Nyanziba/emela-ai/blob/cabf2c6472b70cc60fb24465eabcc193a8019bc8/emela-lean/Emela/DiagnosticCodes.lean#L117) → [今回](../emela-lean/Emela/DiagnosticCodes.lean#L117)
-- `Emela.ManifestCheck.any_duplicate`　[前回](https://github.com/Nyanziba/emela-ai/blob/cabf2c6472b70cc60fb24465eabcc193a8019bc8/emela-lean/Emela/ManifestCheck.lean#L54) → [今回](../emela-lean/Emela/ManifestCheck.lean#L64)
-- `Emela.ManifestCheck.detects`　[前回](https://github.com/Nyanziba/emela-ai/blob/cabf2c6472b70cc60fb24465eabcc193a8019bc8/emela-lean/Emela/ManifestCheck.lean#L41) → [今回](../emela-lean/Emela/ManifestCheck.lean#L41)
+- `Emela.DiagnosticCodes.cardinalities`　[前回](https://github.com/Nyanziba/emela-ai/blob/c8ca1959e1b7d5f0a92d26ffd847f58c3196bbaf/emela-lean/Emela/DiagnosticCodes.lean#L51) → [今回](../emela-lean/Emela/DiagnosticCodes.lean#L51)
+- `Emela.Structural.inspect_all`　[前回](https://github.com/Nyanziba/emela-ai/blob/c8ca1959e1b7d5f0a92d26ffd847f58c3196bbaf/emela-lean/Emela/Structural.lean#L41) → [今回](../emela-lean/Emela/Structural.lean#L41)
+- `Emela.Structural.shortcut_object`　[前回](https://github.com/Nyanziba/emela-ai/blob/c8ca1959e1b7d5f0a92d26ffd847f58c3196bbaf/emela-lean/Emela/Structural.lean#L33) → [今回](../emela-lean/Emela/Structural.lean#L33)
 
 ## 対応と定理の増減
 
 | 対象 | 前回 | 同名 | 追加 | 削除 | 今回 |
 |---|---:|---:|---:|---:|---:|
-| 照合対象のライブラリ関数 | 21 | 21 | 1 | 0 | 22 |
-| 仕様と実装の対応 | 71 | 71 | 5 | 0 | 76 |
-| 対応する仕様の節 | 77 | 77 | 6 | 0 | 83 |
-| 対応する実装 | 78 | 77 | 6 | 1 | 83 |
-| コンパイラ・標準ライブラリの定理 | 512 | 510 | 38 | 2 | 548 |
-| DataProof の定理 | 83 | 83 | 6 | 0 | 89 |
+| 照合対象のライブラリ関数 | 22 | 22 | 0 | 0 | 22 |
+| 仕様と実装の対応 | 76 | 76 | 4 | 0 | 80 |
+| 対応する仕様の節 | 83 | 83 | 3 | 0 | 86 |
+| 対応する実装 | 83 | 83 | 5 | 0 | 88 |
+| コンパイラ・標準ライブラリの定理 | 548 | 547 | 22 | 1 | 569 |
+| DataProof の定理 | 89 | 89 | 0 | 0 | 89 |
 | GridProof の定理 | 27 | 27 | 0 | 0 | 27 |
-| ExampleProof の定理 | 18 | 18 | 3 | 0 | 21 |
-
-### 照合対象のライブラリ関数の追加
-
-- [`Data.split_at_cuts`](../data/src/lib.emel#L128)
+| ExampleProof の定理 | 21 | 21 | 4 | 0 | 25 |
 
 ### 仕様と実装の対応の追加
 
-- [`binding-const`](../emela-lean/docs/PAIRS.md#binding-const)
-- [`hidden-examples`](../emela-lean/docs/PAIRS.md#hidden-examples)
-- [`int-spelling`](../emela-lean/docs/PAIRS.md#int-spelling)
-- [`ordered-predicates`](../emela-lean/docs/PAIRS.md#ordered-predicates)
-- [`structural-self`](../emela-lean/docs/PAIRS.md#structural-self)
+- [`escape-tail`](../emela-lean/docs/PAIRS.md#escape-tail)
+- [`named-supply`](../emela-lean/docs/PAIRS.md#named-supply)
+- [`public-signature`](../emela-lean/docs/PAIRS.md#public-signature)
+- [`shared-self`](../emela-lean/docs/PAIRS.md#shared-self)
 
 ### 対応する仕様の節の追加
 
-- [`api.std.map`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/library/api.md#L439)
-- [`api.std.set`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/library/api.md#L466)
-- [`data.const`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/language/05-data.md#L91)
-- [`fn.block`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/language/06-functions.md#L51)
-- [`lib.api-rules`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/library/15-stdlib.md#L243)
-- [`trait.derive`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/language/10-traits.md#L108)
+- [`cmd.lint`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/tooling/commands.md#L259)
+- [`module.pub-signature`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/04-modules.md#L89)
+- [`module.resolution`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/04-modules.md#L100)
 
 ### 対応する実装の追加
 
-- [`crates/emela-codegen-js/src/emit/equality.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-codegen-js/src/emit/equality.rs#L38)
-- [`crates/emela-core/lib/std/map.emel`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/lib/std/map.emel#L142)
-- [`crates/emela-core/lib/std/set.emel`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/lib/std/set.emel#L54)
-- [`crates/emela-pome/src/project.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-pome/src/project.rs#L47)
-- [`crates/emela-types/src/check.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-types/src/check.rs#L538)
-- [`crates/emela-types/src/diagnostic.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-types/src/diagnostic.rs#L175)
-
-### 対応する実装の削除
-
-- `crates/emela-driver/src/diagnostic/mod.rs`
+- [`crates/emela-core/src/tests.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-core/src/tests.rs#L170)
+- [`crates/emela-driver/src/check/lints.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/check/lints.rs#L32)
+- [`crates/emela-driver/src/ide/actions.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/ide/actions.rs#L175)
+- [`crates/emela-resolve/src/resolve/lower/loops.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-resolve/src/resolve/lower/loops.rs#L264)
+- [`crates/emela-resolve/src/resolve/lower/types.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-resolve/src/resolve/lower/types.rs#L287)
 
 ### コンパイラ・標準ライブラリの定理の追加
 
-- [`Emela.BindingCheck.accepted_iff`](../emela-lean/Emela/BindingCheck.lean#L22)
-- [`Emela.BindingCheck.all_occurrences`](../emela-lean/Emela/BindingCheck.lean#L26)
-- [`Emela.BindingCheck.changed_iff`](../emela-lean/Emela/BindingCheck.lean#L38)
-- [`Emela.BindingCheck.location_iff`](../emela-lean/Emela/BindingCheck.lean#L14)
-- [`Emela.BindingCheck.no_secondary_errors`](../emela-lean/Emela/BindingCheck.lean#L19)
-- [`Emela.BindingCheck.registered`](../emela-lean/Emela/BindingCheck.lean#L43)
-- [`Emela.BindingCheck.whole_iff`](../emela-lean/Emela/BindingCheck.lean#L10)
-- [`Emela.DiagnosticCodes.lint_not_listed`](../emela-lean/Emela/DiagnosticCodes.lean#L125)
-- [`Emela.DiagnosticCodes.retired_still_bound`](../emela-lean/Emela/DiagnosticCodes.lean#L123)
-- [`Emela.HiddenExamples.bounded`](../emela-lean/Emela/HiddenExamples.lean#L68)
-- [`Emela.HiddenExamples.dedup`](../emela-lean/Emela/HiddenExamples.lean#L22)
-- [`Emela.HiddenExamples.membership`](../emela-lean/Emela/HiddenExamples.lean#L11)
-- [`Emela.HiddenExamples.no_repeats`](../emela-lean/Emela/HiddenExamples.lean#L35)
-- [`Emela.HiddenExamples.preserves_empty`](../emela-lean/Emela/HiddenExamples.lean#L59)
-- [`Emela.HiddenExamples.visible_iff`](../emela-lean/Emela/HiddenExamples.lean#L38)
-- [`Emela.HiddenExamples.wildcard_iff`](../emela-lean/Emela/HiddenExamples.lean#L48)
-- [`Emela.IntSpelling.direct_iff`](../emela-lean/Emela/IntSpelling.lean#L12)
-- [`Emela.IntSpelling.exact_range`](../emela-lean/Emela/IntSpelling.lean#L36)
-- [`Emela.IntSpelling.exception_iff`](../emela-lean/Emela/IntSpelling.lean#L17)
-- [`Emela.IntSpelling.minimum`](../emela-lean/Emela/IntSpelling.lean#L31)
-- [`Emela.ManifestCheck.changed_exactly_on_duplicates`](../emela-lean/Emela/ManifestCheck.lean#L59)
-- [`Emela.ManifestCheck.code_matches`](../emela-lean/Emela/ManifestCheck.lean#L46)
-- [`Emela.ManifestCheck.collision_registered`](../emela-lean/Emela/ManifestCheck.lean#L68)
-- [`Emela.OrderedPredicates.all_result`](../emela-lean/Emela/OrderedPredicates.lean#L71)
-- [`Emela.OrderedPredicates.all_visited`](../emela-lean/Emela/OrderedPredicates.lean#L47)
-- [`Emela.OrderedPredicates.any_result`](../emela-lean/Emela/OrderedPredicates.lean#L62)
-- [`Emela.OrderedPredicates.first_stop`](../emela-lean/Emela/OrderedPredicates.lean#L55)
-- [`Emela.OrderedPredicates.scan_append`](../emela-lean/Emela/OrderedPredicates.lean#L31)
-- [`Emela.OrderedPredicates.set_projection`](../emela-lean/Emela/OrderedPredicates.lean#L80)
-- [`Emela.OrderedPredicates.tree_order`](../emela-lean/Emela/OrderedPredicates.lean#L41)
-- [`Emela.Structural.inspect_all`](../emela-lean/Emela/Structural.lean#L41)
-- [`Emela.Structural.nested_witness`](../emela-lean/Emela/Structural.lean#L106)
-- [`Emela.Structural.omitted_flag_iff`](../emela-lean/Emela/Structural.lean#L101)
-- [`Emela.Structural.self_with_flag`](../emela-lean/Emela/Structural.lean#L84)
-- [`Emela.Structural.shortcut_leaf`](../emela-lean/Emela/Structural.lean#L37)
-- [`Emela.Structural.shortcut_object`](../emela-lean/Emela/Structural.lean#L33)
-- [`Emela.Structural.sound_flag`](../emela-lean/Emela/Structural.lean#L74)
-- [`Emela.Structural.typed_self`](../emela-lean/Emela/Structural.lean#L97)
+- [`Emela.DiagnosticCodes.lint_registered`](../emela-lean/Emela/DiagnosticCodes.lean#L125)
+- [`Emela.EscapeTail.detection`](../emela-lean/Emela/EscapeTail.lean#L20)
+- [`Emela.EscapeTail.dispatch_correct`](../emela-lean/Emela/EscapeTail.lean#L28)
+- [`Emela.EscapeTail.no_call_left`](../emela-lean/Emela/EscapeTail.lean#L24)
+- [`Emela.EscapeTail.selected_jump`](../emela-lean/Emela/EscapeTail.lean#L36)
+- [`Emela.EscapeTail.target_preserved`](../emela-lean/Emela/EscapeTail.lean#L42)
+- [`Emela.NamedSupply.binds_iff`](../emela-lean/Emela/NamedSupply.lean#L15)
+- [`Emela.NamedSupply.empty_opens`](../emela-lean/Emela/NamedSupply.lean#L32)
+- [`Emela.NamedSupply.missing_iff`](../emela-lean/Emela/NamedSupply.lean#L27)
+- [`Emela.NamedSupply.named_is_not_an_implicit_open`](../emela-lean/Emela/NamedSupply.lean#L36)
+- [`Emela.NamedSupply.switches_iff`](../emela-lean/Emela/NamedSupply.lean#L10)
+- [`Emela.PublicSignature.fails_iff`](../emela-lean/Emela/PublicSignature.lean#L31)
+- [`Emela.PublicSignature.fixed`](../emela-lean/Emela/PublicSignature.lean#L45)
+- [`Emela.PublicSignature.idempotent`](../emela-lean/Emela/PublicSignature.lean#L49)
+- [`Emela.PublicSignature.registered`](../emela-lean/Emela/PublicSignature.lean#L23)
+- [`Emela.PublicSignature.trigger`](../emela-lean/Emela/PublicSignature.lean#L25)
+- [`Emela.PublicSignature.uses_iff`](../emela-lean/Emela/PublicSignature.lean#L36)
+- [`Emela.Shared.bounded`](../emela-lean/Emela/Shared.lean#L156)
+- [`Emela.Shared.hit`](../emela-lean/Emela/Shared.lean#L42)
+- [`Emela.Shared.period`](../emela-lean/Emela/Shared.lean#L37)
+- [`Emela.Shared.self_comparison`](../emela-lean/Emela/Shared.lean#L200)
+- [`Emela.Shared.type_limit`](../emela-lean/Emela/Shared.lean#L39)
 
 ### コンパイラ・標準ライブラリの定理の削除
 
-- `Emela.ManifestCheck.absent_from_tables`
-- `Emela.ManifestCheck.code_missing`
-
-### DataProof の定理の追加
-
-- [`DataProof.cuts_checked`](../data/verification/DataProof/Cuts.lean#L86)
-- [`DataProof.cuts_cover_once`](../data/verification/DataProof/Cuts.lean#L91)
-- [`DataProof.cuts_endpoints`](../data/verification/DataProof/Cuts.lean#L96)
-- [`DataProof.cuts_negative`](../data/verification/DataProof/Cuts.lean#L77)
-- [`DataProof.cuts_reassemble`](../data/verification/DataProof/Cuts.lean#L107)
-- [`DataProof.cuts_total`](../data/verification/DataProof/Cuts.lean#L81)
+- `Emela.DiagnosticCodes.lint_not_listed`
 
 ### ExampleProof の定理の追加
 
-- [`ExampleProof.cut_example_ambiguous`](../examples/verification/ExampleProof.lean#L234)
-- [`ExampleProof.cut_probe_distinguishes`](../examples/verification/ExampleProof.lean#L242)
-- [`ExampleProof.cuts_need_positions`](../examples/verification/ExampleProof.lean#L220)
+- [`ExampleProof.calls_saved`](../examples/verification/ExampleProof.lean#L283)
+- [`ExampleProof.choose_abstains`](../examples/verification/ExampleProof.lean#L274)
+- [`ExampleProof.choose_iff`](../examples/verification/ExampleProof.lean#L259)
+- [`ExampleProof.choose_intended`](../examples/verification/ExampleProof.lean#L267)
 
 ## 変更された箇所で、今回も直接の対応がないもの
 
-### 節（19）
+### 節（24）
 
-- [`cmd`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/tooling/commands.md#L1)
-- [`cmd.lint`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/tooling/commands.md#L259)
-- [`effect`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/language/08-effects.md#L1)
-- [`effect.label`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/language/08-effects.md#L390)
-- [`effect.use`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/language/08-effects.md#L46)
-- [`fn`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/language/06-functions.md#L1)
-- [`glossary`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/glossary.md#L1)
-- [`glossary.terms`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/glossary.md#L51)
-- [`grammar`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/grammar.md#L1)
-- [`grammar.decl`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/grammar.md#L38)
-- [`kw`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/language/03-keywords.md#L1)
-- [`lsp.code-action`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/tooling/lsp.md#L215)
-- [`lsp.completion`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/tooling/lsp.md#L162)
-- [`lsp.hover`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/tooling/lsp.md#L63)
-- [`module`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/language/04-modules.md#L1)
-- [`module.pub-signature`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/language/04-modules.md#L89)
-- [`module.resolution`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/language/04-modules.md#L100)
-- [`trait`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/language/10-traits.md#L1)
-- [`type`](https://github.com/emela-lang/spec/blob/29cb3b07a92c54a857a5b5591c907092fae75cb2/spec/language/09-types.md#L1)
+- [`api`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/library/api.md#L1)
+- [`api.std`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/library/api.md#L262)
+- [`api.std.command`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/library/api.md#L1016)
+- [`dyn`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/14-dynamics.md#L1)
+- [`effect`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/08-effects.md#L1)
+- [`effect.escape`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/08-effects.md#L313)
+- [`effect.external`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/08-effects.md#L502)
+- [`effect.host`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/08-effects.md#L454)
+- [`effect.label`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/08-effects.md#L408)
+- [`effect.use`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/08-effects.md#L46)
+- [`glossary`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/glossary.md#L1)
+- [`glossary.terms`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/glossary.md#L51)
+- [`grammar`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/grammar.md#L1)
+- [`grammar.decl`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/grammar.md#L38)
+- [`lib`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/library/15-stdlib.md#L1)
+- [`lib.layers`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/library/15-stdlib.md#L24)
+- [`lsp.code-action`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/tooling/lsp.md#L215)
+- [`module`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/04-modules.md#L1)
+- [`target.wasm`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/targets/wasm.md#L1)
+- [`target.wasm.external`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/targets/wasm.md#L28)
+- [`task`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/11-concurrency.md#L1)
+- [`task.background`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/11-concurrency.md#L91)
+- [`task.group`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/11-concurrency.md#L20)
+- [`type`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/09-types.md#L1)
 
-### 実装（63）
+### 実装（62）
 
-- [`crates/emela-codegen-c/src/emela_unicode.inc`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-codegen-c/src/emela_unicode.inc)
-- [`crates/emela-codegen-c/src/emela_unicode_tables.h`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-codegen-c/src/emela_unicode_tables.h)
-- [`crates/emela-codegen-c/src/emit/value.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-codegen-c/src/emit/value.rs)
-- [`crates/emela-codegen-c/src/lib.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-codegen-c/src/lib.rs)
-- [`crates/emela-codegen-js/src/emit/assert.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-codegen-js/src/emit/assert.rs)
-- [`crates/emela-codegen-js/src/emit/errors.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-codegen-js/src/emit/errors.rs)
-- [`crates/emela-codegen-js/src/serve.mjs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-codegen-js/src/serve.mjs)
-- [`crates/emela-codegen-wasm/src/emit/runtime/launch.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-codegen-wasm/src/emit/runtime/launch.rs)
-- [`crates/emela-core/lib/std/file_system.emel`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/lib/std/file_system.emel)
-- [`crates/emela-core/lib/std/process.mjs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/lib/std/process.mjs)
-- [`crates/emela-core/src/ir.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/ir.rs)
-- [`crates/emela-core/src/ir/dump.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/ir/dump.rs)
-- [`crates/emela-core/src/ir/typing.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/ir/typing.rs)
-- [`crates/emela-core/src/ir/verify.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/ir/verify.rs)
-- [`crates/emela-core/src/lower.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/lower.rs)
-- [`crates/emela-core/src/lower/builtin_handler.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/lower/builtin_handler.rs)
-- [`crates/emela-core/src/lower/expr.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/lower/expr.rs)
-- [`crates/emela-core/src/lower/fiber.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/lower/fiber.rs)
-- [`crates/emela-core/src/lower/suspend.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/lower/suspend.rs)
-- [`crates/emela-core/src/mono.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/mono.rs)
-- [`crates/emela-core/src/mono/derive.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/mono/derive.rs)
-- [`crates/emela-core/src/opt/analysis/effect.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/opt/analysis/effect.rs)
-- [`crates/emela-core/src/opt/ceval.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/opt/ceval.rs)
-- [`crates/emela-core/src/opt/handlers.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/opt/handlers.rs)
-- [`crates/emela-core/src/opt/reduce/beta.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/opt/reduce/beta.rs)
-- [`crates/emela-core/src/opt/reduce/cse.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/opt/reduce/cse.rs)
-- [`crates/emela-core/src/opt/reduce/iota.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/opt/reduce/iota.rs)
-- [`crates/emela-core/src/opt/reduce/zeta.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/opt/reduce/zeta.rs)
-- [`crates/emela-core/src/opt/suspension.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-core/src/opt/suspension.rs)
-- [`crates/emela-driver/src/backend/c.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-driver/src/backend/c.rs)
-- [`crates/emela-driver/src/backend/testing.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-driver/src/backend/testing.rs)
-- [`crates/emela-driver/src/command/doctor.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-driver/src/command/doctor.rs)
-- [`crates/emela-driver/src/ide/actions.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-driver/src/ide/actions.rs)
-- [`crates/emela-driver/src/ide/actions/quickfix.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-driver/src/ide/actions/quickfix.rs)
-- [`crates/emela-driver/src/ide/complete.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-driver/src/ide/complete.rs)
-- [`crates/emela-driver/src/ide/documentation.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-driver/src/ide/documentation.rs)
-- [`crates/emela-driver/src/ide/hover.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-driver/src/ide/hover.rs)
-- [`crates/emela-driver/src/ide/signature.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-driver/src/ide/signature.rs)
-- [`crates/emela-driver/src/ide/structure.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-driver/src/ide/structure.rs)
-- [`crates/emela-driver/src/lib.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-driver/src/lib.rs)
-- [`crates/emela-driver/src/output/lock.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-driver/src/output/lock.rs)
-- [`crates/emela-driver/src/output/mod.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-driver/src/output/mod.rs)
-- [`crates/emela-driver/src/pipeline.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-driver/src/pipeline.rs)
-- [`crates/emela-driver/src/run.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-driver/src/run.rs)
-- [`crates/emela-fmt/src/printer/exprs.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-fmt/src/printer/exprs.rs)
-- [`crates/emela-lir/src/analysis/reach.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-lir/src/analysis/reach.rs)
-- [`crates/emela-lir/src/dump.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-lir/src/dump.rs)
-- [`crates/emela-lir/src/from_core/derive.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-lir/src/from_core/derive.rs)
-- [`crates/emela-lir/src/from_core/expr.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-lir/src/from_core/expr.rs)
-- [`crates/emela-lir/src/opt/analysis/escape.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-lir/src/opt/analysis/escape.rs)
-- [`crates/emela-lir/src/opt/drop_spec.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-lir/src/opt/drop_spec.rs)
-- [`crates/emela-lir/src/repr.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-lir/src/repr.rs)
-- [`crates/emela-lir/src/verify.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-lir/src/verify.rs)
-- [`crates/emela-lsp/src/bundled.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-lsp/src/bundled.rs)
-- [`crates/emela-pome/src/edit.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-pome/src/edit.rs)
-- [`crates/emela-resolve/src/resolve.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-resolve/src/resolve.rs)
-- [`crates/emela-types/src/body/calls.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-types/src/body/calls.rs)
-- [`crates/emela-types/src/body/items.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-types/src/body/items.rs)
-- [`crates/emela-types/src/body/methods.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-types/src/body/methods.rs)
-- [`crates/emela-types/src/decl/lower.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-types/src/decl/lower.rs)
-- [`crates/emela-types/src/decl/traits.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-types/src/decl/traits.rs)
-- [`crates/emela-types/src/exhaustiveness/tests.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-types/src/exhaustiveness/tests.rs)
-- [`crates/emela-types/src/scopes.rs`](https://github.com/emela-lang/emela/blob/02b675477c377b3e4341504c0b85946aec2e3016/crates/emela-types/src/scopes.rs)
+- [`crates/emela-codegen-js/src/emit/assert.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-codegen-js/src/emit/assert.rs)
+- [`crates/emela-codegen-js/src/emit/effects.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-codegen-js/src/emit/effects.rs)
+- [`crates/emela-core/lib/README.md`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-core/lib/README.md)
+- [`crates/emela-core/src/ir.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-core/src/ir.rs)
+- [`crates/emela-core/src/lib.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-core/src/lib.rs)
+- [`crates/emela-core/src/lower.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-core/src/lower.rs)
+- [`crates/emela-core/src/lower/expr.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-core/src/lower/expr.rs)
+- [`crates/emela-core/src/opt/loop/split.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-core/src/opt/loop/split.rs)
+- [`crates/emela-core/src/opt/reduce/mod.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-core/src/opt/reduce/mod.rs)
+- [`crates/emela-core/src/opt/reduce/zeta.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-core/src/opt/reduce/zeta.rs)
+- [`crates/emela-core/src/opt/suspension.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-core/src/opt/suspension.rs)
+- [`crates/emela-core/src/opt/unmade.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-core/src/opt/unmade.rs)
+- [`crates/emela-driver/src/backend/c.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/backend/c.rs)
+- [`crates/emela-driver/src/backend/testing.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/backend/testing.rs)
+- [`crates/emela-driver/src/backend/wasm.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/backend/wasm.rs)
+- [`crates/emela-driver/src/check/analysis.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/check/analysis.rs)
+- [`crates/emela-driver/src/check/mod.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/check/mod.rs)
+- [`crates/emela-driver/src/command/doctor.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/command/doctor.rs)
+- [`crates/emela-driver/src/command/lint.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/command/lint.rs)
+- [`crates/emela-driver/src/command/mod.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/command/mod.rs)
+- [`crates/emela-driver/src/diagnostic/mod.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/diagnostic/mod.rs)
+- [`crates/emela-driver/src/diagnostic/render.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/diagnostic/render.rs)
+- [`crates/emela-driver/src/diagnostic/resolve.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/diagnostic/resolve.rs)
+- [`crates/emela-driver/src/frontend.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/frontend.rs)
+- [`crates/emela-driver/src/ide/actions/quickfix.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/ide/actions/quickfix.rs)
+- [`crates/emela-driver/src/ide/documentation.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/ide/documentation.rs)
+- [`crates/emela-driver/src/ide/hints.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/ide/hints.rs)
+- [`crates/emela-driver/src/ide/hover.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/ide/hover.rs)
+- [`crates/emela-driver/src/ide/links.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/ide/links.rs)
+- [`crates/emela-driver/src/ide/nav.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/ide/nav.rs)
+- [`crates/emela-driver/src/lib.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/lib.rs)
+- [`crates/emela-driver/src/library.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/library.rs)
+- [`crates/emela-driver/src/pipeline.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/pipeline.rs)
+- [`crates/emela-fmt/src/printer.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-fmt/src/printer.rs)
+- [`crates/emela-lir/src/opt/borrow_signature.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-lir/src/opt/borrow_signature.rs)
+- [`crates/emela-lir/src/opt/field_reads.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-lir/src/opt/field_reads.rs)
+- [`crates/emela-lir/src/opt/mod.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-lir/src/opt/mod.rs)
+- [`crates/emela-lir/src/opt/reuse.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-lir/src/opt/reuse.rs)
+- [`crates/emela-lir/src/opt/sra.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-lir/src/opt/sra.rs)
+- [`crates/emela-lir/src/pipeline.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-lir/src/pipeline.rs)
+- [`crates/emela-lsp/src/bundled.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-lsp/src/bundled.rs)
+- [`crates/emela-lsp/src/cache.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-lsp/src/cache.rs)
+- [`crates/emela-lsp/src/lib.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-lsp/src/lib.rs)
+- [`crates/emela-resolve/src/builtins.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-resolve/src/builtins.rs)
+- [`crates/emela-resolve/src/diagnostic.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-resolve/src/diagnostic.rs)
+- [`crates/emela-resolve/src/dump.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-resolve/src/dump.rs)
+- [`crates/emela-resolve/src/resolve.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-resolve/src/resolve.rs)
+- [`crates/emela-resolve/src/resolve/delegations.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-resolve/src/resolve/delegations.rs)
+- [`crates/emela-resolve/src/resolve/lower.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-resolve/src/resolve/lower.rs)
+- [`crates/emela-syntax/src/ast.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-syntax/src/ast.rs)
+- [`crates/emela-syntax/src/parser/grammar/items.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-syntax/src/parser/grammar/items.rs)
+- [`crates/emela-types/src/body/calls.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-types/src/body/calls.rs)
+- [`crates/emela-types/src/body/capabilities.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-types/src/body/capabilities.rs)
+- [`crates/emela-types/src/body/delegations.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-types/src/body/delegations.rs)
+- [`crates/emela-types/src/body/handlers.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-types/src/body/handlers.rs)
+- [`crates/emela-types/src/body/items.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-types/src/body/items.rs)
+- [`crates/emela-types/src/body/suspend.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-types/src/body/suspend.rs)
+- [`crates/emela-types/src/check/host_use.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-types/src/check/host_use.rs)
+- [`crates/emela-types/src/check/program_types.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-types/src/check/program_types.rs)
+- [`crates/emela-types/src/decl/lower.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-types/src/decl/lower.rs)
+- [`crates/emela-types/src/decl/signature.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-types/src/decl/signature.rs)
+- [`crates/emela-types/src/decl/traits.rs`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-types/src/decl/traits.rs)

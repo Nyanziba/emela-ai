@@ -4,8 +4,8 @@ import Emela.ShortCircuit
 σ contains the frame and the observable state. Argument evaluation prepares
 the fresh frame, including any persistent bindings captured by closures.
 Nested calls in non-tail positions are part of an opaque Step, as are bodies
-with work to do on return (with and escape). A guard tree represents selected
-arms. A fuel unit is an activation of this function, not a time bound. -/
+with work to do on return (with and the target of escape). EscapeTail covers
+the selected arms. A fuel unit is one activation of this function. -/
 namespace Emela.Tail
 open ShortCircuit Extracted
 
