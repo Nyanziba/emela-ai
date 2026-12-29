@@ -54,3 +54,18 @@ fn exhaustive_small_shapes() {
     })
   })
 }
+
+@test
+fn coordinates_outside_each_edge_report_the_original_cell() {
+  List.each(List.range(0, 5), |h| {
+    List.each(List.range(0, 5), |w| {
+      List.each([(-1, 0), (h, 0), (h - 1, -1), (0, w)], |(r, c)| {
+        bad = {
+          Lib.offset(h, w, r, c)
+          None
+        } escape { InvalidCell(row:, col:) -> Some((row, col)) }
+        assert bad == Some((r, c))
+      })
+    })
+  })
+}
