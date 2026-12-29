@@ -69,7 +69,12 @@ run_cmd do
 #print axioms Emela.Matrix.total
 #print axioms Emela.ListPatterns.all_lists
 #print axioms Emela.Scalars.byte_gap
-#print axioms Emela.Features.registry_delta
+#print axioms Emela.Features.stable_or_missing
+#print axioms Emela.Features.markup_unavailable
+#print axioms Emela.LayoutCache.bounds
+#print axioms Emela.LayoutCache.newlines
+#print axioms Emela.LayoutCache.skipped_bound
+#print axioms Emela.DiagnosticCodes.markup_codes
 #print axioms Emela.Numerals.accepts
 #print axioms Emela.IndexExpr.array_match
 #print axioms Emela.IntegerVars.order_sensitive

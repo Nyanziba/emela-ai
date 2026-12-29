@@ -12,7 +12,7 @@
 | 行優先の座標と添字 | NumPy の [ravel_multi_index](https://numpy.org/doc/stable/reference/generated/numpy.ravel_multi_index.html) と [unravel_index](https://numpy.org/doc/stable/reference/generated/numpy.unravel_index.html) | [ndarray の Array2](https://docs.rs/ndarray/latest/ndarray/type.Array2.html) | [mdspan の layout_right](https://eel.is/c++draft/mdspan.layout.right.obs) | `Grid.offset`、`position`、`transpose_index`、`row_range`、`get`、`size` |
 | 件数とグループの集計 | [collections.Counter](https://docs.python.org/3/library/collections.html#collections.Counter) | [BTreeMap::entry](https://doc.rust-lang.org/std/collections/struct.BTreeMap.html#method.entry) | [map の要素アクセス](https://eel.is/c++draft/map.access) | `Data.counts`、`count_by`、`group_by`。順序を保つ `unique` と `unique_by` も用意 |
 
-標準機能と外部ライブラリを含む、用途ごとの比較です。異なる実装で全ての挙動や計算量が一致するとは限りません。Emela では既存の [Array](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/library/api.md#L403)、[Map](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/library/api.md#L439)、[Json](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/library/api.md#L562) の上に、短い呼び出しで利用できる処理を載せています。多次元配列ライブラリ全体や他言語全機能の網羅は扱っていません。
+標準機能と外部ライブラリを含む、用途ごとの比較です。異なる実装で全ての挙動や計算量が一致するとは限りません。Emela では既存の [Array](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)、[Map](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L439)、[Json](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L562) の上に、短い呼び出しで利用できる処理を載せています。多次元配列ライブラリ全体や他言語全機能の網羅は扱っていません。
 
 ## AI が受け取る情報を段階に分ける
 
@@ -32,7 +32,7 @@
 
 - `Grid.offset(2, 3, 0, 3)` は 1 次元の数値 3 が配列に収まっても失敗します。列の範囲外だからです。
 - 2 行 2 列で対角の `(1, 1)` だけを検査すると、行と列の取り違えが見えません。`[50, 51, 52, 53]` の `(0, 1)` と `(1, 0)` はそれぞれ 51 と 52 です。
-- `46341 × 46341` の積は符号付き 32 ビットを超えます。Grid は [数値規則](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/targets/16-targets.md#L11-L25) を前提に、64 ビットで積を調べてから変換します。
+- `46341 × 46341` の積は符号付き 32 ビットを超えます。Grid は [数値規則](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11-L25) を前提に、64 ビットで積を調べてから変換します。
 - `Data.chunks([1, 2, 3], 2)` の末尾は `[3]` です。`Data.windows` は完全な 2 要素の窓だけを返します。
 - JSON Lines の末尾 LF と空行は別です。`"1\n"` は 1 件、`"1\n\n"` は 2 行目の構文エラーです。
 

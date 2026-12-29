@@ -1,7 +1,7 @@
 {
   "sources": {
-    "emela": "4cbafa0e896970a7aa1e94787584645f00a56a8e",
-    "spec": "b82d32ae9b8b0d1da0820c9608b48553a1b50e10"
+    "emela": "85a1898f2164b74ef728de9f913a87dc31f4afbf",
+    "spec": "6242b6cafc397cc1192b4ceb1358adcc04acf474"
   },
   "pairs": [
     {
@@ -62,17 +62,17 @@
         },
         {
           "path": "crates/emela-syntax/src/lexer.rs",
-          "line": 301,
+          "line": 304,
           "anchor": "enum RawToken {"
         },
         {
           "path": "crates/emela-syntax/src/lexer.rs",
-          "line": 403,
+          "line": 406,
           "anchor": "R::Whitespace => K::WHITESPACE,"
         },
         {
           "path": "crates/emela-syntax/src/lexer.rs",
-          "line": 406,
+          "line": 409,
           "anchor": "R::DocComment => K::DOC_COMMENT,"
         },
         {
@@ -129,28 +129,28 @@
         },
         {
           "path": "crates/emela-syntax/src/lexer/continuation.rs",
-          "line": 63,
+          "line": 71,
           "anchor": "fn next(self,"
         },
         {
           "path": "crates/emela-syntax/src/lexer/continuation.rs",
-          "line": 136,
+          "line": 128,
           "anchor": "fn starts_continuation("
         },
         {
           "path": "crates/emela-syntax/src/lexer/continuation.rs",
-          "line": 113,
+          "line": 118,
           "anchor": "fn starts_clause("
         },
         {
           "path": "crates/emela-syntax/src/lexer/continuation.rs",
-          "line": 86,
-          "anchor": "fn postfix_match_follows("
+          "line": 99,
+          "anchor": "fn starts_postfix_match("
         },
         {
           "path": "crates/emela-syntax/src/lexer/continuation.rs",
-          "line": 98,
-          "anchor": "fn instead_block_follows("
+          "line": 109,
+          "anchor": "fn starts_instead_block("
         },
         {
           "path": "crates/emela-syntax/src/syntax_kind.rs",
@@ -190,6 +190,56 @@
       ]
     },
     {
+      "id": "continuation-cache",
+      "kind": "抽出＋モデル",
+      "goal": "空行やコメントをまたいで次のトークンの位置を再利用しても、範囲内に収まり改行の判定を保つ",
+      "sections": [
+        "lex.continuation",
+        "lex.comment",
+        "lex.source"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-syntax/src/lexer/continuation.rs",
+          "line": 7,
+          "anchor": "fn mark_continuations("
+        },
+        {
+          "path": "crates/emela-syntax/src/lexer/continuation.rs",
+          "line": 86,
+          "anchor": "fn is_skipped("
+        },
+        {
+          "path": "crates/emela-syntax/src/lexer/continuation.rs",
+          "line": 91,
+          "anchor": "fn second_on_line("
+        },
+        {
+          "path": "crates/emela-syntax/src/lexer/continuation.rs",
+          "line": 35,
+          "anchor": "let line = &tokens[next..];"
+        }
+      ],
+      "theorems": [
+        "Emela.LayoutCache.refresh",
+        "Emela.LayoutCache.hold",
+        "Emela.LayoutCache.skip_one",
+        "Emela.LayoutCache.keep",
+        "Emela.LayoutCache.reuse",
+        "Emela.LayoutCache.bounds",
+        "Emela.LayoutCache.suffix",
+        "Emela.LayoutCache.after_skip",
+        "Emela.LayoutCache.agrees",
+        "Emela.LayoutCache.newlines",
+        "Emela.LayoutCache.remaining",
+        "Emela.LayoutCache.skipped_bound"
+      ],
+      "scope": "任意の有限トークン列。末尾は空のスライス。位置を更新する take_while が読み飛ばすトークンの総数は列の長さ以下。位置の計算は自然数でモデル化。括弧の先読みを含む総実行時間や Rust 全体のメモリ安全性は対象外。",
+      "checks": [
+        "breaks"
+      ]
+    },
+    {
       "id": "keywords",
       "kind": "抽出",
       "goal": "予約語・文脈キーワード・将来予約される語の区別",
@@ -206,7 +256,7 @@
         },
         {
           "path": "crates/emela-syntax/src/validation.rs",
-          "line": 39,
+          "line": 43,
           "anchor": "const RESERVED_FROM_0_30:"
         }
       ],
@@ -316,12 +366,12 @@
       "implementation": [
         {
           "path": "crates/emela-syntax/src/lexer.rs",
-          "line": 301,
+          "line": 304,
           "anchor": "enum RawToken {"
         },
         {
           "path": "crates/emela-syntax/src/lexer.rs",
-          "line": 411,
+          "line": 414,
           "anchor": "R::Int | R::RadixInt => K::INT,"
         },
         {
@@ -341,7 +391,7 @@
         },
         {
           "path": "crates/emela-types/src/body.rs",
-          "line": 2008,
+          "line": 2001,
           "anchor": "fn int_literal_fits("
         }
       ],
@@ -378,7 +428,7 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/body.rs",
-          "line": 2008,
+          "line": 2001,
           "anchor": "fn int_literal_fits("
         },
         {
@@ -410,7 +460,7 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/body.rs",
-          "line": 2008,
+          "line": 2001,
           "anchor": "fn int_literal_fits("
         }
       ],
@@ -439,17 +489,17 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 433,
+          "line": 435,
           "anchor": "pub fn new_int_var("
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 440,
+          "line": 442,
           "anchor": "pub fn is_int_var("
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 834,
+          "line": 897,
           "anchor": "fn unify_inner("
         },
         {
@@ -487,22 +537,22 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 643,
+          "line": 706,
           "anchor": "fn unify_at("
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 853,
+          "line": 916,
           "anchor": "self.int_vars.push(root);"
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 1021,
+          "line": 1084,
           "anchor": "fn unify_all("
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 766,
+          "line": 829,
           "anchor": "pub fn join("
         },
         {
@@ -512,12 +562,12 @@
         },
         {
           "path": "crates/emela-types/src/body.rs",
-          "line": 1466,
+          "line": 1461,
           "anchor": "fn infer_if("
         },
         {
           "path": "crates/emela-types/src/body.rs",
-          "line": 1862,
+          "line": 1857,
           "anchor": "fn join_at("
         }
       ],
@@ -545,22 +595,22 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 440,
+          "line": 442,
           "anchor": "pub fn is_int_var("
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 853,
+          "line": 916,
           "anchor": "self.int_vars.push(root);"
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 555,
+          "line": 618,
           "anchor": "pub(crate) fn same_tag("
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 601,
+          "line": 664,
           "anchor": "pub(crate) fn could_be_same_tag("
         }
       ],
@@ -587,18 +637,18 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 834,
+          "line": 897,
           "anchor": "fn unify_inner("
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 1021,
+          "line": 1084,
           "anchor": "fn unify_all("
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 449,
-          "anchor": "pub fn shallow_resolve("
+          "line": 454,
+          "anchor": "pub fn shallow_resolve<"
         },
         {
           "path": "crates/emela-types/src/ty.rs",
@@ -642,7 +692,7 @@
         },
         {
           "path": "crates/emela-types/src/body/errors.rs",
-          "line": 1832,
+          "line": 1833,
           "anchor": "fn escaped_tags("
         },
         {
@@ -808,12 +858,12 @@
         },
         {
           "path": "crates/emela-types/src/check.rs",
-          "line": 536,
+          "line": 498,
           "anchor": "fn pat_consts("
         },
         {
           "path": "crates/emela-types/src/check.rs",
-          "line": 543,
+          "line": 505,
           "anchor": "fn collect_pat_refs("
         },
         {
@@ -1111,11 +1161,51 @@
         }
       ],
       "theorems": [
-        "Emela.Features.registry_delta",
-        "Emela.Features.no_extra_switches",
         "Emela.Features.unsigned_always_on"
       ],
       "scope": "固定時点の2つの表を比較。実装と採択済み提案では0.30で安定化する扱い。現行リリースと開発中の言語版の同一性は仮定しない。",
+      "checks": [
+        "byte-cli"
+      ]
+    },
+    {
+      "id": "markup-stage",
+      "kind": "版による差",
+      "goal": "仕様の実験機能で実装のスイッチにないものは安定化済みの unsigned-int と未登録の markup",
+      "sections": [
+        "intro.experimental",
+        "fn.markup",
+        "cmd.build",
+        "diag.list"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-driver/src/project/experimental.rs",
+          "line": 50,
+          "anchor": "pub const FEATURES:"
+        },
+        {
+          "path": "crates/emela-driver/src/project/experimental.rs",
+          "line": 141,
+          "anchor": "fn project_features_in("
+        },
+        {
+          "path": "crates/emela-driver/src/project/experimental.rs",
+          "line": 210,
+          "anchor": "fn lookup<"
+        },
+        {
+          "path": "crates/emela-driver/src/project/experimental.rs",
+          "line": 217,
+          "anchor": "None => format!(\"unknown experimental feature"
+        }
+      ],
+      "theorems": [
+        "Emela.Features.stable_or_missing",
+        "Emela.Features.no_extra_switches",
+        "Emela.Features.markup_unavailable"
+      ],
+      "scope": "仕様と機能表を比較し、設定値とフラグごとの有効化と W2304 を判定。E1501〜E1503 は診断表で別途照合。マークアップの構文や意味は未検証。",
       "checks": [
         "byte-cli"
       ]
@@ -1176,7 +1266,7 @@
       "implementation": [
         {
           "path": "crates/emela-core/lib/std/process.emel",
-          "line": 289,
+          "line": 290,
           "anchor": "pub layer Process {"
         },
         {
@@ -1424,7 +1514,7 @@
         },
         {
           "path": "crates/emela-codegen-js/src/emit.rs",
-          "line": 824,
+          "line": 834,
           "anchor": "fn binary_js("
         },
         {
@@ -1449,7 +1539,7 @@
         },
         {
           "path": "crates/emela-codegen-c/src/emit/mod.rs",
-          "line": 1715,
+          "line": 1747,
           "anchor": "fn prim(op: PrimOp"
         },
         {
@@ -1521,7 +1611,7 @@
         },
         {
           "path": "crates/emela-codegen-js/src/emit.rs",
-          "line": 817,
+          "line": 827,
           "anchor": "return self.structural_js("
         },
         {
@@ -1653,7 +1743,7 @@
         },
         {
           "path": "crates/emela-codegen-js/src/emit.rs",
-          "line": 824,
+          "line": 834,
           "anchor": "fn binary_js("
         },
         {
@@ -1678,7 +1768,7 @@
         },
         {
           "path": "crates/emela-codegen-c/src/emit/mod.rs",
-          "line": 1715,
+          "line": 1747,
           "anchor": "fn prim(op: PrimOp"
         },
         {
@@ -1789,7 +1879,7 @@
         },
         {
           "path": "crates/emela-codegen-js/src/emit/effects.rs",
-          "line": 249,
+          "line": 253,
           "anchor": "let holds = r.body.may_suspend();"
         },
         {
@@ -1907,12 +1997,12 @@
       "implementation": [
         {
           "path": "crates/emela-core/lib/std/process.emel",
-          "line": 315,
+          "line": 317,
           "anchor": "pub fn exit_code("
         },
         {
           "path": "crates/emela-core/lib/std/process.emel",
-          "line": 347,
+          "line": 349,
           "anchor": "fn exit_with("
         }
       ],
@@ -2213,7 +2303,7 @@
         },
         {
           "path": "crates/emela-core/src/opt/mod.rs",
-          "line": 883,
+          "line": 886,
           "anchor": "fn check_after("
         }
       ],
@@ -2305,7 +2395,7 @@
       "implementation": [
         {
           "path": "crates/emela-syntax/src/lexer.rs",
-          "line": 301,
+          "line": 304,
           "anchor": "enum RawToken {"
         },
         {
@@ -2315,7 +2405,7 @@
         },
         {
           "path": "crates/emela-types/src/body.rs",
-          "line": 2008,
+          "line": 2001,
           "anchor": "fn int_literal_fits("
         },
         {
@@ -2355,7 +2445,7 @@
         },
         {
           "path": "crates/emela-codegen-js/src/emit.rs",
-          "line": 824,
+          "line": 834,
           "anchor": "fn binary_js("
         },
         {
@@ -2380,7 +2470,7 @@
         },
         {
           "path": "crates/emela-codegen-c/src/emit/mod.rs",
-          "line": 1715,
+          "line": 1747,
           "anchor": "fn prim(op: PrimOp"
         },
         {
@@ -2465,7 +2555,7 @@
         },
         {
           "path": "crates/emela-types/src/body.rs",
-          "line": 2008,
+          "line": 2001,
           "anchor": "fn int_literal_fits("
         },
         {
@@ -2500,7 +2590,7 @@
         },
         {
           "path": "crates/emela-codegen-js/src/emit.rs",
-          "line": 824,
+          "line": 834,
           "anchor": "fn binary_js("
         },
         {
@@ -2525,7 +2615,7 @@
         },
         {
           "path": "crates/emela-codegen-c/src/emit/mod.rs",
-          "line": 1715,
+          "line": 1747,
           "anchor": "fn prim(op: PrimOp"
         },
         {
@@ -3042,12 +3132,12 @@
         },
         {
           "path": "crates/emela-codegen-js/src/emit.rs",
-          "line": 824,
+          "line": 834,
           "anchor": "fn binary_js("
         },
         {
           "path": "crates/emela-codegen-c/src/emit/mod.rs",
-          "line": 1715,
+          "line": 1747,
           "anchor": "fn prim(op: PrimOp"
         },
         {
@@ -3617,7 +3707,7 @@
       "implementation": [
         {
           "path": "crates/emela-fmt/src/lib.rs",
-          "line": 161,
+          "line": 164,
           "anchor": "fn verify(before:"
         },
         {
@@ -3750,9 +3840,10 @@
         "Emela.DiagnosticCodes.difference",
         "Emela.DiagnosticCodes.retired_codes",
         "Emela.DiagnosticCodes.retired_still_bound",
-        "Emela.DiagnosticCodes.lint_registered"
+        "Emela.DiagnosticCodes.lint_registered",
+        "Emela.DiagnosticCodes.markup_codes"
       ],
-      "scope": "仕様のCode欄211件と構文解析器50種類・ドライバ158定数が参照する204番号。廃止後も定数が残る番号はE4202に限る。各診断の発生条件や過去版を通じた一意性は対象外。",
+      "scope": "仕様のCode欄214件と構文解析器50種類・ドライバ158定数が参照する204番号。廃止後も定数が残る番号はE4202に限る。各診断の発生条件や過去版を通じた一意性は対象外。",
       "checks": [
         "public-codes"
       ]
@@ -3892,7 +3983,7 @@
       "implementation": [
         {
           "path": "crates/emela-syntax/src/validation.rs",
-          "line": 141,
+          "line": 150,
           "anchor": "code: DiagnosticCode::GuardAfterIf,"
         },
         {
@@ -4540,6 +4631,10 @@
       "path": "Emela/DiagnosticCodes.lean",
       "line": 125
     },
+    "Emela.DiagnosticCodes.markup_codes": {
+      "path": "Emela/DiagnosticCodes.lean",
+      "line": 128
+    },
     "Emela.Entry.exit_accepted": {
       "path": "Emela/Entry.lean",
       "line": 9
@@ -4604,17 +4699,21 @@
       "path": "Emela/Features.lean",
       "line": 45
     },
-    "Emela.Features.registry_delta": {
+    "Emela.Features.stable_or_missing": {
       "path": "Emela/Features.lean",
       "line": 49
     },
     "Emela.Features.no_extra_switches": {
       "path": "Emela/Features.lean",
-      "line": 61
+      "line": 54
+    },
+    "Emela.Features.markup_unavailable": {
+      "path": "Emela/Features.lean",
+      "line": 58
     },
     "Emela.Features.unsigned_always_on": {
       "path": "Emela/Features.lean",
-      "line": 65
+      "line": 64
     },
     "Emela.FinitePatterns.nodup": {
       "path": "Emela/FinitePatterns.lean",
@@ -4943,6 +5042,54 @@
     "Emela.Layout.count_breaks": {
       "path": "Emela/Layout.lean",
       "line": 233
+    },
+    "Emela.LayoutCache.refresh": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 9
+    },
+    "Emela.LayoutCache.hold": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 14
+    },
+    "Emela.LayoutCache.skip_one": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 30
+    },
+    "Emela.LayoutCache.keep": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 34
+    },
+    "Emela.LayoutCache.reuse": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 40
+    },
+    "Emela.LayoutCache.bounds": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 51
+    },
+    "Emela.LayoutCache.suffix": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 61
+    },
+    "Emela.LayoutCache.after_skip": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 78
+    },
+    "Emela.LayoutCache.agrees": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 100
+    },
+    "Emela.LayoutCache.newlines": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 115
+    },
+    "Emela.LayoutCache.remaining": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 131
+    },
+    "Emela.LayoutCache.skipped_bound": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 158
     },
     "Emela.Library.option_observations": {
       "path": "Emela/Library.lean",
@@ -6542,6 +6689,12 @@
       "title": "17.6 Patterns",
       "kind": "対象"
     },
+    "grammar.markup": {
+      "path": "spec/grammar.md",
+      "line": 243,
+      "title": "17.7 Markup",
+      "kind": "対象"
+    },
     "history": {
       "path": "spec/history.md",
       "line": 1,
@@ -6550,163 +6703,163 @@
     },
     "fiber": {
       "path": "spec/history.md",
-      "line": 184,
+      "line": 188,
       "title": "Concurrency (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.basic": {
       "path": "spec/history.md",
-      "line": 188,
+      "line": 192,
       "title": "fiber (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.scope": {
       "path": "spec/history.md",
-      "line": 192,
+      "line": 196,
       "title": "Fiber.scope (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.combinators": {
       "path": "spec/history.md",
-      "line": 196,
+      "line": 200,
       "title": "Combinators (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.interrupt": {
       "path": "spec/history.md",
-      "line": 200,
+      "line": 204,
       "title": "Interruption (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.cause": {
       "path": "spec/history.md",
-      "line": 204,
+      "line": 208,
       "title": "Causes of failure (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.parallel": {
       "path": "spec/history.md",
-      "line": 208,
+      "line": 212,
       "title": "Parallelism (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.deferred": {
       "path": "spec/history.md",
-      "line": 212,
+      "line": 216,
       "title": "Deferred (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.semaphore": {
       "path": "spec/history.md",
-      "line": 216,
+      "line": 220,
       "title": "Semaphore (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.queue": {
       "path": "spec/history.md",
-      "line": 220,
+      "line": 224,
       "title": "Queue (renamed)",
       "kind": "履歴・廃止"
     },
     "api.std.fiber": {
       "path": "spec/history.md",
-      "line": 224,
+      "line": 228,
       "title": "Std.Fiber (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.escape": {
       "path": "spec/history.md",
-      "line": 228,
+      "line": 232,
       "title": "No leaking (retired)",
       "kind": "履歴・廃止"
     },
     "target.c": {
       "path": "spec/history.md",
-      "line": 353,
+      "line": 357,
       "title": "The C target (renamed)",
       "kind": "履歴・廃止"
     },
     "target.c.output": {
       "path": "spec/history.md",
-      "line": 357,
+      "line": 361,
       "title": "C output (renamed)",
       "kind": "履歴・廃止"
     },
     "target.c.cc": {
       "path": "spec/history.md",
-      "line": 361,
+      "line": 365,
       "title": "Invoking the C compiler (renamed)",
       "kind": "履歴・廃止"
     },
     "target.c.run": {
       "path": "spec/history.md",
-      "line": 365,
+      "line": 369,
       "title": "Running on C (renamed)",
       "kind": "履歴・廃止"
     },
     "target.c.unsupported": {
       "path": "spec/history.md",
-      "line": 369,
+      "line": 373,
       "title": "Constructs not supported yet on C (renamed)",
       "kind": "履歴・廃止"
     },
     "target.c.event-loop": {
       "path": "spec/history.md",
-      "line": 373,
+      "line": 377,
       "title": "C event loop (renamed)",
       "kind": "履歴・廃止"
     },
     "target.c.export": {
       "path": "spec/history.md",
-      "line": 377,
+      "line": 381,
       "title": "C exported functions (renamed)",
       "kind": "履歴・廃止"
     },
     "target.c-embedded": {
       "path": "spec/history.md",
-      "line": 394,
+      "line": 398,
       "title": "Embedded C target (retired)",
       "kind": "履歴・廃止"
     },
     "target.c-embedded.output": {
       "path": "spec/history.md",
-      "line": 398,
+      "line": 402,
       "title": "Embedded C output (retired)",
       "kind": "履歴・廃止"
     },
     "target.c-embedded.board": {
       "path": "spec/history.md",
-      "line": 402,
+      "line": 406,
       "title": "Embedded boards (retired)",
       "kind": "履歴・廃止"
     },
     "target.c-embedded.entry": {
       "path": "spec/history.md",
-      "line": 406,
+      "line": 410,
       "title": "Embedded entry (retired)",
       "kind": "履歴・廃止"
     },
     "target.c-embedded.project": {
       "path": "spec/history.md",
-      "line": 410,
+      "line": 414,
       "title": "Embedded project configuration (retired)",
       "kind": "履歴・廃止"
     },
     "target.c-embedded.config": {
       "path": "spec/history.md",
-      "line": 414,
+      "line": 418,
       "title": "Embedded runtime configuration (retired)",
       "kind": "履歴・廃止"
     },
     "cmd.flash": {
       "path": "spec/history.md",
-      "line": 418,
+      "line": 422,
       "title": "Firmware flashing (retired)",
       "kind": "履歴・廃止"
     },
     "history.filled": {
       "path": "spec/history.md",
-      "line": 860,
+      "line": 864,
       "title": "Points filled in during drafting (formerly 18.2)",
       "kind": "履歴・廃止"
     },
@@ -6760,25 +6913,25 @@
     },
     "lex.comment": {
       "path": "spec/language/02-lexical.md",
-      "line": 11,
+      "line": 12,
       "title": "2.2 Comments",
       "kind": "対象"
     },
     "lex.name": {
       "path": "spec/language/02-lexical.md",
-      "line": 17,
+      "line": 18,
       "title": "2.3 Lexical classes of names",
       "kind": "対象"
     },
     "lex.literal": {
       "path": "spec/language/02-lexical.md",
-      "line": 38,
+      "line": 39,
       "title": "2.4 Literals",
       "kind": "対象"
     },
     "lex.continuation": {
       "path": "spec/language/02-lexical.md",
-      "line": 83,
+      "line": 84,
       "title": "2.5 Line continuation rules",
       "kind": "対象"
     },
@@ -6832,37 +6985,37 @@
     },
     "module.import": {
       "path": "spec/language/04-modules.md",
-      "line": 39,
+      "line": 40,
       "title": "4.2 import",
       "kind": "対象"
     },
     "module.pub": {
       "path": "spec/language/04-modules.md",
-      "line": 53,
+      "line": 54,
       "title": "4.3 pub",
       "kind": "対象"
     },
     "module.opaque": {
       "path": "spec/language/04-modules.md",
-      "line": 59,
+      "line": 60,
       "title": "4.4 opaque",
       "kind": "対象"
     },
     "module.pub-signature": {
       "path": "spec/language/04-modules.md",
-      "line": 89,
+      "line": 90,
       "title": "4.5 Type annotations on public functions",
       "kind": "対象"
     },
     "module.resolution": {
       "path": "spec/language/04-modules.md",
-      "line": 100,
+      "line": 101,
       "title": "4.6 Name resolution",
       "kind": "対象"
     },
     "module.pome": {
       "path": "spec/language/04-modules.md",
-      "line": 154,
+      "line": 155,
       "title": "4.7 Pome",
       "kind": "対象"
     },
@@ -6978,6 +7131,12 @@
       "path": "spec/language/06-functions.md",
       "line": 300,
       "title": "6.10 ensure",
+      "kind": "対象"
+    },
+    "fn.markup": {
+      "path": "spec/language/06-functions.md",
+      "line": 335,
+      "title": "6.11 Markup",
       "kind": "対象"
     },
     "error": {
@@ -8024,6 +8183,12 @@
       "title": "Comments",
       "kind": "対象"
     },
+    "fmt.markup": {
+      "path": "spec/tooling/fmt.md",
+      "line": 100,
+      "title": "Markup",
+      "kind": "対象"
+    },
     "lsp": {
       "path": "spec/tooling/lsp.md",
       "line": 1,
@@ -8068,61 +8233,61 @@
     },
     "lsp.bundled-source": {
       "path": "spec/tooling/lsp.md",
-      "line": 109,
+      "line": 110,
       "title": "Sources of the bundled core and std",
       "kind": "対象"
     },
     "lsp.symbol": {
       "path": "spec/tooling/lsp.md",
-      "line": 120,
+      "line": 121,
       "title": "Symbols",
       "kind": "対象"
     },
     "lsp.structure": {
       "path": "spec/tooling/lsp.md",
-      "line": 144,
+      "line": 145,
       "title": "Folding and selection ranges",
       "kind": "対象"
     },
     "lsp.document-link": {
       "path": "spec/tooling/lsp.md",
-      "line": 154,
+      "line": 155,
       "title": "Document links",
       "kind": "対象"
     },
     "lsp.completion": {
       "path": "spec/tooling/lsp.md",
-      "line": 162,
+      "line": 163,
       "title": "Completion and signature help",
       "kind": "対象"
     },
     "lsp.rename": {
       "path": "spec/tooling/lsp.md",
-      "line": 206,
+      "line": 208,
       "title": "Rename",
       "kind": "対象"
     },
     "lsp.code-action": {
       "path": "spec/tooling/lsp.md",
-      "line": 215,
+      "line": 217,
       "title": "Code actions",
       "kind": "対象"
     },
     "lsp.inlay-hint": {
       "path": "spec/tooling/lsp.md",
-      "line": 257,
+      "line": 259,
       "title": "Inlay hints",
       "kind": "対象"
     },
     "lsp.semantic-tokens": {
       "path": "spec/tooling/lsp.md",
-      "line": 269,
+      "line": 271,
       "title": "semantic tokens",
       "kind": "対象"
     },
     "lsp.doc": {
       "path": "spec/tooling/lsp.md",
-      "line": 277,
+      "line": 279,
       "title": "Showing documentation comments",
       "kind": "対象"
     },
@@ -8285,7 +8450,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 556
+          "line": 561
         }
       ]
     },
@@ -8315,7 +8480,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 544
+          "line": 549
         }
       ]
     },
@@ -8332,7 +8497,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 522
+          "line": 527
         }
       ]
     },
@@ -8349,7 +8514,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 580
+          "line": 585
         }
       ]
     },
@@ -8439,7 +8604,7 @@
       ]
     },
     "byte-cli": {
-      "text": "UInt8で255個・256個の分岐と末尾のワイルドカード有無を実際のCLIで比較。7種類の設定とフラグも検査。",
+      "text": "UInt8で255個・256個の分岐と末尾のワイルドカード有無を実際のCLIで比較。10種類の設定と安定化済み・未登録のフラグも検査。",
       "sources": [
         {
           "path": "tools/targets.py",
@@ -8616,7 +8781,7 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 415
+          "line": 420
         }
       ]
     },
@@ -8629,7 +8794,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 596
+          "line": 601
         }
       ]
     },
@@ -8642,7 +8807,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 596
+          "line": 601
         }
       ]
     },
@@ -8659,7 +8824,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 596
+          "line": 601
         }
       ]
     },
@@ -8702,11 +8867,11 @@
       ]
     },
     "breaks": {
-      "text": "emela-syntaxのlex_withで6,064例の改行とトークン連結結果を比較。ensure有効・無効、全二項演算子、補間、コメント、空行、LF・CRLF、エラー集合を含む。",
+      "text": "emela-syntax の lex_with と Lean の参照規則・位置再利用・再走査で7,580例の改行を照合。トークン連結、ensure 有効・無効、全二項演算子、補間、コメント、空行、LF・CRLF、エラー集合、末尾を含む。",
       "sources": [
         {
           "path": "tests/LayoutOracle.lean",
-          "line": 46
+          "line": 50
         },
         {
           "path": "tests/layout.rs",
@@ -8714,7 +8879,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 176
+          "line": 181
         }
       ]
     },
@@ -8723,7 +8888,7 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 151
+          "line": 156
         },
         {
           "path": "tests/numerals.rs",
@@ -8748,7 +8913,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 188
+          "line": 193
         }
       ]
     },
@@ -8757,7 +8922,7 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 397
+          "line": 402
         }
       ]
     },
@@ -8775,7 +8940,7 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 208
+          "line": 213
         },
         {
           "path": "tests/fold.rs",
@@ -8792,7 +8957,7 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 443
+          "line": 448
         },
         {
           "path": "tests/checked.emel",
@@ -8817,7 +8982,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 462
+          "line": 467
         }
       ]
     },
@@ -8826,7 +8991,7 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 237
+          "line": 242
         },
         {
           "path": "tools/targets.py",
@@ -8847,7 +9012,7 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 486
+          "line": 491
         },
         {
           "path": "tests/index.emel",
@@ -8864,7 +9029,7 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 266
+          "line": 271
         },
         {
           "path": "tests/PipelineOracle.lean",
@@ -8903,11 +9068,11 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 295
+          "line": 300
         },
         {
           "path": "tools/targets.py",
-          "line": 336
+          "line": 341
         },
         {
           "path": "tests/SearchOracle.lean",
@@ -8928,7 +9093,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 364
+          "line": 369
         }
       ]
     }
@@ -9691,8 +9856,38 @@
       ],
       "bindings": []
     },
-    "W1401": {
+    "E1501": {
       "line": 106,
+      "retired": false,
+      "note": "markup の字句。2つの診断表に未登録",
+      "pairs": [
+        "markup-stage",
+        "diagnostic-codes"
+      ],
+      "bindings": []
+    },
+    "E1502": {
+      "line": 107,
+      "retired": false,
+      "note": "markup の終了タグ。2つの診断表に未登録",
+      "pairs": [
+        "markup-stage",
+        "diagnostic-codes"
+      ],
+      "bindings": []
+    },
+    "E1503": {
+      "line": 108,
+      "retired": false,
+      "note": "markup の要素名と属性名。2つの診断表に未登録",
+      "pairs": [
+        "markup-stage",
+        "diagnostic-codes"
+      ],
+      "bindings": []
+    },
+    "W1401": {
+      "line": 109,
       "retired": false,
       "note": "if ガードの警告",
       "pairs": [
@@ -9709,7 +9904,7 @@
       ]
     },
     "E2001": {
-      "line": 107,
+      "line": 110,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9725,7 +9920,7 @@
       ]
     },
     "E2002": {
-      "line": 108,
+      "line": 111,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9741,7 +9936,7 @@
       ]
     },
     "E2003": {
-      "line": 109,
+      "line": 112,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9757,7 +9952,7 @@
       ]
     },
     "E2004": {
-      "line": 110,
+      "line": 113,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9773,7 +9968,7 @@
       ]
     },
     "E2005": {
-      "line": 111,
+      "line": 114,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9789,7 +9984,7 @@
       ]
     },
     "E2006": {
-      "line": 112,
+      "line": 115,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9805,7 +10000,7 @@
       ]
     },
     "E2007": {
-      "line": 113,
+      "line": 116,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9821,7 +10016,7 @@
       ]
     },
     "E2008": {
-      "line": 114,
+      "line": 117,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9837,7 +10032,7 @@
       ]
     },
     "E2009": {
-      "line": 115,
+      "line": 118,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9853,7 +10048,7 @@
       ]
     },
     "E2010": {
-      "line": 116,
+      "line": 119,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9869,7 +10064,7 @@
       ]
     },
     "E2101": {
-      "line": 117,
+      "line": 120,
       "retired": false,
       "note": "未定義名の診断位置",
       "pairs": [
@@ -9887,7 +10082,7 @@
       ]
     },
     "E2102": {
-      "line": 118,
+      "line": 121,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9903,7 +10098,7 @@
       ]
     },
     "E2103": {
-      "line": 119,
+      "line": 122,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9919,7 +10114,7 @@
       ]
     },
     "E2104": {
-      "line": 120,
+      "line": 123,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9935,7 +10130,7 @@
       ]
     },
     "E2105": {
-      "line": 121,
+      "line": 124,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9951,7 +10146,7 @@
       ]
     },
     "E2106": {
-      "line": 122,
+      "line": 125,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9967,7 +10162,7 @@
       ]
     },
     "E2107": {
-      "line": 123,
+      "line": 126,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9983,7 +10178,7 @@
       ]
     },
     "E2108": {
-      "line": 124,
+      "line": 127,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9999,7 +10194,7 @@
       ]
     },
     "E2109": {
-      "line": 125,
+      "line": 128,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10015,7 +10210,7 @@
       ]
     },
     "E2110": {
-      "line": 126,
+      "line": 129,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10031,7 +10226,7 @@
       ]
     },
     "E2111": {
-      "line": 127,
+      "line": 130,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10047,7 +10242,7 @@
       ]
     },
     "E2112": {
-      "line": 128,
+      "line": 131,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10063,7 +10258,7 @@
       ]
     },
     "E2113": {
-      "line": 129,
+      "line": 132,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10079,7 +10274,7 @@
       ]
     },
     "E2114": {
-      "line": 130,
+      "line": 133,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10095,7 +10290,7 @@
       ]
     },
     "E2115": {
-      "line": 131,
+      "line": 134,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10111,7 +10306,7 @@
       ]
     },
     "W2101": {
-      "line": 132,
+      "line": 135,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10127,7 +10322,7 @@
       ]
     },
     "W2102": {
-      "line": 133,
+      "line": 136,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10143,7 +10338,7 @@
       ]
     },
     "E2201": {
-      "line": 134,
+      "line": 137,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10159,7 +10354,7 @@
       ]
     },
     "E2202": {
-      "line": 135,
+      "line": 138,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10175,7 +10370,7 @@
       ]
     },
     "E2203": {
-      "line": 136,
+      "line": 139,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10191,7 +10386,7 @@
       ]
     },
     "E2204": {
-      "line": 137,
+      "line": 140,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10207,7 +10402,7 @@
       ]
     },
     "E2301": {
-      "line": 138,
+      "line": 141,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10223,7 +10418,7 @@
       ]
     },
     "E2302": {
-      "line": 139,
+      "line": 142,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10239,7 +10434,7 @@
       ]
     },
     "E2303": {
-      "line": 140,
+      "line": 143,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10255,7 +10450,7 @@
       ]
     },
     "E2304": {
-      "line": 141,
+      "line": 144,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10271,7 +10466,7 @@
       ]
     },
     "E2305": {
-      "line": 142,
+      "line": 145,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10287,7 +10482,7 @@
       ]
     },
     "E2306": {
-      "line": 143,
+      "line": 146,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10303,7 +10498,7 @@
       ]
     },
     "E2307": {
-      "line": 144,
+      "line": 147,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10319,7 +10514,7 @@
       ]
     },
     "E2308": {
-      "line": 145,
+      "line": 148,
       "retired": false,
       "note": "通常依存と開発依存で同じ Pome を指定",
       "pairs": [
@@ -10337,7 +10532,7 @@
       ]
     },
     "W2301": {
-      "line": 146,
+      "line": 149,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10353,7 +10548,7 @@
       ]
     },
     "W2302": {
-      "line": 147,
+      "line": 150,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10369,7 +10564,7 @@
       ]
     },
     "W2303": {
-      "line": 148,
+      "line": 151,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10385,12 +10580,13 @@
       ]
     },
     "W2304": {
-      "line": 149,
+      "line": 152,
       "retired": false,
       "note": "実験機能の名前と安定化",
       "pairs": [
         "feature-flags",
         "unsigned-stage",
+        "markup-stage",
         "diagnostic-codes"
       ],
       "bindings": [
@@ -10403,7 +10599,7 @@
       ]
     },
     "W2305": {
-      "line": 150,
+      "line": 153,
       "retired": false,
       "note": "実験機能の値の型",
       "pairs": [
@@ -10420,7 +10616,7 @@
       ]
     },
     "E3001": {
-      "line": 151,
+      "line": 154,
       "retired": false,
       "note": "型の不一致後に残る整数制約",
       "pairs": [
@@ -10439,7 +10635,7 @@
       ]
     },
     "E3002": {
-      "line": 152,
+      "line": 155,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10455,7 +10651,7 @@
       ]
     },
     "E3003": {
-      "line": 153,
+      "line": 156,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10471,7 +10667,7 @@
       ]
     },
     "E3004": {
-      "line": 154,
+      "line": 157,
       "retired": false,
       "note": "整数リテラルの範囲と最小値の表し方",
       "pairs": [
@@ -10490,7 +10686,7 @@
       ]
     },
     "E3005": {
-      "line": 155,
+      "line": 158,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10506,7 +10702,7 @@
       ]
     },
     "E3006": {
-      "line": 156,
+      "line": 159,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10522,7 +10718,7 @@
       ]
     },
     "E3007": {
-      "line": 157,
+      "line": 160,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10538,7 +10734,7 @@
       ]
     },
     "E3008": {
-      "line": 158,
+      "line": 161,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10554,7 +10750,7 @@
       ]
     },
     "W3001": {
-      "line": 159,
+      "line": 162,
       "retired": false,
       "note": "main の戻り値",
       "pairs": [
@@ -10571,7 +10767,7 @@
       ]
     },
     "W3002": {
-      "line": 160,
+      "line": 163,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10587,7 +10783,7 @@
       ]
     },
     "W3003": {
-      "line": 161,
+      "line": 164,
       "retired": false,
       "note": "公開関数の型と効果の省略",
       "pairs": [
@@ -10604,7 +10800,7 @@
       ]
     },
     "E3101": {
-      "line": 162,
+      "line": 165,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10620,7 +10816,7 @@
       ]
     },
     "E3102": {
-      "line": 163,
+      "line": 166,
       "retired": false,
       "note": "UInt8 を列挙したパターンの網羅性",
       "pairs": [
@@ -10638,7 +10834,7 @@
       ]
     },
     "E3103": {
-      "line": 164,
+      "line": 167,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10654,7 +10850,7 @@
       ]
     },
     "E3104": {
-      "line": 165,
+      "line": 168,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10670,7 +10866,7 @@
       ]
     },
     "E3105": {
-      "line": 166,
+      "line": 169,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10686,7 +10882,7 @@
       ]
     },
     "E3106": {
-      "line": 167,
+      "line": 170,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10702,7 +10898,7 @@
       ]
     },
     "E3107": {
-      "line": 168,
+      "line": 171,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10718,7 +10914,7 @@
       ]
     },
     "E3108": {
-      "line": 169,
+      "line": 172,
       "retired": false,
       "note": "束縛の中の定数と、失敗し得るパターン全体の診断位置",
       "pairs": [
@@ -10735,7 +10931,7 @@
       ]
     },
     "E3109": {
-      "line": 170,
+      "line": 173,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10751,7 +10947,7 @@
       ]
     },
     "E3110": {
-      "line": 171,
+      "line": 174,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10767,7 +10963,7 @@
       ]
     },
     "E3111": {
-      "line": 172,
+      "line": 175,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10783,7 +10979,7 @@
       ]
     },
     "E3112": {
-      "line": 173,
+      "line": 176,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10799,7 +10995,7 @@
       ]
     },
     "E3113": {
-      "line": 174,
+      "line": 177,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10815,7 +11011,7 @@
       ]
     },
     "W3101": {
-      "line": 175,
+      "line": 178,
       "retired": false,
       "note": "UInt8 の末尾のワイルドカードと冗長性",
       "pairs": [
@@ -10833,7 +11029,7 @@
       ]
     },
     "E3201": {
-      "line": 176,
+      "line": 179,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10849,7 +11045,7 @@
       ]
     },
     "E3202": {
-      "line": 177,
+      "line": 180,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10865,7 +11061,7 @@
       ]
     },
     "E3203": {
-      "line": 178,
+      "line": 181,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10881,7 +11077,7 @@
       ]
     },
     "E3204": {
-      "line": 179,
+      "line": 182,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10897,7 +11093,7 @@
       ]
     },
     "E3205": {
-      "line": 180,
+      "line": 183,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10913,7 +11109,7 @@
       ]
     },
     "E3206": {
-      "line": 181,
+      "line": 184,
       "retired": true,
       "note": "",
       "pairs": [
@@ -10922,7 +11118,7 @@
       "bindings": []
     },
     "E3207": {
-      "line": 182,
+      "line": 185,
       "retired": true,
       "note": "",
       "pairs": [
@@ -10931,7 +11127,7 @@
       "bindings": []
     },
     "W3201": {
-      "line": 183,
+      "line": 186,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10947,7 +11143,7 @@
       ]
     },
     "W3203": {
-      "line": 184,
+      "line": 187,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10963,7 +11159,7 @@
       ]
     },
     "E3301": {
-      "line": 185,
+      "line": 188,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10979,7 +11175,7 @@
       ]
     },
     "E3302": {
-      "line": 186,
+      "line": 189,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10995,7 +11191,7 @@
       ]
     },
     "E3303": {
-      "line": 187,
+      "line": 190,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11011,7 +11207,7 @@
       ]
     },
     "E3304": {
-      "line": 188,
+      "line": 191,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11027,7 +11223,7 @@
       ]
     },
     "E3305": {
-      "line": 189,
+      "line": 192,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11043,7 +11239,7 @@
       ]
     },
     "E3306": {
-      "line": 190,
+      "line": 193,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11059,7 +11255,7 @@
       ]
     },
     "E3307": {
-      "line": 191,
+      "line": 194,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11075,7 +11271,7 @@
       ]
     },
     "E3308": {
-      "line": 192,
+      "line": 195,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11091,7 +11287,7 @@
       ]
     },
     "E3309": {
-      "line": 193,
+      "line": 196,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11107,7 +11303,7 @@
       ]
     },
     "E3310": {
-      "line": 194,
+      "line": 197,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11123,7 +11319,7 @@
       ]
     },
     "E3311": {
-      "line": 195,
+      "line": 198,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11139,7 +11335,7 @@
       ]
     },
     "E3312": {
-      "line": 196,
+      "line": 199,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11155,7 +11351,7 @@
       ]
     },
     "W3301": {
-      "line": 197,
+      "line": 200,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11171,7 +11367,7 @@
       ]
     },
     "E4001": {
-      "line": 198,
+      "line": 201,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11187,7 +11383,7 @@
       ]
     },
     "E4002": {
-      "line": 199,
+      "line": 202,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11203,7 +11399,7 @@
       ]
     },
     "E4003": {
-      "line": 200,
+      "line": 203,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11219,7 +11415,7 @@
       ]
     },
     "E4004": {
-      "line": 201,
+      "line": 204,
       "retired": true,
       "note": "",
       "pairs": [
@@ -11228,7 +11424,7 @@
       "bindings": []
     },
     "E4005": {
-      "line": 202,
+      "line": 205,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11244,7 +11440,7 @@
       ]
     },
     "E4006": {
-      "line": 203,
+      "line": 206,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11260,7 +11456,7 @@
       ]
     },
     "E4007": {
-      "line": 204,
+      "line": 207,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11276,7 +11472,7 @@
       ]
     },
     "E4008": {
-      "line": 205,
+      "line": 208,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11292,7 +11488,7 @@
       ]
     },
     "E4009": {
-      "line": 206,
+      "line": 209,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11308,7 +11504,7 @@
       ]
     },
     "E4010": {
-      "line": 207,
+      "line": 210,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11324,7 +11520,7 @@
       ]
     },
     "E4011": {
-      "line": 208,
+      "line": 211,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11340,7 +11536,7 @@
       ]
     },
     "E4012": {
-      "line": 209,
+      "line": 212,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11356,7 +11552,7 @@
       ]
     },
     "E4013": {
-      "line": 210,
+      "line": 213,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11372,7 +11568,7 @@
       ]
     },
     "E4014": {
-      "line": 211,
+      "line": 214,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11388,7 +11584,7 @@
       ]
     },
     "E4015": {
-      "line": 212,
+      "line": 215,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11404,7 +11600,7 @@
       ]
     },
     "E4016": {
-      "line": 213,
+      "line": 216,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11420,7 +11616,7 @@
       ]
     },
     "E4017": {
-      "line": 214,
+      "line": 217,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11436,7 +11632,7 @@
       ]
     },
     "W4001": {
-      "line": 215,
+      "line": 218,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11452,7 +11648,7 @@
       ]
     },
     "W4002": {
-      "line": 216,
+      "line": 219,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11468,7 +11664,7 @@
       ]
     },
     "E4101": {
-      "line": 217,
+      "line": 220,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11484,7 +11680,7 @@
       ]
     },
     "E4102": {
-      "line": 218,
+      "line": 221,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11500,7 +11696,7 @@
       ]
     },
     "E4103": {
-      "line": 219,
+      "line": 222,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11516,7 +11712,7 @@
       ]
     },
     "E4104": {
-      "line": 220,
+      "line": 223,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11532,7 +11728,7 @@
       ]
     },
     "E4105": {
-      "line": 221,
+      "line": 224,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11548,7 +11744,7 @@
       ]
     },
     "E4106": {
-      "line": 222,
+      "line": 225,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11564,7 +11760,7 @@
       ]
     },
     "E4107": {
-      "line": 223,
+      "line": 226,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11580,7 +11776,7 @@
       ]
     },
     "E4108": {
-      "line": 224,
+      "line": 227,
       "retired": false,
       "note": "Process の丸括弧の省略",
       "pairs": [
@@ -11598,7 +11794,7 @@
       ]
     },
     "W4101": {
-      "line": 225,
+      "line": 228,
       "retired": false,
       "note": "丸括弧の省略に対する警告の移行",
       "pairs": [
@@ -11609,7 +11805,7 @@
       "bindings": []
     },
     "E4201": {
-      "line": 226,
+      "line": 229,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11625,7 +11821,7 @@
       ]
     },
     "E4202": {
-      "line": 227,
+      "line": 230,
       "retired": true,
       "note": "仕様では廃止。ドライバの定数が残る",
       "pairs": [
@@ -11641,7 +11837,7 @@
       ]
     },
     "E4203": {
-      "line": 228,
+      "line": 231,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11657,7 +11853,7 @@
       ]
     },
     "E4204": {
-      "line": 229,
+      "line": 232,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11673,7 +11869,7 @@
       ]
     },
     "W4201": {
-      "line": 230,
+      "line": 233,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11689,7 +11885,7 @@
       ]
     },
     "E4301": {
-      "line": 231,
+      "line": 234,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11705,7 +11901,7 @@
       ]
     },
     "E4302": {
-      "line": 232,
+      "line": 235,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11721,7 +11917,7 @@
       ]
     },
     "E4303": {
-      "line": 233,
+      "line": 236,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11737,7 +11933,7 @@
       ]
     },
     "E4304": {
-      "line": 234,
+      "line": 237,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11753,7 +11949,7 @@
       ]
     },
     "E4305": {
-      "line": 235,
+      "line": 238,
       "retired": true,
       "note": "",
       "pairs": [
@@ -11762,7 +11958,7 @@
       "bindings": []
     },
     "E4401": {
-      "line": 236,
+      "line": 239,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11778,7 +11974,7 @@
       ]
     },
     "E4402": {
-      "line": 237,
+      "line": 240,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11794,7 +11990,7 @@
       ]
     },
     "E4403": {
-      "line": 238,
+      "line": 241,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11810,7 +12006,7 @@
       ]
     },
     "E4404": {
-      "line": 239,
+      "line": 242,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11826,7 +12022,7 @@
       ]
     },
     "E4405": {
-      "line": 240,
+      "line": 243,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11842,7 +12038,7 @@
       ]
     },
     "E4406": {
-      "line": 241,
+      "line": 244,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11858,7 +12054,7 @@
       ]
     },
     "E4407": {
-      "line": 242,
+      "line": 245,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11874,7 +12070,7 @@
       ]
     },
     "E4408": {
-      "line": 243,
+      "line": 246,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11890,7 +12086,7 @@
       ]
     },
     "E4409": {
-      "line": 244,
+      "line": 247,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11906,7 +12102,7 @@
       ]
     },
     "W4401": {
-      "line": 245,
+      "line": 248,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11922,7 +12118,7 @@
       ]
     },
     "E5001": {
-      "line": 246,
+      "line": 249,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11938,7 +12134,7 @@
       ]
     },
     "E5002": {
-      "line": 247,
+      "line": 250,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11954,7 +12150,7 @@
       ]
     },
     "E5003": {
-      "line": 248,
+      "line": 251,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11970,7 +12166,7 @@
       ]
     },
     "E5004": {
-      "line": 249,
+      "line": 252,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11986,7 +12182,7 @@
       ]
     },
     "E5005": {
-      "line": 250,
+      "line": 253,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12002,7 +12198,7 @@
       ]
     },
     "W5001": {
-      "line": 251,
+      "line": 254,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12018,7 +12214,7 @@
       ]
     },
     "W5002": {
-      "line": 252,
+      "line": 255,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12034,7 +12230,7 @@
       ]
     },
     "E5101": {
-      "line": 253,
+      "line": 256,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12050,7 +12246,7 @@
       ]
     },
     "E5102": {
-      "line": 254,
+      "line": 257,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12066,7 +12262,7 @@
       ]
     },
     "E5103": {
-      "line": 255,
+      "line": 258,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12082,7 +12278,7 @@
       ]
     },
     "E5104": {
-      "line": 256,
+      "line": 259,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12098,7 +12294,7 @@
       ]
     },
     "E5105": {
-      "line": 257,
+      "line": 260,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12114,7 +12310,7 @@
       ]
     },
     "E5201": {
-      "line": 258,
+      "line": 261,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12130,7 +12326,7 @@
       ]
     },
     "E5202": {
-      "line": 259,
+      "line": 262,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12146,7 +12342,7 @@
       ]
     },
     "E5203": {
-      "line": 260,
+      "line": 263,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12162,7 +12358,7 @@
       ]
     },
     "E5204": {
-      "line": 261,
+      "line": 264,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12178,7 +12374,7 @@
       ]
     },
     "E9001": {
-      "line": 262,
+      "line": 265,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12194,7 +12390,7 @@
       ]
     },
     "E9002": {
-      "line": 263,
+      "line": 266,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12210,7 +12406,7 @@
       ]
     },
     "E9003": {
-      "line": 264,
+      "line": 267,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12226,7 +12422,7 @@
       ]
     },
     "W9001": {
-      "line": 265,
+      "line": 268,
       "retired": false,
       "note": "公開時の版の引上げ幅。公開操作は未検査",
       "pairs": [
@@ -12235,7 +12431,7 @@
       "bindings": []
     },
     "E9101": {
-      "line": 266,
+      "line": 269,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12251,7 +12447,7 @@
       ]
     },
     "E9102": {
-      "line": 267,
+      "line": 270,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12267,7 +12463,7 @@
       ]
     },
     "E9103": {
-      "line": 268,
+      "line": 271,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12283,7 +12479,7 @@
       ]
     },
     "E9104": {
-      "line": 269,
+      "line": 272,
       "retired": false,
       "note": "",
       "pairs": [
@@ -12299,7 +12495,7 @@
       ]
     },
     "W9101": {
-      "line": 270,
+      "line": 273,
       "retired": false,
       "note": "",
       "pairs": [

@@ -130,6 +130,8 @@ def byte_and_features():
         for key, value, codes in [
                 ("unsigned-int", "true", ["W2304"]), ("unsigned-int", "false", ["W2304"]),
                 ("option-error-operators", "true", []), ("ensure", "false", []),
+                ("markup", "true", ["W2304"]), ("markup", "false", ["W2304"]),
+                ("markup", '"yes"', ["W2304", "W2305"]),
                 ("capture-checking", "false", ["W2304"]),
                 ("unknown", '"yes"', ["W2304", "W2305"]), ("ensure", "1", ["W2305"])]:
             manifest.write_text(f"[experimental]\n{key} = {value}\n")
@@ -139,7 +141,10 @@ def byte_and_features():
         manifest.write_text("")
         p = run([COMPILER, "check", "--experimental-unsigned-int", root])
         require(p.returncode == 0 and "W2304" in p.stderr and "stable" in p.stderr, p.stderr)
-    print("UInt8: 255/256 arms with and without wildcard, seven settings and stable flag")
+        p = run([COMPILER, "check", "--experimental-markup", root])
+        require(p.returncode == 0 and p.stderr.count("W2304") == 1 and
+                "unknown experimental feature `markup`" in p.stderr, p.stderr)
+    print("UInt8: 255/256 arms with and without wildcard, ten settings, stable and unknown flags")
 
 
 def public_apis():
@@ -176,7 +181,7 @@ def numeral_check():
 def layout_check():
     rows = oracle("LayoutOracle")
     keys = [row.rsplit("\t", 1)[0] for row in rows]
-    require(len(keys) == len(set(keys)) == 2 * 4 * (18 * 42 + 2), "incomplete continuation cases")
+    require(len(keys) == len(set(keys)) == 2 * 5 * (18 * 42 + 2), "incomplete continuation cases")
     with tempfile.TemporaryDirectory(prefix="emela-layout-") as tmp:
         actual = driver("layout", tmp, ["emela_syntax"], "\n".join(keys) + "\n").splitlines()
     require(len(actual) == len(rows), "incomplete line classifications")

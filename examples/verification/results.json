@@ -1,7 +1,57 @@
 {
-  "fingerprint": "0ff3e59a80c0811d1f182e01c8eb4bf145ac3cf940c0f7d18284ee39035cdff3",
+  "fingerprint": "35544ea73d995a51dcbd93d043571d5b43ec195245678d257894848b365fbe85",
   "runs": {
     "emela 0.29.2+aa404b0": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 9,
+        "native": 9,
+        "wasm": 9
+      },
+      "fresh": true,
+      "counterexamples": {
+        "read_row": [
+          {
+            "target": "js",
+            "input": "read_row 1 2 0 2",
+            "expected": "[0,1]",
+            "actual": "[0]",
+            "before": "Grid.row_range(rows, cols, row)",
+            "after": "Grid.row_range(cols, rows, row)"
+          }
+        ]
+      }
+    },
+    "emela 0.29.3+85a1898": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 9,
+        "native": 9,
+        "wasm": 9
+      },
+      "fresh": true,
+      "counterexamples": {
+        "read_row": [
+          {
+            "target": "js",
+            "input": "read_row 1 2 0 2",
+            "expected": "[0,1]",
+            "actual": "[0]",
+            "before": "Grid.row_range(rows, cols, row)",
+            "after": "Grid.row_range(cols, rows, row)"
+          }
+        ]
+      }
+    },
+    "emela 0.29.3+4cbafa0": {
       "targets": [
         "js",
         "native",
@@ -52,31 +102,6 @@
       }
     },
     "emela 0.29.3+6368ef0": {
-      "targets": [
-        "js",
-        "native",
-        "wasm"
-      ],
-      "tests": {
-        "js": 9,
-        "native": 9,
-        "wasm": 9
-      },
-      "fresh": true,
-      "counterexamples": {
-        "read_row": [
-          {
-            "target": "js",
-            "input": "read_row 1 2 0 2",
-            "expected": "[0,1]",
-            "actual": "[0]",
-            "before": "Grid.row_range(rows, cols, row)",
-            "after": "Grid.row_range(cols, rows, row)"
-          }
-        ]
-      }
-    },
-    "emela 0.29.3+4cbafa0": {
       "targets": [
         "js",
         "native",

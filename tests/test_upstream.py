@@ -295,13 +295,34 @@ class Releases(unittest.TestCase):
         self.assertEqual(out.count("| plan | 1/2 | 1 | 200 | 200.0 |"), 1)
         self.assertEqual(out.count("/history/main-"), 1)
         self.assertEqual(out.count("/history/v0.29.3-"), 1)
-        self.assertIn("別の版から再採点", out)
+        self.assertIn("別の版から再採点 2 件（[1](../bench/updates/answers.json)）", out)
+        self.assertIn("生成時と同じ版 2 件（[1](../bench/updates/answers.json)）", out)
+        self.assertEqual(out.count("[1 · typed](../bench/updates/answers.json)"), 1)
         self.assertEqual(out.count("| plan | 0/2 | 0/2 | 400 | — | 2 | 0 |"), 1)
         self.assertIn("| 19 | 1/2 |", out)
         self.assertIn("| 対象外 | 1/2 |", out)
         self.assertIn("| 0/4 | 番号なし | 0 | 1/2 | 0/2 | 0/2 | `api.list` |", out)
         self.assertIn("| 4/4 | E2308 | 3 | 0/2 | 0/2 | 0/2 | なし |", out)
         self.assertEqual(progress.results([]), [])
+
+    def test_progress_separates_regrading_and_counts_direct_answers_and_retries(self):
+        current = {
+            "sha256": "a",
+            "generated_with": "current",
+            "file": "a.json",
+            "metrics": {
+                "plan": {"n": 2, "retries": 1},
+                "example-plan": {"n": 2, "retries": 0, "direct": 1},
+            },
+        }
+        old = dict(current, sha256="b", file="b.json", generated_with="old")
+        other = dict(old, sha256="c", file="c.json")
+        numbers = {"a": 1, "b": 2, "c": 3}
+        self.assertEqual(
+            progress.grading_summary([old, current, other], "current", numbers),
+            "生成時と同じ版 5 件（[1](../a.json)）、別の版から再採点 10 件（[2](../b.json)・[3](../c.json)）",
+        )
+        self.assertEqual(progress.grading_summary([], "current", {}), "参考解答のみ")
 
 
 class Review(unittest.TestCase):
@@ -611,6 +632,11 @@ class History(unittest.TestCase):
             ):
                 catalog.write_json(checks.certificate.INFO, metadata)
                 checks.check_artifacts(companion=False)
+                for incomplete in ({}, {"models": {}}, []):
+                    catalog.write_json(checks.certificate.INFO, incomplete)
+                    with self.assertRaisesRegex(ValueError, "Changed library certificate"):
+                        checks.check_artifacts(companion=False)
+                catalog.write_json(checks.certificate.INFO, metadata)
                 proof.write_bytes(b"changed")
                 with self.assertRaisesRegex(ValueError, "Changed library certificate"):
                     checks.check_artifacts(companion=False)

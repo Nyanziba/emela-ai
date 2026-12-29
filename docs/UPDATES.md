@@ -54,7 +54,7 @@ mkdir -p target
 
 Emela `4cbafa0` を検証中に、[仕様 `6242b6c`](https://github.com/emela-lang/spec/tree/6242b6cafc397cc1192b4ceb1358adcc04acf474) と [Emela `85a1898`](https://github.com/emela-lang/emela/tree/85a1898f2164b74ef728de9f913a87dc31f4afbf) を別に調べました。仕様 29 節、実装・テスト等 112 ファイルに変更があり、直接関わる証明は 45 組、依存を通じて関わる証明はさらに 8 組でした。
 
-同梱仕様 31 ファイルは一致しましたが、候補で `./emela-lean/check --render` を実行すると `continuation` で止まりました。[以前の `postfix_match_follows`](https://github.com/emela-lang/emela/blob/4cbafa0e896970a7aa1e94787584645f00a56a8e/crates/emela-syntax/src/lexer/continuation.rs#L86) は改行の次から走査します。[新しい `starts_postfix_match`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer/continuation.rs#L99) は呼び出し側が見つけた位置から始まるスライスを受け取ります。目印の名前を直すだけでは、空行やコメントを挟んでも正しい位置を再利用するか確認できません。候補の検査が終わるまで、`4cbafa0` の結果をこの版に流用しません。
+同梱仕様 31 ファイルは一致しましたが、候補で `./emela-lean/check --render` を実行すると `continuation` で止まりました。[以前の `postfix_match_follows`](https://github.com/emela-lang/emela/blob/4cbafa0e896970a7aa1e94787584645f00a56a8e/crates/emela-syntax/src/lexer/continuation.rs#L86) は改行の次から走査します。[新しい `starts_postfix_match`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer/continuation.rs#L99) は呼び出し側が見つけた位置から始まるスライスを受け取ります。目印の名前を直すだけでは、空行やコメントを挟んでも正しい位置を再利用するか確認できません。そこで、位置を計算する比較条件と加算を Rust から読み取り、[先読みのモデルと定理](../emela-lean/Emela/LayoutCache.lean) を追加しました。`next <= i` の等号を落とすと、最初のトークンが改行で `next = i = 0` の場合に再探索されません。この変更と `+ 1` を落とした変更は、どちらも [検査用の誤実装](../emela-lean/tests/test_guardrails.py) として残しています。
 
 ## 3　正式版と確認した main を検証する
 
@@ -127,7 +127,7 @@ mkdir -p target
 - `--progress` は `docs/upstream.json` の `review_base` が指す Git コミットの対応表と現在の表を比較します。比較元のコミットが手元に必要です。共通の定理名、追加、削除、照合対象になった関数、まだ直接検証していない変更箇所を区別します。同名の定理は前後の宣言と証明の記述を比較します。定義やライブラリの意味が同じかどうかは別に確認してください。版ごとの成績では同じ回答ファイルを一度だけ数えます。結果を確認し `docs/PROGRESS.md` へ反映します。
 - `./certificate` と `./emela-lean/check --replay` は保存した Lean 証明を実際に再検査します。
 
-`--progress` は版ごとに、標準 API の有無、診断の変化、自己比較でモデルと異なった件数、ライブラリが参照する仕様の差も表にまとめます。
+`--progress` は版ごとに、標準 API の有無、診断の変化、自己比較でモデルと異なった件数、ライブラリが参照する仕様の差も表にまとめます。回答の採点件数は、生成時と同じ版での確認と別の版での再採点に分けます。モデルを使わず直接選んだ式も、再試行の回答も 1 件ずつ数えます。括弧内の番号を成績表でたどると、どのモデルをどの版で使ったか分かります。同じログを複数の版で再採点しても、実測した呼び出し回数とトークン数は 1 回だけ集計します。
 
 回答ログがある場合は、実測した正答とトークンに加えて、先に公開例を実行して候補が 1 つに決まった問でモデルを呼ばなかった場合の試算も示します。生成した版の照合記録がある場合だけ計算します。例で選んだ式が追加例で失敗したら、モデルの答えが正解でも失敗に数えます。
 

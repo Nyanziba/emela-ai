@@ -73,6 +73,22 @@ class Guardrails(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "main moved"):
                 sources.compare_main()
 
+    def test_cached_lookahead_rejects_unmodeled_slices(self):
+        import layout
+        source = (extract.EMELA / layout.BREAKS).read_text()
+        for old, new in [
+            ("let mut next = 0;", "let mut next = 1;"),
+            ("tokens[i + 1..]", "tokens[i..]"),
+            ("&tokens[next..]", "&tokens[next + 1..]"),
+            ("is_skipped(t.kind)", "t.kind.is_trivia()"),
+            ("if next <= i", "if next >= i"),
+            ("starts_postfix_match(line)", "starts_postfix_match(&tokens[i..])"),
+        ]:
+            with self.subTest(old=old):
+                self.assertIn(old, source)
+                with self.assertRaises(ValueError):
+                    layout.position(source.replace(old, new))
+
     def test_unknown_rust_fails_closed(self):
         text = (extract.EMELA / extract.FOLD).read_text()
         other = text.replace("a.wrapping_add(b)", "a.saturating_add(b)")
@@ -235,11 +251,13 @@ class Guardrails(unittest.TestCase):
         rows = data["diagnostics"]
         groups = {p["id"] for p in data["pairs"]}
         self.assertEqual(rows, codes.index(groups))
-        self.assertEqual(len(rows), 211)
+        self.assertEqual(len(rows), 214)
         self.assertEqual(sum(bool(r["bindings"]) for r in rows.values()), 204)
         self.assertEqual(sum(len(r["bindings"]) for r in rows.values()), 208)
         self.assertEqual({k for k,r in rows.items() if not r["bindings"] and not r["retired"]},
-                         {"E1406", "W4101", "W9001"})
+                         {"E1406", "E1501", "E1502", "E1503", "W4101", "W9001"})
+        for code in ("E1501", "E1502", "E1503"):
+            self.assertIn("markup-stage", rows[code]["pairs"])
         self.assertEqual(rows["W3003"]["bindings"][0]["name"], "code::OMITTED_ANNOTATIONS")
         self.assertIn("public-signature", rows["W3003"]["pairs"])
         self.assertEqual({k for k,r in rows.items() if r["bindings"] and r["retired"]}, {"E4202"})
@@ -471,6 +489,10 @@ class Guardrails(unittest.TestCase):
              "DigitRules", "Numerals", "alphabet", "radix_exact"),
             ("continuation", layout.transitions, breaks, "(ErrorSet::AfterItem, DOT)",
              "(ErrorSet::BeforeItem, DOT)", "LayoutRules", "Layout", "phase_correct", "item_finishes"),
+            ("cache-boundary", layout.position, breaks, "if next <= i", "if next < i",
+             "LayoutRules", "LayoutCache", "refresh", "hold"),
+            ("cache-offset", layout.position, breaks, "next = i + 1 +", "next = i + 0 +",
+             "LayoutRules", "LayoutCache", "refresh", "hold"),
             ("constraint", inference.state_changes, infer, " || self.is_int_var(*y)", " && self.is_int_var(*y)",
              "InferenceRules", "IntegerVars", "record_iff", "committed"),
             ("guard", intervals.translate_guard, guards, "op: BinOp::Lt,", "op: BinOp::Le,",

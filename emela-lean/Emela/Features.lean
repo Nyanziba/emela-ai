@@ -46,21 +46,20 @@ theorem listed (name : String) : name ∈ switches ↔ stage name = some .experi
   simp [switches, stage]
   split <;> simp_all
 
-theorem registry_delta (name : String) :
-    (name ∈ experimental ∧ name ∉ switches) ↔ name = "unsigned-int" := by
+theorem stable_or_missing (name : String) :
+    (name ∈ experimental ∧ name ∉ switches) ↔ name = "unsigned-int" ∨ name = "markup" := by
   simp only [experimental, switches, List.mem_cons, List.not_mem_nil, or_false]
-  constructor
-  · rintro ⟨h, miss⟩
-    rcases h with a | a | a
-    · exact False.elim (miss (.inl a))
-    · exact a
-    · exact False.elim (miss (.inr a))
-  · rintro rfl
-    decide
+  grind
 
 theorem no_extra_switches (name : String) (h : name ∈ switches) : name ∈ experimental := by
   simp only [switches, experimental, List.mem_cons, List.not_mem_nil, or_false] at *
-  exact h.elim Or.inl (fun e => Or.inr (Or.inr e))
+  grind
+
+theorem markup_unavailable (setting : Setting) (flag : Bool) :
+    "markup" ∈ experimental ∧ stage "markup" = none ∧
+    active "markup" setting flag = false ∧
+    (warnName "markup" setting flag = true ↔ setting ≠ .absent ∨ flag = true) := by
+  cases setting <;> cases flag <;> decide
 
 theorem unsigned_always_on (setting : Setting) (flag : Bool) :
     "unsigned-int" ∈ experimental ∧ stage "unsigned-int" = some .stable ∧

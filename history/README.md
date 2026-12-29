@@ -16,4 +16,4 @@
 
 `example-plan` を含む回答ログでは `header.selection` に使用した証明目録のハッシュと、最初の公開例での選択結果を残します。各試行の `stop` が `direct` のときは生成を省き、入出力を 0 と記録します。新しいログの `metrics` にはモデルの生成回数 `calls` もあります。過去の試算と今回の実測は [成績表](../docs/PROGRESS.md) で分けて表示します。
 
-`./update --check` でログの混在や現在の固定版とのずれを調べられます。過去の版のソースや証明をたどるときは、その記録を追加した Git コミットを使ってください。[直前の開発版](https://github.com/Nyanziba/emela-ai/blob/ea0a0a2f2185e1310fbb8d6c5b114cbcf55cbcb8/docs/PROGRESS.md) と [その前の版](https://github.com/Nyanziba/emela-ai/tree/c8ca1959e1b7d5f0a92d26ffd847f58c3196bbaf) の履歴と測定ログは変更せず残しています。ハッシュは署名の代わりにはなりません。[次の版を検査する手順](../docs/UPDATES.md) に再実行の方法があります。
+`./update --check` でログの混在や現在の固定版とのずれを調べられます。過去の版のソースや証明をたどるときは、その記録を追加した Git コミットを使ってください。[4cbafa0 の時点](https://github.com/Nyanziba/emela-ai/blob/f23f8c39592617d21135cae4bdaf799946e41bdd/docs/PROGRESS.md)、[8021dc2 の時点](https://github.com/Nyanziba/emela-ai/blob/ea0a0a2f2185e1310fbb8d6c5b114cbcf55cbcb8/docs/PROGRESS.md) と [その前の版](https://github.com/Nyanziba/emela-ai/tree/c8ca1959e1b7d5f0a92d26ffd847f58c3196bbaf) の履歴と測定ログは変更せず残しています。ハッシュは署名の代わりにはなりません。[次の版を検査する手順](../docs/UPDATES.md) に再実行の方法があります。

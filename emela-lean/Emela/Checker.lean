@@ -35,7 +35,7 @@ def stage : String → Option Stage
   | _ => none
 
 def experimental : List String :=
-  ["option-error-operators", "unsigned-int", "ensure"]
+  ["option-error-operators", "unsigned-int", "ensure", "markup"]
 
 def switches : List String :=
   ["option-error-operators", "ensure"]

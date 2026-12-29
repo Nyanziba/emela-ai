@@ -1,4 +1,4 @@
-import Emela.Layout
+import Emela.LayoutCache
 
 open Emela Emela.LayoutRules Emela.Extracted
 
@@ -34,11 +34,15 @@ def rightSides (ensureOn : Bool) : List Part :=
 def gaps : List Part :=
   [("\n", [.newline]), ("\r\n", [.newline]),
    (" # note\r\n ## doc\r\n\t", [.trivia,.newline,.trivia,.newline,.trivia]),
+   (String.join (List.replicate 16 "# line\r\n\n") ++ "\t",
+      (List.replicate 16 [.trivia,.newline,.newline]).flatten ++ [.trivia]),
    ("\n\n# 注釈\n", [.newline,.newline,.trivia,.newline])]
 
 def output (onOff : Bool) (src : String) (tokens : List Token) : IO Unit := do
   let answer := Layout.reference [] [] tokens
   unless answer == Layout.scan [] .out tokens do throw <| IO.userError "layout mismatch"
+  unless answer == LayoutCache.cached [] .out 0 0 tokens do throw <| IO.userError "cached layout mismatch"
+  unless LayoutCache.skipped [] 0 0 tokens ≤ tokens.length do throw <| IO.userError "repeated skip"
   let code := (((src.replace "\n" "\\n").replace "\r" "\\r").replace "\t" "\\t")
   let mask := String.join (answer.map (fun x => if x then "1" else "0"))
   IO.println s!"{if onOff then 1 else 0}\t{code}\t{mask}"

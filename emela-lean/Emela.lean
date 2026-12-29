@@ -28,6 +28,7 @@ import Emela.InferenceRules
 import Emela.IntSpelling
 import Emela.IntegerVars
 import Emela.Layout
+import Emela.LayoutCache
 import Emela.LayoutRules
 import Emela.Library
 import Emela.Line

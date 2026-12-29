@@ -1,7 +1,7 @@
 {
   "models": {
     "DataProof": {
-      "inputs": "5b5934fe7f2d63c9771cda8dcc229a6087d3ebad7ea4ad804d704cb4c694e70f",
+      "inputs": "92f55035af6a43bb6fc7902aed573c6d3dd6a654a9fb88882fc08ca59c303974",
       "theorems": [
         "DataProof.blank_line",
         "DataProof.check_ranges_accepts",
@@ -95,7 +95,7 @@
       ]
     },
     "GridProof": {
-      "inputs": "ad84f5c18f7c4ce32324634cf5fd0f417fa6f756a373e7b65fc4213f84e63f8e",
+      "inputs": "0eee9bb41b337918e72e8dcf8cbeffbb9a21cfd0c0864f86f4fa3060db6bdf24",
       "theorems": [
         "GridProof.checked_cell",
         "GridProof.get_accepts",
@@ -127,7 +127,7 @@
       ]
     },
     "ExampleProof": {
-      "inputs": "0ff3e59a80c0811d1f182e01c8eb4bf145ac3cf940c0f7d18284ee39035cdff3",
+      "inputs": "35544ea73d995a51dcbd93d043571d5b43ec195245678d257894848b365fbe85",
       "theorems": [
         "ExampleProof.after_decode",
         "ExampleProof.axes_matter",

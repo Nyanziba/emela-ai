@@ -44,12 +44,12 @@ theorem stage (c : Nat) (h : c ∈ official) :
   simp only [decide_eq_true_eq] at part
   omega
 
-def absent : List Nat := [1406, 3206, 3207, 4004, 4305, 14101, 19001]
+def absent : List Nat := [1406, 1501, 1502, 1503, 3206, 3207, 4004, 4305, 14101, 19001]
 
 def reused : List Nat := [1101, 1109, 1111, 1213]
 
 theorem cardinalities :
-    official.length = 211 ∧ registry.length = 204 ∧ bindings.length = 208 ∧
+    official.length = 214 ∧ registry.length = 204 ∧ bindings.length = 208 ∧
       (bindings.filter (·.2.isSome)).length = 50 := by decide
 
 def put (c : Nat) : List Nat → List Nat
@@ -124,5 +124,11 @@ theorem retired_still_bound : 4202 ∈ retired ∧ (4202, none) ∈ bindings := 
 
 theorem lint_registered : 13003 ∈ official ∧ 13003 ∈ registry ∧ (13003, none) ∈ bindings := by
   decide
+
+theorem markup_codes (n : Nat) (lo : 1501 ≤ n) (hi : n ≤ 1503) :
+    n ∈ official ∧ ¬ ∃ w, (n, w) ∈ bindings := by
+  rw [← entry_iff, difference]
+  simp [absent]
+  omega
 
 end Emela.DiagnosticCodes

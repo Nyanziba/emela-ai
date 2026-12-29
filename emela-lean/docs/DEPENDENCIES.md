@@ -11,7 +11,8 @@ Lean の環境で宣言の型と本体の参照をたどった。次の登録定
 |---|---|---|---:|
 | [names](PAIRS.md#names) | — | — | 0 |
 | [source](PAIRS.md#source) | [continuation](PAIRS.md#continuation) | [diagnostic-location](PAIRS.md#diagnostic-location) · [text-expression](PAIRS.md#text-expression) | 8 |
-| [continuation](PAIRS.md#continuation) | — | [source](PAIRS.md#source) | 5 |
+| [continuation](PAIRS.md#continuation) | — | [continuation-cache](PAIRS.md#continuation-cache) · [source](PAIRS.md#source) | 5 |
+| [continuation-cache](PAIRS.md#continuation-cache) | [continuation](PAIRS.md#continuation) | — | 6 |
 | [keywords](PAIRS.md#keywords) | — | — | 9 |
 | [precedence](PAIRS.md#precedence) | — | [pratt](PAIRS.md#pratt) | 5 |
 | [pratt](PAIRS.md#pratt) | [precedence](PAIRS.md#precedence) | [index-expression](PAIRS.md#index-expression) · [pipeline](PAIRS.md#pipeline) | 5 |
@@ -33,7 +34,8 @@ Lean の環境で宣言の型と本体の参照をたどった。次の登録定
 | [byte-match](PAIRS.md#byte-match) | [match-guards](PAIRS.md#match-guards) · [match-literals](PAIRS.md#match-literals) | [finite-match](PAIRS.md#finite-match) | 2 |
 | [finite-match](PAIRS.md#finite-match) | [byte-match](PAIRS.md#byte-match) · [match-guards](PAIRS.md#match-guards) · [match-literals](PAIRS.md#match-literals) | — | 2 |
 | [feature-flags](PAIRS.md#feature-flags) | — | — | 2 |
-| [unsigned-stage](PAIRS.md#unsigned-stage) | — | — | 3 |
+| [unsigned-stage](PAIRS.md#unsigned-stage) | — | — | 2 |
+| [markup-stage](PAIRS.md#markup-stage) | — | — | 3 |
 | [named-supply](PAIRS.md#named-supply) | — | — | 2 |
 | [process-parens](PAIRS.md#process-parens) | — | [diagnostic-transition](PAIRS.md#diagnostic-transition) | 3 |
 | [bool-lowering](PAIRS.md#bool-lowering) | — | — | 2 |

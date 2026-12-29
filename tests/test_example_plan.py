@@ -14,6 +14,7 @@ import catalog
 import evaluate
 import grade
 import progress
+import proofdocs
 import split_plan
 
 
@@ -158,6 +159,69 @@ class ExamplePlanTests(unittest.TestCase):
             for version in ("old", "new"):
                 with self.assertRaisesRegex(ValueError, "Unverified"):
                     split_plan.verified(version)
+
+    def test_full_run_requires_real_test_counts_for_each_target(self):
+        project = catalog.Pome.open(catalog.ROOT / "examples")
+        fault = {
+            "target": "js",
+            "input": "read_row 1 2 0 2",
+            "before": "Grid.row_range(rows, cols, row)",
+            "after": "Grid.row_range(cols, rows, row)",
+            "expected": "[0,1]",
+            "actual": "[0]",
+        }
+        counts = {"js": 9, "native": 9, "wasm": 9}
+        valid = {
+            "targets": list(counts),
+            "tests": counts,
+            "fresh": True,
+            "counterexamples": {"read_row": [fault]},
+        }
+        state = {"fingerprint": "fixed", "cases": {"read_row": 1}, "runs": {"ok": valid}}
+        with (
+            patch.object(catalog, "read_json", return_value=state),
+            patch.object(proofdocs.evidence, "bound", return_value=True),
+            patch.object(proofdocs.evidence, "snapshot", return_value="fixed"),
+            patch.object(proofdocs.evidence, "contract", return_value={"cases": {"read_row": 1}}),
+        ):
+            for change in (
+                {"tests": {"js": 9, "native": 9}},
+                {"tests": dict(counts, wasm=0)},
+                {"tests": dict(counts, native=True)},
+                {"tests": dict(counts, extra=9)},
+                {"targets": [*counts, "js"]},
+                {"fresh": 1},
+                {"counterexamples": {"read_row": []}},
+                {"counterexamples": {"read_row": [dict(fault, actual=fault["expected"])]}},
+            ):
+                with self.subTest(change=change):
+                    state["runs"]["partial"] = {**valid, **change}
+                    self.assertEqual(proofdocs.verified(project)[1], ["ok"])
+            state["cases"] = {}
+            with self.assertRaisesRegex(ValueError, "coverage"):
+                proofdocs.verified(project)
+
+    def test_each_injected_fault_needs_its_own_counterexample(self):
+        data = catalog.Pome.open(catalog.ROOT / "data")
+        cases = proofdocs.evidence.contract(data)["cases"]
+        faults = {name: [] for name in cases}
+        for name, before, after in proofdocs.verify.FAULTS["data"]:
+            faults[name].append(
+                {
+                    "target": "js",
+                    "input": "example",
+                    "before": before,
+                    "after": after,
+                    "expected": "a",
+                    "actual": "b",
+                }
+            )
+        self.assertTrue(proofdocs.recorded_faults(data, faults, cases))
+        group = next(rows for rows in faults.values() if len(rows) > 1)
+        group.pop()
+        self.assertFalse(proofdocs.recorded_faults(data, faults, cases))
+        group.append(group[0])
+        self.assertFalse(proofdocs.recorded_faults(data, faults, cases))
 
     def test_only_the_first_example_is_given_to_the_selector(self):
         task = copy.deepcopy(self.unique)

@@ -50,7 +50,11 @@ def checked_manifest():
     expected, _ = inventory()
     raw = INFO.read_bytes()
     info = json.loads(raw)
-    if expected != info["models"] or info["sha256"] != sha256(BLOB.read_bytes()).hexdigest():
+    if (
+        not isinstance(info, dict)
+        or info.get("models") != expected
+        or info.get("sha256") != sha256(BLOB.read_bytes()).hexdigest()
+    ):
         raise ValueError("Changed library certificate. Run ./certificate --write after rechecking.")
     return sha256(raw).hexdigest()
 

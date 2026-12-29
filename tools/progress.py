@@ -258,22 +258,41 @@ def observations(records):
     return lines + list(distinct)
 
 
+def grading_summary(answers, compiler, numbers):
+    """Count graded attempts, including direct answers and retries, separately from calls."""
+    by_version = {True: [], False: []}
+    for log in answers:
+        by_version[log["generated_with"] == compiler].append(log)
+    groups = []
+    for same, logs in by_version.items():
+        if not logs:
+            continue
+        label = "生成時と同じ版" if same else "別の版から再採点"
+        count = sum(row["n"] + row["retries"] for log in logs for row in log["metrics"].values())
+        links = "・".join(f"[{numbers[log['sha256']]}](../{log['file']})" for log in logs)
+        groups.append(f"{label} {count:,} 件（{links}）")
+    return "、".join(groups) or "参考解答のみ"
+
+
 def results(records):
     """Count a generated answer log only once, even when replayed on another compiler."""
     if not records:
         return []
+    logs = {log["sha256"]: log for record in records for log in record["assessment"]["answers"]}
+    numbers = {digest: i for i, digest in enumerate(logs, 1)}
     lines = [
         "## 版ごとの照合",
         "",
         (
             "現在のライブラリと評価手順に対応する[検証記録](../history/)です。入力数は 1 環境あたりです。"
             "分割の候補は公開例だけで選び、一意に決まって残りの例も通った数を対象数で割っています。"
+            "採点件数は直接選択と再試行を含みます。括弧内の番号は実測に使ったログを示します。"
         ),
         "",
         "| 記録 | 仕様 | ライブラリと利用例の入力 | コンパイラ側の定理 | 分割の選択 | 回答の採点 |",
         "|---|---|---:|---:|---:|---|",
     ]
-    logs, generated = {}, {}
+    generated = {}
     for record in records:
         scores = record["assessment"]
         plan = scores["split_plan"]
@@ -283,18 +302,14 @@ def results(records):
         spec = record["sources"]["spec"]
         cases = sum(model["cases"] for model in record["models"].values())
         proofs = record["companion"]["counts"]["theorems"] if record["companion"] else "対象外"
-        answers = []
         for log in scores["answers"]:
-            logs[log["sha256"]] = log
-            same = log["generated_with"] == record["compiler"]
-            if same:
+            if log["generated_with"] == record["compiler"]:
                 generated[log["sha256"]] = (log, plan)
-            verb = "同じ版" if same else "別の版から再採点"
-            answers.append(f"[{log['constraint']}](../{log['file']})（{verb}）")
+        summary = grading_summary(scores["answers"], record["compiler"], numbers)
         lines.append(
             f"| [{label} `{sha}`](../history/{path.name}) | "
             f"[`{spec[:10]}`](https://github.com/emela-lang/spec/tree/{spec}) | {cases:,} | {proofs} | "
-            f"{len(plan['passed'])}/{len(plan['eligible'])} | {'、'.join(answers) or '参考解答のみ'} |"
+            f"{len(plan['passed'])}/{len(plan['eligible'])} | {summary} |"
         )
     lines.extend(observations(records))
     if logs:
@@ -309,7 +324,7 @@ def results(records):
                 "[測定条件と限界](../bench/updates/README.md)も参照してください。"
             ),
             "",
-            "| 生成時の Emela | モデル | 制約 | 方式 | 初回成功 | 最終成功 | 入出力トークン | 成功あたり | 呼び出し | 直接選択 |",
+            "| 生成時の Emela | モデル | ログ番号・制約 | 方式 | 初回成功 | 最終成功 | 入出力トークン | 成功あたり | 呼び出し | 直接選択 |",
             "|---|---|---|---|---:|---:|---:|---:|---:|---:|",
         ]
         for log in logs.values():
@@ -318,7 +333,8 @@ def results(records):
                 calls = row.get("calls", row["n"] + row["retries"] - row["direct"])
                 lines.append(
                     f"| `{log['generated_with']}` | `{log['model']['name']}` | "
-                    f"[{log['constraint']}](../{log['file']}) | {mode} | {row['first']}/{row['n']} | "
+                    f"[{numbers[log['sha256']]} · {log['constraint']}](../{log['file']}) | "
+                    f"{mode} | {row['first']}/{row['n']} | "
                     f"{row['passed']}/{row['n']} | {row['total']:,} | {cost} | {calls} | {row['direct']} |"
                 )
     return lines + choices(logs.values()) + projections(generated) + [""]
