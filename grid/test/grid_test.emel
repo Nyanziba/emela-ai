@@ -25,8 +25,6 @@ fn nonsquare_roundtrip() {
 fn invalid_positions_and_empty_grid() {
   assert (Lib.position(2, 0, 0) escape { InvalidIndex(..) -> (-1, -1) }) == (-1, -1)
   assert (Lib.position(2, 3, 6) escape { InvalidIndex(..) -> (-1, -1) }) == (-1, -1)
-  assert (Lib.offset(2, 3, 2, 0) escape { InvalidCell(2, 0) -> -1 }) == -1
-  assert (Lib.offset(2, 3, 1, -1) escape { InvalidCell(..) -> -1 }) == -1
   assert (Lib.offset(2, 3, 0, 3) escape { InvalidCell(..) -> -1 }) == -1
   assert (Lib.offset(2, 3, -1, 1) escape { InvalidCell(..) -> -1 }) == -1
   assert (Lib.row_range(2, 3, 2) escape { InvalidRow(..) -> (-1, -1) }) == (-1, -1)
@@ -52,6 +50,21 @@ fn exhaustive_small_shapes() {
         (start, stop) = Lib.row_range(h, w, r)
         assert start <= i && i < stop && stop - start == w
         assert Lib.transpose_index(w, h, Lib.transpose_index(h, w, i)) == i
+      })
+    })
+  })
+}
+
+@test
+fn coordinates_outside_each_edge_report_the_original_cell() {
+  List.each(List.range(0, 5), |h| {
+    List.each(List.range(0, 5), |w| {
+      List.each([(-1, 0), (h, 0), (h - 1, -1), (0, w)], |(r, c)| {
+        bad = {
+          Lib.offset(h, w, r, c)
+          None
+        } escape { InvalidCell(row:, col:) -> Some((row, col)) }
+        assert bad == Some((r, c))
       })
     })
   })
