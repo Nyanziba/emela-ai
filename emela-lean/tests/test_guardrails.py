@@ -420,6 +420,17 @@ class Guardrails(unittest.TestCase):
             return emitters.structural(lambda path: source if path == checked.JS
                                         else (extract.EMELA / path).read_text())
 
+        def release_hold(source):
+            return checker.holds(source, (extract.EMELA / checker.JS_RELEASE).read_text(),
+                                 (extract.EMELA / checker.LIR_RELEASE).read_text())
+
+        def release_roots(source):
+            return checker.release_roots((extract.EMELA / checker.IR).read_text(), source)
+
+        def fusion_cache(source):
+            return checker.fusion_cache(source, (extract.EMELA / checker.OPTIMIZER).read_text(),
+                                        (extract.EMELA / checker.FUSION_LIST).read_text())
+
         def byte_cap(source):
             guard = checked.javascript(source, (extract.EMELA / checked.JS_CALL).read_text(), "UInt8", True)
             return ".js, .uint8, .add => " + guard
@@ -435,6 +446,15 @@ class Guardrails(unittest.TestCase):
             ("binding-priority", checker.binding_sites, (extract.EMELA / extract.TYPES).read_text(),
              "if !result.missing.is_empty()", "if result.missing.is_empty()",
              "Checker", "BindingCheck", "whole_iff", "location_iff"),
+            ("fusion-cache", fusion_cache, (extract.EMELA / checker.FUSION_SWEEP).read_text(),
+             "if done.applied > 0 {", "if done.applied == 0 {",
+             "Checker", "PipelineCache", "preserves", "same_trace"),
+            ("release-roots", release_roots, (extract.EMELA / checker.UNMADE).read_text(),
+             "if r.body.may_suspend()", "if !r.body.may_suspend()",
+             "Checker", "ReleaseRoots", "hold_iff", "paired"),
+            ("release-lambda", release_hold, (extract.EMELA / checker.IR).read_text(),
+             "Expr::Lambda { .. } => false,", "Expr::Lambda { .. } => true,",
+             "Checker", "Suspension", "step_iff", "scan_iff"),
             ("float-shortcut", shortcut, runtime, "!floats || typeof", "floats || typeof",
              "Extracted", "Structural", "shortcut_object", "shortcut_leaf"),
             ("midpoint", midpoint, (extract.EMELA / array_file).read_text(),
@@ -473,6 +493,9 @@ class Guardrails(unittest.TestCase):
                 model = model[start:model.index("theorem " + stop)].rstrip()
                 if model.endswith("-/"):
                     model = model[:model.rindex("/--")]
+                if mod == "ReleaseRoots":
+                    uses = (root / "Suspension.lean").read_text()
+                    model = uses[uses.index("namespace Emela.Suspension"):] + "\n" + model
                 if mod == "Bounds":
                     # A witness for the same parsed condition avoids importing
                     # the unmutated generated definitions through Ranges.

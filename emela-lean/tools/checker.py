@@ -18,6 +18,117 @@ ITEMS = "crates/emela-resolve/src/resolve/lower/exprs.rs"
 TYPE_NS = "crates/emela-resolve/src/resolve/lower/types.rs"
 
 
+IR = "crates/emela-core/src/ir.rs"
+JS_RELEASE = "crates/emela-codegen-js/src/emit/effects.rs"
+LIR_RELEASE = "crates/emela-lir/src/from_core/control.rs"
+
+
+def holds(ir, js, lir):
+    """Extract suspension markers and the boundary of a release-body walk."""
+    for src, use in [
+        (js, "let holds = r.body.may_suspend(); if holds {"),
+        (lir, "let hold = release.body.may_suspend();"),
+    ]:
+        require(use in compact(src), "review release hold selection")
+    text = compact(re.sub(r"//[^\n]*", "", ir))
+    rule = only(
+        r"pub fn may_suspend\(&self\) -> bool \{ match self \{ "
+        r"Expr::Lambda \{ \.\. \} => (true|false), "
+        r"Expr::Call \{ suspends: (true|false), \.\. \} => (true|false), "
+        r"Expr::Fiber \{ op, \.\. \} if (!?)op\.suspends\(\) => (true|false), "
+        r"_ => \{ let mut found = (true|false); "
+        r"self\.for_each_child\(&mut \|c\| found = found (\|\||&&) c\.may_suspend\(\)\); found \} \} \}",
+        text, "suspension walk")
+    ops = only(
+        r"pub fn suspends\(self\) -> bool \{ match self \{ "
+        r"FiberOp::Kernel\(KernelOp::Capture \{ suspends, \.\. \}\) => (!?)suspends, "
+        r"op => op (==|!=) FiberOp::Kernel\(KernelOp::Stop\), \} \}", text, "suspending operations")
+    require(rule[6] == "false" and rule[7] == "||", "review child aggregation")
+    negative = "!" if rule[2] == "false" else ""
+    stop = "true" if ops[2] == "==" else "false"
+    return ("inductive HoldSite where\n"
+            "  | lambda | call (flag : Bool) | capture (flag : Bool) | stop | other\n"
+            "  deriving DecidableEq\n\n"
+            "def holdStep (children : Bool) : HoldSite → Bool\n"
+            f"  | .lambda => {rule[1]}\n"
+            f"  | .call flag => if {negative}flag then {rule[3]} else children\n"
+            f"  | .capture flag => if {rule[4]}{ops[1]}flag then {rule[5]} else children\n"
+            f"  | .stop => if {rule[4]}{stop} then {rule[5]} else children\n"
+            f"  | .other => if {rule[4]}(!{stop}) then {rule[5]} else children")
+
+
+UNMADE = "crates/emela-core/src/opt/unmade.rs"
+
+
+def release_roots(ir, unmade):
+    """Extract only the scheduler requests of a With sequence, before graph closure."""
+    code = compact(re.sub(r"//[^\n]*", "", unmade))
+    only(r"fn expr_if\(&mut self, runs: bool, e: &'a Expr\) -> bool \{ "
+         r"if runs \{ return self.expr\(e\); \} "
+         r"if !matches!\(e, Expr::Var\(_\) \| Expr::Lit\(_\)\) && !is_panic\(e\) "
+         r"\{ self.dead.push\(std::ptr::from_ref\(e\)\); \} false \}", code, "conditional walk")
+    flow = only(
+        r"Expr::With \{ binds, body \} => \{ let mut runs = true; for b in binds \{ "
+        r"runs = self.expr_if\(runs, &b.value\) (&&|\|\|) self.has_value\(m.locals\[b.var\].ty\); "
+        r"if let Some\(r\) = &b.release \{ self.expr_if\(runs, &r.body\); "
+        r"if (!?)runs \{ self.scheduled\(\|s\| s.for_release\(\)\); "
+        r"if (!?)r.body.may_suspend\(\) \{ self.scheduled\(\|s\| s.for_hold\(\)\); "
+        r"\} \} \} \} self.expr_if\(runs, body\) \}", code, "scheduler roots in With")
+    entries = []
+    for name, size in (("release", 1), ("hold", 2)):
+        fields = only(rf"pub fn for_{name}\(&self\) -> \[FnId; {size}\] \{{ \[([^]]+)\] \}}",
+                      compact(ir), f"Scheduler::for_{name}")[1].split(", ")
+        require(len(fields) == size and all(x in {"self.release_failed", "self.hold", "self.released"}
+                                             for x in fields), "unknown scheduler entry")
+        entries.append("[" + ", ".join(x[4:] for x in fields) + "]")
+    return ("inductive ReleaseRoot where\n"
+            "  | release_failed | hold | released\n"
+            "  deriving DecidableEq\n\n"
+            "def nextInit (runs ends inhabited : Bool) : Bool :=\n"
+            f"  (runs && ends) {flow[1]} inhabited\n\n"
+            "def releaseRoots (runs suspends : Bool) : List ReleaseRoot :=\n"
+            f"  if {flow[2]}runs then {entries[0]} ++ (if {flow[3]}suspends then {entries[1]} else [])\n"
+            "  else []")
+
+
+OPTIMIZER = "crates/emela-core/src/opt/mod.rs"
+FUSION_SWEEP = "crates/emela-core/src/opt/fusion/mod.rs"
+FUSION_LIST = "crates/emela-core/src/opt/fusion/list.rs"
+
+
+def fusion_cache(sweep, opt, pipeline):
+    """Match the memoized part of the loop, including the cached absence of a pipeline."""
+    def body(src):
+        return compact(re.sub(r"//[^\n]*", "", src))
+
+    loop = only(
+        r"let mut summaries = None; for law in self::laws\(\) \{ "
+        r"if !law.in_sweeps\(\) \|\| !laws.is_enabled\(law.id\) \{ continue; \} "
+        r"if applied >= budget \{ stats.deopt \+= 1; continue; \} "
+        r"let done = match law.stage \{ Stage::Sweep\(body\) => body\(m, core_fns\), "
+        r"Stage::Pipeline\(body\) => \{ match summaries.get_or_insert_with\(\|\| "
+        r"list::pipeline_summaries\(m, core_fns\)\) \{ Some\(summaries\) => "
+        r"body\(m, core_fns, summaries\), None => LawRun::default\(\), \} \} "
+        r"Stage::Monomorphic \| Stage::Reserved => continue, \}; "
+        r"if done.applied (>|==|>=) 0 \{ summaries = None; \} applied \+= done.applied; "
+        r"stats.merge\(done.stats\); super::check_after\(m, done.applied (>|==|>=) 0\); \} applied \}",
+        body(sweep), "pipeline summary lifetime")
+    gate = only(r"fn check_after\(m: &Module, rewrote: bool\) \{ if (!?)rewrote \{ check\(m\); \} \} "
+                r"pub\(crate\) fn check\(m: &Module\) \{ #\[cfg\(debug_assertions\)\] "
+                r"if let Err\(errors\) = crate::ir::verify\(m\)", body(opt), "debug-only IR check")
+    require(".any(|(_, f)| has_pipeline(&f.body, core_fns)) .then(|| effect::of_module(m))"
+            in body(pipeline), "review pipeline summary construction")
+    op = {">": ">", "==": "=", ">=": "≥"}
+    return ("def prepareSummary {α : Type} (needs : Bool) (c : Option (Option α)) (build : Unit → Option α) :=\n"
+            "  match needs, c with\n"
+            "  | true, none => some (build ())\n"
+            "  | _, _ => c\n\n"
+            "def finishSummary {α : Type} (applied : Nat) (c : Option (Option α)) :=\n"
+            f"  if applied {op[loop[1]]} 0 then none else c\n\n"
+            "def checkSummary (applied : Nat) : Bool :=\n"
+            f"  {gate[1]}decide (applied {op[loop[2]]} 0)")
+
+
 def twin_handler(exprs, types):
     """Read both places where resolution can switch from an effect to its built-in handler."""
     exprs = compact(re.sub(r"//[^\n]*", "", exprs))
@@ -226,5 +337,10 @@ def generate(emela=EMELA, spec=SPEC):
     blocks = ["import Emela.IR", "/- Generated by tools/checker.py. -/", "namespace Emela.Checker",
               *patterns((emela / MATCH).read_text(), (spec / "spec/language/06-functions.md").read_text()),
               *features(emela, spec), *predicates(emela), *bindings(emela), annotations(emela),
-              twin_handler((emela / ITEMS).read_text(), (emela / TYPE_NS).read_text()), "end Emela.Checker"]
+              twin_handler((emela / ITEMS).read_text(), (emela / TYPE_NS).read_text()),
+              holds((emela / IR).read_text(), (emela / JS_RELEASE).read_text(), (emela / LIR_RELEASE).read_text()),
+              release_roots((emela / IR).read_text(), (emela / UNMADE).read_text()),
+              fusion_cache((emela / FUSION_SWEEP).read_text(), (emela / OPTIMIZER).read_text(),
+                           (emela / FUSION_LIST).read_text()),
+              "end Emela.Checker"]
     return "\n\n".join(blocks) + "\n"

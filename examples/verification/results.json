@@ -75,6 +75,31 @@
           }
         ]
       }
+    },
+    "emela 0.29.3+4cbafa0": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 9,
+        "native": 9,
+        "wasm": 9
+      },
+      "fresh": true,
+      "counterexamples": {
+        "read_row": [
+          {
+            "target": "js",
+            "input": "read_row 1 2 0 2",
+            "expected": "[0,1]",
+            "actual": "[0]",
+            "before": "Grid.row_range(rows, cols, row)",
+            "after": "Grid.row_range(cols, rows, row)"
+          }
+        ]
+      }
     }
   },
   "theorems": {

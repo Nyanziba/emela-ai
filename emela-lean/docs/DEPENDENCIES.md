@@ -47,6 +47,8 @@ Lean の環境で宣言の型と本体の参照をたどった。次の登録定
 | [rounding](PAIRS.md#rounding) | — | — | 0 |
 | [pipeline](PAIRS.md#pipeline) | [backend-words](PAIRS.md#backend-words) · [constant-folding](PAIRS.md#constant-folding) · [pratt](PAIRS.md#pratt) · [signed](PAIRS.md#signed) | [eliminate](PAIRS.md#eliminate) · [index-expression](PAIRS.md#index-expression) · [intervals](PAIRS.md#intervals) · [text-expression](PAIRS.md#text-expression) | 9 |
 | [constant-folding](PAIRS.md#constant-folding) | [signed](PAIRS.md#signed) · [unsigned](PAIRS.md#unsigned) | [index-expression](PAIRS.md#index-expression) · [pipeline](PAIRS.md#pipeline) | 3 |
+| [release-suspension](PAIRS.md#release-suspension) | — | [release-roots](PAIRS.md#release-roots) | 1 |
+| [release-roots](PAIRS.md#release-roots) | [release-suspension](PAIRS.md#release-suspension) | — | 3 |
 | [unwind](PAIRS.md#unwind) | — | — | 0 |
 | [exit](PAIRS.md#exit) | — | [main](PAIRS.md#main) | 2 |
 | [main](PAIRS.md#main) | [exit](PAIRS.md#exit) | — | 2 |
@@ -54,6 +56,7 @@ Lean の環境で宣言の型と本体の参照をたどった。次の登録定
 | [intervals](PAIRS.md#intervals) | [interval-corners](PAIRS.md#interval-corners) · [pipeline](PAIRS.md#pipeline) · [signed](PAIRS.md#signed) | [eliminate](PAIRS.md#eliminate) · [index-expression](PAIRS.md#index-expression) · [iterations](PAIRS.md#iterations) | 14 |
 | [iterations](PAIRS.md#iterations) | [eliminate](PAIRS.md#eliminate) · [interval-corners](PAIRS.md#interval-corners) · [intervals](PAIRS.md#intervals) | — | 11 |
 | [array-fusion](PAIRS.md#array-fusion) | [array-update](PAIRS.md#array-update) | [eliminate](PAIRS.md#eliminate) | 1 |
+| [pipeline-cache](PAIRS.md#pipeline-cache) | — | — | 3 |
 | [eliminate](PAIRS.md#eliminate) | [array-bounds](PAIRS.md#array-bounds) · [array-fusion](PAIRS.md#array-fusion) · [intervals](PAIRS.md#intervals) · [pipeline](PAIRS.md#pipeline) · [signed](PAIRS.md#signed) | [index-expression](PAIRS.md#index-expression) · [iterations](PAIRS.md#iterations) | 14 |
 | [index-expression](PAIRS.md#index-expression) | [constant-folding](PAIRS.md#constant-folding) · [eliminate](PAIRS.md#eliminate) · [intervals](PAIRS.md#intervals) · [literals](PAIRS.md#literals) · [numerals](PAIRS.md#numerals) · [pipeline](PAIRS.md#pipeline) · [pratt](PAIRS.md#pratt) · [signed](PAIRS.md#signed) | [text-expression](PAIRS.md#text-expression) | 23 |
 | [text-expression](PAIRS.md#text-expression) | [index-expression](PAIRS.md#index-expression) · [pipeline](PAIRS.md#pipeline) · [signed](PAIRS.md#signed) · [source](PAIRS.md#source) | — | 26 |

@@ -1,8 +1,8 @@
 {
   "inputs": {
-    "Emela.lean": "a39d60e86ef5975cdd39af01459ccd643ac4dbc4c3ba8bc8c1e66cc9d2bf6483",
+    "Emela.lean": "de90a7d941813a217d990594dac4c19b1c5e299f5b8bc1eeb1817b3d437136f1",
     "Audit.lean": "78697ed39f32dad8f2c76ad2590275117b1825e09c3760085d1786af267ab758",
-    "docs/catalog.json": "8ffb7945eb21898d2aeff4917dec00aac4b1572558df92ae2542c08644461c5d",
+    "docs/catalog.json": "ee25dd3123c8093665489d228bccf989fb70d4eaa13ead02735f16919e216930",
     "Emela/Arithmetic.lean": "3439c72ce9cf7420a514e3fe4ea0bdcb5c38bec63197bd9254dc79ec49e6cf8e",
     "Emela/Arrays.lean": "ecd02ba9a3b2b907ccbbddc31b1c3a9315b72090ef08228888c1bdfd201d5a31",
     "Emela/Backend.lean": "bf60fdae06bfd5db9d7d26740e982e6900c49ffa10aa8a87943965c173886851",
@@ -12,7 +12,7 @@
     "Emela/Checked.lean": "bc3de30e1f7110c24a93203211cdf033fa7f1a5db93e8aa326345ba9b5c19924",
     "Emela/CheckedIndex.lean": "8604ac3d1dce4ad2656eaf5969bd534877170efb62d58233dd2f75ae77c12f95",
     "Emela/CheckedRules.lean": "b13c37b195c38598387f0fa99b9df11620bb2051bcfc48a4fa10c2b39d2dc3c0",
-    "Emela/Checker.lean": "4e726327ccea2052c541d7529344e84fbf1f502f81e91c6bdef3adb257d94820",
+    "Emela/Checker.lean": "d3c8222829d3f87c173cae108baa5b9d58f24d1d0ee7123be6ef29231adb418a",
     "Emela/Corners.lean": "57384b7ad040e90826a19342de6f62f7f3d75efeed0def1853885c8ad61326c5",
     "Emela/Counters.lean": "0b72c8777a6497b4fe935893268d6fb1c8938d64a89b3c1cdd08d8594736d147",
     "Emela/DiagnosticCodes.lean": "227df0ba7280d22a0e4c6e3fa2e3f4085dbd5b6f888aa861b5f6bbc5b44d6b86",
@@ -47,6 +47,7 @@
     "Emela/OrderedPredicates.lean": "38cd649688e85b1f3d665216e29ad3e2078346e2fa732c3c179450ba76e33bb8",
     "Emela/Overlay.lean": "dde5c68cb02e93bcdb4296156ad77929907bd80e4ede589c9e895c8d90c007c1",
     "Emela/Pipeline.lean": "590e83ebc595cab664fd2303ed47ac73020bd246b61bed59fa081ce911aa3ab3",
+    "Emela/PipelineCache.lean": "b967050e42fbbc59a505a1a459c1e821e300b881aec3ecc9cde7240433bdc730",
     "Emela/PositionRules.lean": "327adc3feb596bcd322023029d02d1d021bbe6badfd6610077e126e2b93ba151",
     "Emela/Positions.lean": "a72261adeffff023a96a2bef886f27775f0eb1f46fe2459db131a5635103da60",
     "Emela/Pratt.lean": "8f4507d7804d6cc4f6ba20884e9829810bf864a8fa76f1b45d1dd8589dc33d0d",
@@ -54,6 +55,7 @@
     "Emela/Queue.lean": "3196414a9f10c057c9ebf902696848949a53ae0f7123ed9cab33279c8a9a61d1",
     "Emela/RangeRules.lean": "37653c28505a2599bb4cb18b525743f0915122f1f1a97455251e818d80e55d48",
     "Emela/Ranges.lean": "2be66f297517274874d83fafe039660bd95be78b23d65f2d789abbe42579bdb3",
+    "Emela/ReleaseRoots.lean": "cf4a3187087f00166c5b3454fee2adf2ccc22612b78059a4f4486a58f8e7b914",
     "Emela/Rounding.lean": "7b22d12ae447a1d9c6cff390efadb88bb4bd9609ef4728ab9540914292e57017",
     "Emela/Rows.lean": "fa0d53c0a224630ebcf343ddab3d137b0b13f954affff4e8d918069a17b635ef",
     "Emela/Scalars.lean": "8e0d2f90ad82b8004fffd54a31589ae9646cf27f0f8e769967c4f8cf1b04c971",
@@ -68,6 +70,7 @@
     "Emela/StableSort.lean": "2d1cca15071a1368d3ff7d305fb275d3a06292bd637f4adc4800730196098740",
     "Emela/Structural.lean": "21cc9699a7c6a80d332656a578d6b2887ab3fdd52d08ddda0c7c92ffdcdce93b",
     "Emela/Supplies.lean": "2938cc54f7e3c5786a8d84cc18557887dd0f6ef7a94031c52b166dc6b0502dd5",
+    "Emela/Suspension.lean": "0bf67c4ad1f40ef272b6276343db9303af45082d41932b7f581977760ec794d7",
     "Emela/Tail.lean": "51accdd1202bdee9071c498b32a3cd322b4be30f1c58c8bd893a506f70a961c5",
     "Emela/Targets.lean": "77df3a234f09a5776affc2e6cb839c7bf0b1066e49517448ed394d989231aeb9",
     "Emela/TextExpr.lean": "bf74347084cd5bb066d62660a7dca6df825582fd484bcc84e60451af929942f9",
@@ -4116,6 +4119,69 @@
         "Emela.Extracted.rhsIncrement"
       ]
     },
+    "Emela.PipelineCache.hit": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.prepareSummary"
+      ]
+    },
+    "Emela.PipelineCache.no_change": {
+      "uses": [],
+      "reaches": [],
+      "extracted": []
+    },
+    "Emela.PipelineCache.preserves": {
+      "uses": [
+        "Emela.PipelineCache.no_change"
+      ],
+      "reaches": [
+        "Emela.PipelineCache.no_change"
+      ],
+      "extracted": [
+        "Emela.Checker.finishSummary",
+        "Emela.Checker.prepareSummary"
+      ]
+    },
+    "Emela.PipelineCache.read_agrees": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.prepareSummary"
+      ]
+    },
+    "Emela.PipelineCache.same_checks": {
+      "uses": [
+        "Emela.PipelineCache.no_change",
+        "Emela.PipelineCache.same_trace"
+      ],
+      "reaches": [
+        "Emela.PipelineCache.no_change",
+        "Emela.PipelineCache.preserves",
+        "Emela.PipelineCache.read_agrees",
+        "Emela.PipelineCache.same_trace"
+      ],
+      "extracted": [
+        "Emela.Checker.checkSummary",
+        "Emela.Checker.finishSummary",
+        "Emela.Checker.prepareSummary"
+      ]
+    },
+    "Emela.PipelineCache.same_trace": {
+      "uses": [
+        "Emela.PipelineCache.preserves",
+        "Emela.PipelineCache.read_agrees"
+      ],
+      "reaches": [
+        "Emela.PipelineCache.no_change",
+        "Emela.PipelineCache.preserves",
+        "Emela.PipelineCache.read_agrees"
+      ],
+      "extracted": [
+        "Emela.Checker.finishSummary",
+        "Emela.Checker.prepareSummary"
+      ]
+    },
     "Emela.Positions.as_offset": {
       "uses": [],
       "reaches": [],
@@ -5082,6 +5148,97 @@
         "Emela.Extracted.limits",
         "Emela.RangeRules.interval",
         "Emela.RangeRules.restrict"
+      ]
+    },
+    "Emela.ReleaseRoots.failure_iff": {
+      "uses": [
+        "Emela.ReleaseRoots.prefix_only"
+      ],
+      "reaches": [
+        "Emela.ReleaseRoots.prefix_only",
+        "Emela.ReleaseRoots.stopped"
+      ],
+      "extracted": [
+        "Emela.Checker.holdStep",
+        "Emela.Checker.nextInit",
+        "Emela.Checker.releaseRoots"
+      ]
+    },
+    "Emela.ReleaseRoots.held_has_release": {
+      "uses": [
+        "Emela.ReleaseRoots.failure_iff",
+        "Emela.ReleaseRoots.hold_iff"
+      ],
+      "reaches": [
+        "Emela.ReleaseRoots.failure_iff",
+        "Emela.ReleaseRoots.hold_iff",
+        "Emela.ReleaseRoots.prefix_only",
+        "Emela.ReleaseRoots.stopped",
+        "Emela.Suspension.scan_iff",
+        "Emela.Suspension.step_iff"
+      ],
+      "extracted": [
+        "Emela.Checker.holdStep",
+        "Emela.Checker.nextInit",
+        "Emela.Checker.releaseRoots"
+      ]
+    },
+    "Emela.ReleaseRoots.hold_iff": {
+      "uses": [
+        "Emela.ReleaseRoots.prefix_only",
+        "Emela.Suspension.scan_iff"
+      ],
+      "reaches": [
+        "Emela.ReleaseRoots.prefix_only",
+        "Emela.ReleaseRoots.stopped",
+        "Emela.Suspension.scan_iff",
+        "Emela.Suspension.step_iff"
+      ],
+      "extracted": [
+        "Emela.Checker.holdStep",
+        "Emela.Checker.nextInit",
+        "Emela.Checker.releaseRoots"
+      ]
+    },
+    "Emela.ReleaseRoots.paired": {
+      "uses": [
+        "Emela.ReleaseRoots.hold_iff",
+        "Emela.ReleaseRoots.prefix_only",
+        "Emela.Suspension.scan_iff"
+      ],
+      "reaches": [
+        "Emela.ReleaseRoots.hold_iff",
+        "Emela.ReleaseRoots.prefix_only",
+        "Emela.ReleaseRoots.stopped",
+        "Emela.Suspension.scan_iff",
+        "Emela.Suspension.step_iff"
+      ],
+      "extracted": [
+        "Emela.Checker.holdStep",
+        "Emela.Checker.nextInit",
+        "Emela.Checker.releaseRoots"
+      ]
+    },
+    "Emela.ReleaseRoots.prefix_only": {
+      "uses": [
+        "Emela.ReleaseRoots.stopped"
+      ],
+      "reaches": [
+        "Emela.ReleaseRoots.stopped"
+      ],
+      "extracted": [
+        "Emela.Checker.holdStep",
+        "Emela.Checker.nextInit",
+        "Emela.Checker.releaseRoots"
+      ]
+    },
+    "Emela.ReleaseRoots.stopped": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.holdStep",
+        "Emela.Checker.nextInit",
+        "Emela.Checker.releaseRoots"
       ]
     },
     "Emela.Rounding.error_below_gap": {
@@ -6670,6 +6827,56 @@
         "Emela.Extracted.driverParens",
         "Emela.Extracted.packageMinor",
         "Emela.Extracted.specParens"
+      ]
+    },
+    "Emela.Suspension.changes_iff": {
+      "uses": [
+        "Emela.Suspension.context_iff"
+      ],
+      "reaches": [
+        "Emela.Suspension.context_iff",
+        "Emela.Suspension.scan_iff",
+        "Emela.Suspension.step_iff"
+      ],
+      "extracted": [
+        "Emela.Checker.holdStep"
+      ]
+    },
+    "Emela.Suspension.context_iff": {
+      "uses": [
+        "Emela.Suspension.scan_iff"
+      ],
+      "reaches": [
+        "Emela.Suspension.scan_iff",
+        "Emela.Suspension.step_iff"
+      ],
+      "extracted": [
+        "Emela.Checker.holdStep"
+      ]
+    },
+    "Emela.Suspension.lambda_opaque": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.holdStep"
+      ]
+    },
+    "Emela.Suspension.scan_iff": {
+      "uses": [
+        "Emela.Suspension.step_iff"
+      ],
+      "reaches": [
+        "Emela.Suspension.step_iff"
+      ],
+      "extracted": [
+        "Emela.Checker.holdStep"
+      ]
+    },
+    "Emela.Suspension.step_iff": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.holdStep"
       ]
     },
     "Emela.Tail.accumulate": {
@@ -8304,6 +8511,30 @@
       "path": "Emela/Checker.lean",
       "line": 66
     },
+    "Emela.Checker.holdStep": {
+      "path": "Emela/Checker.lean",
+      "line": 75
+    },
+    "Emela.Checker.nextInit": {
+      "path": "Emela/Checker.lean",
+      "line": 86
+    },
+    "Emela.Checker.releaseRoots": {
+      "path": "Emela/Checker.lean",
+      "line": 89
+    },
+    "Emela.Checker.prepareSummary": {
+      "path": "Emela/Checker.lean",
+      "line": 93
+    },
+    "Emela.Checker.finishSummary": {
+      "path": "Emela/Checker.lean",
+      "line": 98
+    },
+    "Emela.Checker.checkSummary": {
+      "path": "Emela/Checker.lean",
+      "line": 101
+    },
     "Emela.DigitRules.digitClass": {
       "path": "Emela/DigitRules.lean",
       "line": 11
@@ -8969,6 +9200,30 @@
         "pipeline"
       ]
     },
+    "release-suspension": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.holdStep"
+      ],
+      "usedBy": [
+        "release-roots"
+      ]
+    },
+    "release-roots": {
+      "uses": [
+        "release-suspension"
+      ],
+      "reaches": [
+        "release-suspension"
+      ],
+      "extracted": [
+        "Emela.Checker.holdStep",
+        "Emela.Checker.nextInit",
+        "Emela.Checker.releaseRoots"
+      ],
+      "usedBy": []
+    },
     "unwind": {
       "uses": [],
       "reaches": [],
@@ -9082,6 +9337,16 @@
       "usedBy": [
         "eliminate"
       ]
+    },
+    "pipeline-cache": {
+      "uses": [],
+      "reaches": [],
+      "extracted": [
+        "Emela.Checker.checkSummary",
+        "Emela.Checker.finishSummary",
+        "Emela.Checker.prepareSummary"
+      ],
+      "usedBy": []
     },
     "eliminate": {
       "uses": [

@@ -309,6 +309,89 @@ class Review(unittest.TestCase):
         self.args = SimpleNamespace(answers=[], measure=False, port=11434)
         self.info = {"mirror": {"different": []}, "sources": HEADS}
 
+    def test_saved_review_rechecks_original_pair_after_main_moves(self):
+        baseline = catalog.read_json(checks.LEAN / "sources.json")
+        impact = {
+            "changed": {"sections": ["lex.continuation"], "implementation": [], "other": []},
+            "direct": {"layout": {"sections": ["lex.continuation"], "files": []}},
+            "dependent": {},
+            "removed_sections": [],
+            "removed_files": [],
+            "unpaired_changed_sections": [],
+            "unpaired_changed_sources": [],
+            "unpaired_sections": [],
+            "unpaired_sources": [],
+        }
+
+        def read(**heads):
+            self.assertEqual(heads, HEADS)
+            return dict(self.info, paths={"emela": "/private/path"}, impact=impact, base=baseline)
+
+        with (
+            TemporaryDirectory() as tmp,
+            patch.object(upstream, "CACHE", Path(tmp)),
+            patch.object(upstream, "discover", return_value=(HEADS, stable())) as discover,
+            patch.object(upstream, "inspect_sources", side_effect=read),
+            patch.object(checks, "records", return_value=[]),
+            patch.object(checks, "prepare") as prepare,
+            contextlib.redirect_stdout(StringIO()) as output,
+            contextlib.redirect_stderr(StringIO()) as errors,
+        ):
+            with patch.object(sys, "argv", ["update", "--json"]):
+                self.assertEqual(upstream.main(), 0)
+            selected = Path(tmp) / "selected.json"
+            saved = json.loads(output.getvalue())
+            self.assertNotIn("/private/path", output.getvalue())
+            self.assertEqual(len(saved["review_sha256"]), 64)
+            full = Path(tmp) / "review.json"
+            self.assertEqual(upstream.read_review(full)["review_sha256"], saved["review_sha256"])
+            original = catalog.read_json(full)
+            original["impact"]["direct"]["layout"]["files"].append("changed.rs")
+            catalog.write_json(full, original)
+            with self.assertRaisesRegex(ValueError, "contents changed"):
+                upstream.read_review(full)
+            current = {**stable(), "v0.30.0": {"tag": "v0.30.0", "emela": C}}
+            discover.return_value = (dict(HEADS, emela=C), current)
+            args = ["update", "--prepare", "--from-review", str(selected)]
+            with patch.object(sys, "argv", args):
+                catalog.write_json(selected, saved)
+                self.assertEqual(upstream.main(), 0)
+                self.assertIn("main moved", errors.getvalue())
+                prepare.assert_called_once_with(
+                    dict(self.info, impact=impact, base=baseline),
+                    current["v0.30.0"],
+                    saved["observed_utc"],
+                )
+                prepare.reset_mock()
+                for key, changed in [
+                    ("base", HEADS),
+                    ("main", dict(HEADS, spec="not-a-sha")),
+                    ("observed_utc", "unknown"),
+                    ("review_sha256", "0" * 64),
+                    ("direct", []),
+                ]:
+                    with self.subTest(key=key):
+                        catalog.write_json(selected, {**saved, key: changed})
+                        with self.assertRaises(ValueError):
+                            upstream.main()
+                catalog.write_json(selected, saved)
+                # A changed justification for the same group is invisible in the compact lists.
+                impact["direct"]["layout"]["files"].append("new.rs")
+                with self.assertRaisesRegex(ValueError, "recomputed diff"):
+                    upstream.main()
+                prepare.assert_not_called()
+
+    def test_saved_review_requires_explicit_prepare(self):
+        with (
+            patch.object(upstream, "discover") as discover,
+            patch.object(sys, "argv", ["update", "--from-review", "selected.json"]),
+            contextlib.redirect_stderr(StringIO()),
+            self.assertRaises(SystemExit) as exit_code,
+        ):
+            upstream.main()
+        self.assertEqual(exit_code.exception.code, 2)
+        discover.assert_not_called()
+
     def test_scan_does_not_build_or_modify_pins(self):
         with (
             TemporaryDirectory() as tmp,

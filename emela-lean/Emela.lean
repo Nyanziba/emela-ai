@@ -42,6 +42,7 @@ import Emela.Numerals
 import Emela.OrderedPredicates
 import Emela.Overlay
 import Emela.Pipeline
+import Emela.PipelineCache
 import Emela.PositionRules
 import Emela.Positions
 import Emela.Pratt
@@ -49,6 +50,7 @@ import Emela.PublicSignature
 import Emela.Queue
 import Emela.RangeRules
 import Emela.Ranges
+import Emela.ReleaseRoots
 import Emela.Rounding
 import Emela.Rows
 import Emela.Scalars
@@ -63,6 +65,7 @@ import Emela.SourceRules
 import Emela.StableSort
 import Emela.Structural
 import Emela.Supplies
+import Emela.Suspension
 import Emela.Tail
 import Emela.Targets
 import Emela.TextExpr

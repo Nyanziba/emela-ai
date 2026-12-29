@@ -249,6 +249,89 @@
           }
         ]
       }
+    },
+    "emela 0.29.3+4cbafa0": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 5,
+        "native": 5,
+        "wasm": 5
+      },
+      "fresh": true,
+      "counterexamples": {
+        "size": [
+          {
+            "target": "js",
+            "input": "size 1 2147483647",
+            "expected": "2147483647",
+            "actual": "InvalidShape 1 2147483647",
+            "before": "total > Int64.from_int",
+            "after": "total >= Int64.from_int"
+          }
+        ],
+        "offset": [
+          {
+            "target": "js",
+            "input": "offset 1 0 0 0",
+            "expected": "InvalidCell 0 0",
+            "actual": "0",
+            "before": "col >= cols",
+            "after": "col > cols"
+          }
+        ],
+        "position": [
+          {
+            "target": "js",
+            "input": "position 1 2 1",
+            "expected": "[0,1]",
+            "actual": "[1,0]",
+            "before": "index / cols, index % cols",
+            "after": "index % cols, index / cols"
+          }
+        ],
+        "row_range": [
+          {
+            "target": "js",
+            "input": "row_range 1 0 0",
+            "expected": "[0,0]",
+            "actual": "[0,-1]",
+            "before": "start + cols",
+            "after": "start + cols - 1"
+          }
+        ],
+        "transpose_index": [
+          {
+            "target": "js",
+            "input": "transpose_index 1 2 1",
+            "expected": "1",
+            "actual": "2",
+            "before": "col * rows + row",
+            "after": "col * cols + row"
+          }
+        ],
+        "get": [
+          {
+            "target": "js",
+            "input": "get 1 0 0 -1 -1",
+            "expected": "WrongLength 0 1",
+            "actual": "InvalidCell -1 -1",
+            "before": "actual != expected",
+            "after": "actual < expected"
+          },
+          {
+            "target": "js",
+            "input": "get 4 2 2 0 1",
+            "expected": "51",
+            "actual": "52",
+            "before": "index = checked_offset(rows, cols, row, col)",
+            "after": "index = checked_offset(rows, cols, col, row)"
+          }
+        ]
+      }
     }
   },
   "theorems": {

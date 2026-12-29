@@ -25,6 +25,17 @@ Python 3.11 以降、Git、GitHub への接続を使います。公開された 
 
 両方の先端が固定版と一致すれば、そのまま終了します。変更があれば Git の現在のコミットから別の作業場所を作り、場所を表示します。先端のコミット、ライブラリの参照仕様、前回の比較元をそこで更新し、規則の抽出と対応表の作成を試します。ここから Lean 4.37.0 と Lake が必要です。未コミットの作業は元の場所に残ります。比較の基準になる対応表自体に未コミットの変更があれば、先にその表の内容を確定してください。
 
+調査と候補作成の間に公式の `main` が進むことがあります。調査時点の組を後で使うには、短い JSON を別名で保存します。
+
+```sh
+mkdir -p target
+./update --json > target/selected-main.json
+# 差分を確認してから実行
+./update --prepare --from-review target/selected-main.json
+```
+
+`--from-review` には調査で作った `target/upstream/review.json` のコピーも使えます。保存した日時と両方のコミットを使い、比較元と差分の詳細を再確認します。先端が動いても、選んだ組でだけ候補を作ります。正式版の一覧は再取得します。比較元、影響する証明やその理由、同梱仕様との一致に問題があれば、作業場所を作る前に止まります。ハッシュは意図しない変更の検出用です。自身で取得した調査結果を使ってください。候補を見直したあとは `./update --verify pinned` で検証します。
+
 候補の `REVIEW.md` を読み、表示された作業場所で `git switch -c` に新しいブランチ名を指定します。失敗した候補も残ります。原文が変わった引用や移動先が複数ある引用は `emela-lean/docs/FINDINGS.md` で見直します。抽出器が新しいコードに対応していなければ、そこで修正して `./emela-lean/check --render` を再実行します。
 
 レビューする変更には次の関係を残します。
@@ -38,6 +49,12 @@ Python 3.11 以降、Git、GitHub への接続を使います。公開された 
 | AI の出力 | [課題](../bench/updates/tasks.json) で参考解答、モデルに渡す例、採点用の追加例を分ける。型が同じでも間違う組には、複数の候補を区別する入力を加える |
 
 `./update` が担当するのは差分の抽出、検証と記録です。新しい命題が仕様の意図を捉えているか、API や評価課題をどう増やすかは、変更ごとにレビューします。
+
+### 検証中に main が進んだ例
+
+Emela `4cbafa0` を検証中に、[仕様 `6242b6c`](https://github.com/emela-lang/spec/tree/6242b6cafc397cc1192b4ceb1358adcc04acf474) と [Emela `85a1898`](https://github.com/emela-lang/emela/tree/85a1898f2164b74ef728de9f913a87dc31f4afbf) を別に調べました。仕様 29 節、実装・テスト等 112 ファイルに変更があり、直接関わる証明は 45 組、依存を通じて関わる証明はさらに 8 組でした。
+
+同梱仕様 31 ファイルは一致しましたが、候補で `./emela-lean/check --render` を実行すると `continuation` で止まりました。[以前の `postfix_match_follows`](https://github.com/emela-lang/emela/blob/4cbafa0e896970a7aa1e94787584645f00a56a8e/crates/emela-syntax/src/lexer/continuation.rs#L86) は改行の次から走査します。[新しい `starts_postfix_match`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer/continuation.rs#L99) は呼び出し側が見つけた位置から始まるスライスを受け取ります。目印の名前を直すだけでは、空行やコメントを挟んでも正しい位置を再利用するか確認できません。候補の検査が終わるまで、`4cbafa0` の結果をこの版に流用しません。
 
 ## 3　正式版と確認した main を検証する
 
@@ -67,13 +84,18 @@ EMELA="$PWD/emela-lean/.sources/emela/target/debug/emela" \
   ./tools/run tests/compare_selection.py
 ```
 
-下の例は `8021dc2` で生成した結果と、手元の `0.29.2+aa404b0` での試走を正式版に適用したときのものです。小さいモデルは追加測定です。これから測る場合は `--output` に未使用の名前を指定してください。公開済みの回答を再採点するだけなら、最後のコマンドだけを使えます。
+小さいモデルでも追加で測るときは、検証したコンパイラを指定します。新しいログには `bench/updates/` の下に未使用の名前を付けてください。同じ条件で中断した測定を続けるときだけ、同じ名前で `--resume` を付けます。
 
 ```sh
 EMELA="$PWD/emela-lean/.sources/emela/target/debug/emela" \
   ./evaluate --run --suite updates --typed --concise --attempts 1 --seed 42 \
   --modes plan example-plan --model qwen2.5-coder:0.5b \
-  --output bench/updates/main-8021dc2e73d1-small.json --resume
+  --output bench/updates/new-small.json
+```
+
+既存の回答を再採点する場合は、次のコマンドだけを使います。例では `8021dc2` で生成した回答と、配布版 `0.29.2+aa404b0` での試走を正式版に適用します。固定した開発版で再採点する場合は `v0.29.3` を `pinned` に置き換えます。
+
+```sh
 ./update --verify v0.29.3 \
   --answers bench/updates/main-8021dc2e73d1.json \
   --answers bench/updates/main-8021dc2e73d1-typed.json \

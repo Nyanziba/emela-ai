@@ -316,6 +316,12 @@ Emela.Pipeline.optimized_target
 Emela.Pipeline.spec_table
 Emela.Pipeline.target_correct
 Emela.Pipeline.to_syntax
+Emela.PipelineCache.hit
+Emela.PipelineCache.no_change
+Emela.PipelineCache.preserves
+Emela.PipelineCache.read_agrees
+Emela.PipelineCache.same_checks
+Emela.PipelineCache.same_trace
 Emela.Positions.as_offset
 Emela.Positions.bounds
 Emela.Positions.bytes_cons
@@ -384,6 +390,12 @@ Emela.Ranges.restricted
 Emela.Ranges.swap_spec
 Emela.Ranges.transfer_sound
 Emela.Ranges.wrapped
+Emela.ReleaseRoots.failure_iff
+Emela.ReleaseRoots.held_has_release
+Emela.ReleaseRoots.hold_iff
+Emela.ReleaseRoots.paired
+Emela.ReleaseRoots.prefix_only
+Emela.ReleaseRoots.stopped
 Emela.Rounding.error_below_gap
 Emela.Rounding.exact_is_close
 Emela.Rounding.signed_truncation
@@ -500,6 +512,11 @@ Emela.Supplies.insert_empty
 Emela.Supplies.no_parens_iff
 Emela.Supplies.process_at_next_version
 Emela.Supplies.process_at_package_version
+Emela.Suspension.changes_iff
+Emela.Suspension.context_iff
+Emela.Suspension.lambda_opaque
+Emela.Suspension.scan_iff
+Emela.Suspension.step_iff
 Emela.Tail.accumulate
 Emela.Tail.all_tail_calls_replaced
 Emela.Tail.body_correct

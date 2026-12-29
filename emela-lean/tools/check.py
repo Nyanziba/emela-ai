@@ -119,6 +119,8 @@ def main():
         compiler = sources.build()
         sources.official_index(compiler)
         targets.verify()
+        import core_checks
+        core_checks.verify()
         import source_checks
         source_checks.verify()
         import position_checks

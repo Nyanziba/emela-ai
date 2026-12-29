@@ -57,7 +57,7 @@ cd emela-lean
 
 `--replay` は保存済みの証明を読み、`--proofs-only` はソースからビルドする。どちらも固定版のツールチェーンが必要。配布後にソースを編集して検査する場合は `./check` を使う。別の `--export` で証明を上書きした場合も、配布版の記録を作り直すには改めて `--bundle` を実行する。
 
-**合格の意味**　登録した定理が Lean で成立し、選んだコマンドの照合が通ったことを表す。既知の反例を再現する定理も検査に含める。`--full` はその挙動を回帰テストとして確認する。依存先重複の `E2308`、定数を含む束縛の `E3108` とその位置、非公開の未網羅例、[共有がある値と NaN の自己比較](docs/PAIRS.md#shared-self)、[escape の末尾呼出し](docs/PAIRS.md#escape-tail)、[W3003 と自動修正](docs/PAIRS.md#public-signature)、Map・Set の短絡評価、型照合の失敗後に残る整数制約、二分探索の長さの制約、`UInt8` の全256値を列挙しても `E3102` が出る例、`unsigned-int`、ガード、丸括弧の移行時期の差を確認した。公式索引の実行時は原文で `E4108` が出た場合に限り、一時コピーの `with Process` に `()` を補う。[詳細と再現条件](docs/FINDINGS.md)を参照。
+**合格の意味**　登録した定理が Lean で成立し、選んだコマンドの照合が通ったことを表す。既知の反例を再現する定理も検査に含める。`--full` はその挙動を回帰テストとして確認する。依存先重複の `E2308`、定数を含む束縛の `E3108` とその位置、非公開の未網羅例、[共有がある値と NaN の自己比較](docs/PAIRS.md#shared-self)、[escape の末尾呼出し](docs/PAIRS.md#escape-tail)、[W3003 と自動修正](docs/PAIRS.md#public-signature)、[解放中の一時停止](docs/PAIRS.md#release-suspension) と [スケジューラ関数の選択](docs/PAIRS.md#release-roots)、[効果解析の再利用](docs/PAIRS.md#pipeline-cache)、Map・Set の短絡評価、型照合の失敗後に残る整数制約、二分探索の長さの制約、`UInt8` の全256値を列挙しても `E3102` が出る例、`unsigned-int`、ガード、丸括弧の移行時期の差を確認した。公式索引の実行時は原文で `E4108` が出た場合に限り、一時コピーの `with Process` に `()` を補う。[詳細と再現条件](docs/FINDINGS.md)を参照。
 
 ## 証明をどう読むか
 

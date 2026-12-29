@@ -2,7 +2,7 @@
 
 [証明一覧](PAIRS.md) · [コンパイラ](COMPILER.md)
 
-公式索引 294 件。履歴・廃止 30 件、未決事項 3 件、参考見出し 1 件を分けた。残る 260 件のうち 86 件に部分的な対応があり、174 件にはまだ対応がない。節内に混在する参考段落や実装依存の選択は個別に読む必要がある。
+公式索引 294 件。履歴・廃止 30 件、未決事項 3 件、参考見出し 1 件を分けた。残る 260 件のうち 88 件に部分的な対応があり、172 件にはまだ対応がない。節内に混在する参考段落や実装依存の選択は個別に読む必要がある。
 
 親節への自動的な繰り上げはしない。本文中の要件のうち、証明した部分はリンク先の主張と前提に限る。
 
@@ -208,7 +208,7 @@
 | [`[task.group]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/11-concurrency.md#L20) | 11.2 Tasks | 未着手 |
 | [`[task.background]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/11-concurrency.md#L91) | 11.3 Task.Background | 未着手 |
 | [`[task.combinators]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/11-concurrency.md#L124) | 11.4 Combinators | 未着手 |
-| [`[task.interrupt]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/11-concurrency.md#L164) | 11.5 Interruption | 未着手 |
+| [`[task.interrupt]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/11-concurrency.md#L164) | 11.5 Interruption | [release-roots](PAIRS.md#release-roots) · [release-suspension](PAIRS.md#release-suspension) |
 | [`[task.cause]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/11-concurrency.md#L172) | 11.6 Causes of failure | 未着手 |
 | [`[task.parallel]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/11-concurrency.md#L218) | 11.7 Parallelism | 未着手 |
 | [`[task.semaphore]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/11-concurrency.md#L222) | 11.8 Semaphore | [semaphore](PAIRS.md#semaphore) |
@@ -244,11 +244,11 @@
 | 節 | 見出し | 対応 |
 |---|---|---|
 | [`[dyn]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/14-dynamics.md#L1) | 14. Dynamic semantics | 未着手 |
-| [`[dyn.order]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/14-dynamics.md#L5) | 14.1 Evaluation order | [array-fusion](PAIRS.md#array-fusion) · [bool-lowering](PAIRS.md#bool-lowering) · [constant-folding](PAIRS.md#constant-folding) · [eliminate](PAIRS.md#eliminate) · [escape-tail](PAIRS.md#escape-tail) · [index-expression](PAIRS.md#index-expression) · [intervals](PAIRS.md#intervals) · [ordered-predicates](PAIRS.md#ordered-predicates) · [pipeline](PAIRS.md#pipeline) · [tail](PAIRS.md#tail) · [text-expression](PAIRS.md#text-expression) |
-| [`[dyn.with]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/14-dynamics.md#L14) | 14.2 Running a with | [unwind](PAIRS.md#unwind) |
+| [`[dyn.order]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/14-dynamics.md#L5) | 14.1 Evaluation order | [array-fusion](PAIRS.md#array-fusion) · [bool-lowering](PAIRS.md#bool-lowering) · [constant-folding](PAIRS.md#constant-folding) · [eliminate](PAIRS.md#eliminate) · [escape-tail](PAIRS.md#escape-tail) · [index-expression](PAIRS.md#index-expression) · [intervals](PAIRS.md#intervals) · [ordered-predicates](PAIRS.md#ordered-predicates) · [pipeline](PAIRS.md#pipeline) · [pipeline-cache](PAIRS.md#pipeline-cache) · [tail](PAIRS.md#tail) · [text-expression](PAIRS.md#text-expression) |
+| [`[dyn.with]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/14-dynamics.md#L14) | 14.2 Running a with | [release-roots](PAIRS.md#release-roots) · [release-suspension](PAIRS.md#release-suspension) · [unwind](PAIRS.md#unwind) |
 | [`[dyn.error]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/14-dynamics.md#L32) | 14.3 Error propagation | [exit](PAIRS.md#exit) · [main](PAIRS.md#main) |
 | [`[dyn.defect]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/14-dynamics.md#L41) | 14.4 Defect propagation | [eliminate](PAIRS.md#eliminate) · [index-expression](PAIRS.md#index-expression) · [text-expression](PAIRS.md#text-expression) · [unwind](PAIRS.md#unwind) |
-| [`[dyn.suspend]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/14-dynamics.md#L56) | 14.5 Suspension and exhaustion | 未着手 |
+| [`[dyn.suspend]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/14-dynamics.md#L56) | 14.5 Suspension and exhaustion | [release-roots](PAIRS.md#release-roots) · [release-suspension](PAIRS.md#release-suspension) |
 | [`[dyn.memory]`](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/14-dynamics.md#L66) | 14.6 Values and memory | [array-update](PAIRS.md#array-update) |
 
 ## spec/library/15-stdlib.md

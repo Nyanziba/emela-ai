@@ -1,6 +1,6 @@
 {
   "sources": {
-    "emela": "8021dc2e73d1571a3f1e9e7fec500640ec75d68b",
+    "emela": "4cbafa0e896970a7aa1e94787584645f00a56a8e",
     "spec": "b82d32ae9b8b0d1da0820c9608b48553a1b50e10"
   },
   "pairs": [
@@ -1768,6 +1768,93 @@
       ]
     },
     {
+      "id": "release-suspension",
+      "kind": "抽出＋モデル",
+      "goal": "解放処理の一時停止の印を拾う条件と、部分式を差し替えたときに判定が変わる条件",
+      "sections": [
+        "task.interrupt",
+        "dyn.with",
+        "dyn.suspend"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-core/src/ir.rs",
+          "line": 1567,
+          "anchor": "pub fn may_suspend("
+        },
+        {
+          "path": "crates/emela-core/src/ir.rs",
+          "line": 1809,
+          "anchor": "pub fn suspends(self) -> bool"
+        },
+        {
+          "path": "crates/emela-codegen-js/src/emit/effects.rs",
+          "line": 249,
+          "anchor": "let holds = r.body.may_suspend();"
+        },
+        {
+          "path": "crates/emela-lir/src/from_core/control.rs",
+          "line": 35,
+          "anchor": "let hold = release.body.may_suspend();"
+        }
+      ],
+      "theorems": [
+        "Emela.Suspension.step_iff",
+        "Emela.Suspension.scan_iff",
+        "Emela.Suspension.context_iff",
+        "Emela.Suspension.changes_iff",
+        "Emela.Suspension.lambda_opaque"
+      ],
+      "scope": "呼出しの印と Core が列挙した有限の子の列を前提とする。未実行の分岐にも印があり得る。型付け、全構文の子の列挙、スケジューラによる割り込みの抑制は扱わない。",
+      "checks": [
+        "suspension"
+      ]
+    },
+    {
+      "id": "release-roots",
+      "kind": "抽出＋モデル",
+      "goal": "解放処理に由来するスケジューラ関数の選択と、初期化が止まる位置",
+      "sections": [
+        "dyn.with",
+        "dyn.suspend",
+        "task.interrupt"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-core/src/opt/unmade.rs",
+          "line": 416,
+          "anchor": "fn expr_if("
+        },
+        {
+          "path": "crates/emela-core/src/opt/unmade.rs",
+          "line": 576,
+          "anchor": "if r.body.may_suspend()"
+        },
+        {
+          "path": "crates/emela-core/src/ir.rs",
+          "line": 1782,
+          "anchor": "pub fn for_release("
+        },
+        {
+          "path": "crates/emela-core/src/ir.rs",
+          "line": 1787,
+          "anchor": "pub fn for_hold("
+        }
+      ],
+      "theorems": [
+        "Emela.ReleaseRoots.stopped",
+        "Emela.ReleaseRoots.prefix_only",
+        "Emela.ReleaseRoots.failure_iff",
+        "Emela.ReleaseRoots.hold_iff",
+        "Emela.ReleaseRoots.paired",
+        "Emela.ReleaseRoots.held_has_release"
+      ],
+      "scope": "単一の With で初期化の終了と値の有無を入力とし、解放位置での直接の要求を扱う。他の呼出しや再帰的な到達可能性、最適化全体の意味保存は含まない。",
+      "checks": [
+        "unmade"
+      ]
+    },
+    {
       "id": "unwind",
       "kind": "モデル",
       "goal": "初期化済みのハンドラだけを逆順に解放し、最初の欠陥を保つ",
@@ -2102,6 +2189,48 @@
       ]
     },
     {
+      "id": "pipeline-cache",
+      "kind": "抽出＋モデル",
+      "goal": "融合の各段階で効果解析を再利用しても、再計算した場合と同じ変換列と検査結果になる条件",
+      "sections": [
+        "dyn.order"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-core/src/opt/fusion/mod.rs",
+          "line": 290,
+          "anchor": "pub fn run_with_budget("
+        },
+        {
+          "path": "crates/emela-core/src/opt/fusion/list.rs",
+          "line": 827,
+          "anchor": "pub(super) fn pipeline_summaries("
+        },
+        {
+          "path": "crates/emela-core/src/opt/fusion/law.rs",
+          "line": 48,
+          "anchor": "Pipeline(PipelineFn),"
+        },
+        {
+          "path": "crates/emela-core/src/opt/mod.rs",
+          "line": 883,
+          "anchor": "fn check_after("
+        }
+      ],
+      "theorems": [
+        "Emela.PipelineCache.no_change",
+        "Emela.PipelineCache.hit",
+        "Emela.PipelineCache.read_agrees",
+        "Emela.PipelineCache.preserves",
+        "Emela.PipelineCache.same_trace",
+        "Emela.PipelineCache.same_checks"
+      ],
+      "scope": "評価順を守るために参照する効果解析の扱い。適用数がゼロならモジュールは不変と仮定。予算と有効な規則で絞った後を扱い、解析や個別の融合が正しいかは扱わない。",
+      "checks": [
+        "fusion"
+      ]
+    },
+    {
       "id": "eliminate",
       "kind": "抽出＋モデル",
       "goal": "条件が成立するときだけ配列の範囲検査を省き、効果と失敗を保つ",
@@ -2139,7 +2268,7 @@
         },
         {
           "path": "crates/emela-core/src/opt/mod.rs",
-          "line": 377,
+          "line": 379,
           "anchor": "impl Default for Rules"
         }
       ],
@@ -5255,6 +5384,30 @@
       "path": "Emela/Pipeline.lean",
       "line": 119
     },
+    "Emela.PipelineCache.no_change": {
+      "path": "Emela/PipelineCache.lean",
+      "line": 23
+    },
+    "Emela.PipelineCache.hit": {
+      "path": "Emela/PipelineCache.lean",
+      "line": 41
+    },
+    "Emela.PipelineCache.read_agrees": {
+      "path": "Emela/PipelineCache.lean",
+      "line": 45
+    },
+    "Emela.PipelineCache.preserves": {
+      "path": "Emela/PipelineCache.lean",
+      "line": 50
+    },
+    "Emela.PipelineCache.same_trace": {
+      "path": "Emela/PipelineCache.lean",
+      "line": 74
+    },
+    "Emela.PipelineCache.same_checks": {
+      "path": "Emela/PipelineCache.lean",
+      "line": 83
+    },
     "Emela.Positions.measure": {
       "path": "Emela/Positions.lean",
       "line": 17
@@ -5526,6 +5679,30 @@
     "Emela.Ranges.optimized_sound": {
       "path": "Emela/Ranges.lean",
       "line": 135
+    },
+    "Emela.ReleaseRoots.stopped": {
+      "path": "Emela/ReleaseRoots.lean",
+      "line": 24
+    },
+    "Emela.ReleaseRoots.prefix_only": {
+      "path": "Emela/ReleaseRoots.lean",
+      "line": 30
+    },
+    "Emela.ReleaseRoots.failure_iff": {
+      "path": "Emela/ReleaseRoots.lean",
+      "line": 39
+    },
+    "Emela.ReleaseRoots.hold_iff": {
+      "path": "Emela/ReleaseRoots.lean",
+      "line": 44
+    },
+    "Emela.ReleaseRoots.paired": {
+      "path": "Emela/ReleaseRoots.lean",
+      "line": 51
+    },
+    "Emela.ReleaseRoots.held_has_release": {
+      "path": "Emela/ReleaseRoots.lean",
+      "line": 58
     },
     "Emela.Rounding.error_below_gap": {
       "path": "Emela/Rounding.lean",
@@ -5990,6 +6167,26 @@
     "Emela.Supplies.process_at_next_version": {
       "path": "Emela/Supplies.lean",
       "line": 56
+    },
+    "Emela.Suspension.step_iff": {
+      "path": "Emela/Suspension.lean",
+      "line": 28
+    },
+    "Emela.Suspension.scan_iff": {
+      "path": "Emela/Suspension.lean",
+      "line": 34
+    },
+    "Emela.Suspension.context_iff": {
+      "path": "Emela/Suspension.lean",
+      "line": 57
+    },
+    "Emela.Suspension.changes_iff": {
+      "path": "Emela/Suspension.lean",
+      "line": 68
+    },
+    "Emela.Suspension.lambda_opaque": {
+      "path": "Emela/Suspension.lean",
+      "line": 75
     },
     "Emela.Tail.all_tail_calls_replaced": {
       "path": "Emela/Tail.lean",
@@ -8027,6 +8224,41 @@
     }
   },
   "checks": {
+    "fusion": {
+      "text": "公式の fusion 61 テスト。パスの順序、効果がある場合の抑制、予算到達後の件数などを確認。解析の呼出し回数は測らない。",
+      "sources": [
+        {
+          "path": "tools/core_checks.py",
+          "line": 9
+        }
+      ]
+    },
+    "unmade": {
+      "text": "公式の reduce::unmade 12 テストを実行。解放なし、通常の解放、一時停止し得る解放で残るスケジューラ関数を検査。",
+      "sources": [
+        {
+          "path": "tools/core_checks.py",
+          "line": 9
+        }
+      ]
+    },
+    "suspension": {
+      "text": "Core の Expr::may_suspend をラムダ、呼出し、Capture、Stop、通常の操作、タプルの組合せ 8,192 件で Lean と照合。型検査前提のない構造判定だけに使う。",
+      "sources": [
+        {
+          "path": "tests/suspension.rs",
+          "line": 19
+        },
+        {
+          "path": "tests/SuspensionOracle.lean",
+          "line": 19
+        },
+        {
+          "path": "tools/core_checks.py",
+          "line": 24
+        }
+      ]
+    },
     "named-supply": {
       "text": "Tasks を同名の効果として束縛する場合と新たに開く場合を検査。括弧を取り除く位置で E4108 と E4301 が分かれることをコマンドと JSON の両方で確認。",
       "sources": [

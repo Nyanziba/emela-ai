@@ -2,11 +2,11 @@
 
 [対応表](PAIRS.md) · [検証手順](../README.md) · [検索画面](index.html)
 
-以下は [spec の b82d32a](https://github.com/emela-lang/spec/tree/b82d32ae9b8b0d1da0820c9608b48553a1b50e10) と [emela の 8021dc2](https://github.com/emela-lang/emela/tree/8021dc2e73d1571a3f1e9e7fec500640ec75d68b) についての結果。両リポジトリの内容は変更していない。
+以下は [spec の b82d32a](https://github.com/emela-lang/spec/tree/b82d32ae9b8b0d1da0820c9608b48553a1b50e10) と [emela の 4cbafa0](https://github.com/emela-lang/emela/tree/4cbafa0e896970a7aa1e94787584645f00a56a8e) についての結果。両リポジトリの内容は変更していない。
 
 ## 整列済み配列の二分探索
 
-[配列 API の記述](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/library/api.md#L428-L433) には、全要素が検索値より小さい場合は配列の長さを返すという条件と、中央位置を `(low + high) / 2` で求める手順がある。[実装](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-core/lib/std/array.emel#L222-L247) も同じ式を使う。[整数演算の規則](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/targets/16-targets.md#L11-L20) どおりに `Int` の加算を32ビットで折り返すと、両方の条件を満たせない長さがある。
+[配列 API の記述](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/library/api.md#L428-L433) には、全要素が検索値より小さい場合は配列の長さを返すという条件と、中央位置を `(low + high) / 2` で求める手順がある。[実装](https://github.com/emela-lang/emela/blob/4cbafa0e896970a7aa1e94787584645f00a56a8e/crates/emela-core/lib/std/array.emel#L222-L247) も同じ式を使う。[整数演算の規則](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/targets/16-targets.md#L11-L20) どおりに `Int` の加算を32ビットで折り返すと、両方の条件を満たせない長さがある。
 
 ### 挿入位置の境界
 
@@ -81,13 +81,31 @@
 
 [組み込みの等値比較](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/10-traits.md#L197-L208) では、NaN は自分自身とも等しくない。たとえば `x` が NaN のとき、`xs = [1.0, x]` に対する `xs == xs` は `False` になる。参照が同じという理由で比較を打ち切ると、中の NaN を見落とす。
 
-JS では、[型から Float の可能性を調べる処理](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-codegen-js/src/emit/equality.rs#L23-L67) がフラグを渡し、[ランタイムの分岐](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-codegen-js/src/runtime.mjs#L508-L535) が同じオブジェクトの内部を引き続き調べるか決める。
+JS では、[型から Float の可能性を調べる処理](https://github.com/emela-lang/emela/blob/4cbafa0e896970a7aa1e94787584645f00a56a8e/crates/emela-codegen-js/src/emit/equality.rs#L23-L67) がフラグを渡し、[ランタイムの分岐](https://github.com/emela-lang/emela/blob/4cbafa0e896970a7aa1e94787584645f00a56a8e/crates/emela-codegen-js/src/runtime.mjs#L508-L535) が同じオブジェクトの内部を引き続き調べるか決める。
 
 [`typed_self` と `omitted_flag_iff`](../Emela/Structural.lean) は有限二分木で自己比較をモデル化し、スタックがすべての子を調べる場合の結果と、フラグを省いたときに答えが変わる条件を示す。葉で区別するのは NaN かどうかだけ。実際の型解析が Float を見落とさないことは前提に置き、再帰型の解析や別々のオブジェクトの比較は扱っていない。
 
 [実行例](../tests/structural.emel) は実行時に文字列から浮動小数点値を作り、タプル、リスト、Option、導出した Eq、ジェネリック関数などで比較する。[Lean 側の期待値](../tests/StructuralOracle.lean) と `==`・`!=` の結果の組は、固定版の JS・Wasm・ネイティブで各 48 組一致した。
 
 共有のある自己比較では、同じ参照を何度も展開すると、少数のオブジェクトでも比較回数が膨らむ。[共有のモデル](../Emela/Shared.lean) は、アドレスごとに同じ子や値を返す有限の二分構造で、8回ごとに比較中の参照を記憶する。子を調べる前に記憶しても、NaN を含むときにフラグが立つなら判定は変わらず、子へ展開する回数はオブジェクト数の8倍以下になる。実行時間全体の上限は扱っていない。[実際の JS](../tests/shared.mjs) で配列とオブジェクト各420例の判定と展開回数を照合する。
+
+## 効果解析を再利用する条件
+
+ループをまとめる最適化で効果解析の結果を再利用するときは、解析をまだ呼んでいない状態と、解析して対象が見つからなかった状態を区別する。規則がモジュールを書き換えた時点で結果を捨てる。
+
+[変換列の証明](../Emela/PipelineCache.lean) は、適用数が 0 の規則がモジュールを変更しないと仮定する。この前提の下で、上限や設定による絞り込みを終えた規則の列に対し、各段階で再計算しても同じモジュールと適用数が得られる。最初のモジュールが検査を通るなら、書き換え後だけデバッグ検査を行っても、毎回調べた場合と合否が一致する。各規則が前提を満たすこと、効果解析自体の正しさ、融合後のプログラムの評価順については別途検証が要る。
+
+## 解放処理の一時停止
+
+解放中の割り込みを保留するかを決めるため、JS と LIR は Core の `Expr::may_suspend` を使う。一時停止し得る呼び出しをラムダの中に書いても、そのラムダを作る時点で本体は実行されない。[検出規則](../Emela/Suspension.lean) は、ラムダの外に一時停止の印があることと判定結果が同値であることを示す。印のない部分を印のある式に替えて判定が変わるのは、ラムダに隠されず、それ以外の場所に独立した印がない場合に限る。
+
+[Rust 側のテスト](../tests/suspension.rs) は式の形だけを構成して判定し、[Lean の出力](../tests/SuspensionOracle.lean) と比較する。呼び出しの印を決める型検査、実際の待機、スケジューラ全体の動作までは検証していない。
+
+### 初期化の途中で止まる場合
+
+解放する処理を登録するには、そこまでの各初期化が値を返し得る必要がある。[初期化の列の証明](../Emela/ReleaseRoots.lean) は、最初にこの条件を満たさない位置とそれ以降の解放からは直接の要求が出ないことを示す。残った解放に一時停止の印があれば `hold` と `released` がそろって必要になり、いずれの解放にも `release_failed` を要求する。別の式や関数からの要求もあり得るので、ここにない関数を消してよいとは結論できない。
+
+[公式のテスト](https://github.com/emela-lang/emela/blob/4cbafa0e896970a7aa1e94787584645f00a56a8e/crates/emela-core/tests/reduce/unmade.rs#L153) は、ホストを待つプログラムについて、解放なし、通常の解放、解放中にもホストを待つ場合を検査する。[照合手順](../tools/core_checks.py) にこのテストを含めた。
 
 ## escape の末尾呼び出し
 
@@ -105,7 +123,7 @@ JS では、[型から Float の可能性を調べる処理](https://github.com/
 | `emela compiler check` の標準出力 | JSON の `ok` は `false`。診断は1件で `severity` は `error`、`code` は `E2308`、`location.path` は Pome.toml |
 | `emela compiler check` の `rendered` | `emela check` の標準エラーと一致 |
 
-[重複の検出](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-pome/src/manifest.rs#L183-L188) から [診断番号の選択](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/project/pome.rs#L124-L133)、[CLI の表示](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-cli/src/main.rs#L1004-L1013) までを追跡する。
+[重複の検出](https://github.com/emela-lang/emela/blob/4cbafa0e896970a7aa1e94787584645f00a56a8e/crates/emela-pome/src/manifest.rs#L183-L188) から [診断番号の選択](https://github.com/emela-lang/emela/blob/4cbafa0e896970a7aa1e94787584645f00a56a8e/crates/emela-driver/src/project/pome.rs#L124-L133)、[CLI の表示](https://github.com/emela-lang/emela/blob/4cbafa0e896970a7aa1e94787584645f00a56a8e/crates/emela-cli/src/main.rs#L1004-L1013) までを追跡する。
 
 [code_matches](../Emela/ManifestCheck.lean) は、重複の検査に到達した任意の正規化済みキー列について、処理の継続と番号の選択が仕様の判定に一致することを示す。[changed_exactly_on_duplicates](../Emela/ManifestCheck.lean) は共通キーがあるときに限って旧モデルと異なることを示す。公開 API に依存先4種類の全部分集合を渡し、256対で最初の重複キーと番号を照合した。TOML の解析全体は証明の対象外。
 
@@ -142,7 +160,7 @@ W3003 がドライバに登録された。[公開関数のモデル](../Emela/Pu
 | 0〜254 と `_` | なし | 受理 |
 | 0〜255 と `_` | なし | 受理、末尾への W3101 なし |
 
-[型の分類](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-types/src/exhaustiveness/coverage.rs#L39-L69) は `UInt8` を `Opaque` にする。[分割処理](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-types/src/exhaustiveness.rs#L367-L381) は、出てきたリテラルに「その他」も加える。この分類ではワイルドカードしか「その他」を覆えない。全列挙時の「その他」には、対応する `UInt8` の値が一つもない。
+[型の分類](https://github.com/emela-lang/emela/blob/4cbafa0e896970a7aa1e94787584645f00a56a8e/crates/emela-types/src/exhaustiveness/coverage.rs#L39-L69) は `UInt8` を `Opaque` にする。[分割処理](https://github.com/emela-lang/emela/blob/4cbafa0e896970a7aa1e94787584645f00a56a8e/crates/emela-types/src/exhaustiveness.rs#L367-L381) は、出てきたリテラルに「その他」も加える。この分類ではワイルドカードしか「その他」を覆えない。全列挙時の「その他」には、対応する `UInt8` の値が一つもない。
 
 [`byte_gap` と `unreachable_wildcard`](PAIRS.md#byte-match) はこの差を示す。[`opaque_sound`](PAIRS.md#match-literals) により、この1列モデルで網羅的と判定した場合は実際にすべての値を覆う。未記載の値が存在すれば逆向きも成り立つ。今回の例で問題になるのは、すでに全域を覆う記述の拒否と追加した分岐への警告漏れ。実行時に分岐が抜けた事例ではない。仕様がこのような保守的な判定をどこまで許容するかは別の論点になる。
 
@@ -150,13 +168,13 @@ W3003 がドライバに登録された。[公開関数のモデル](../Emela/Pu
 
 ## unsigned-int の段階
 
-[仕様の実験機能表](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/01-principles.md#L35-L51) と [ドライバが持つ機能の表](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-driver/src/project/experimental.rs#L50-L76) の差を抽出した。仕様にある3機能のうち、`unsigned-int` だけが実装の実験機能一覧から外れ、`Stable` になっている。実装だけにある実験機能はない。[定理と前提](PAIRS.md#unsigned-stage)
+[仕様の実験機能表](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/01-principles.md#L35-L51) と [ドライバが持つ機能の表](https://github.com/emela-lang/emela/blob/4cbafa0e896970a7aa1e94787584645f00a56a8e/crates/emela-driver/src/project/experimental.rs#L50-L76) の差を抽出した。仕様にある3機能のうち、`unsigned-int` だけが実装の実験機能一覧から外れ、`Stable` になっている。実装だけにある実験機能はない。[定理と前提](PAIRS.md#unsigned-stage)
 
 固定したコンパイラでは `Pome.toml` に何も指定せずに `UInt8` を使える。`[experimental]` の `unsigned-int` に `true` または `false` を書く場合も `--experimental-unsigned-int` を指定する場合も `W2304` が出る。[採択済み提案の互換性の節](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/proposals/unsigned-int.md#L119-L127) は0.30.0での安定化を予定しており、この挙動は開発版の移行と整合する。`0.29.3` というパッケージ版だけでリリース済みの言語版の挙動を断定できない。
 
 ## 型照合の失敗後に残る整数制約
 
-[整数リテラルの規則](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/02-lexical.md#L38) は整数の型変数が取る型を5つに制限している。[型推論器の `unify`](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-types/src/infer.rs#L622-L686) は、失敗したら表を呼出し前に戻す。表の接続を戻しても、`is_int_var` の答えまで元に戻るとは限らない。[証明と前提](PAIRS.md#integer-rollback)
+[整数リテラルの規則](https://github.com/emela-lang/spec/blob/b82d32ae9b8b0d1da0820c9608b48553a1b50e10/spec/language/02-lexical.md#L38) は整数の型変数が取る型を5つに制限している。[型推論器の `unify`](https://github.com/emela-lang/emela/blob/4cbafa0e896970a7aa1e94787584645f00a56a8e/crates/emela-types/src/infer.rs#L622-L686) は、失敗したら表を呼出し前に戻す。表の接続を戻しても、`is_int_var` の答えまで元に戻るとは限らない。[証明と前提](PAIRS.md#integer-rollback)
 
 ### 公開APIでの再現
 
@@ -167,7 +185,7 @@ W3003 がドライバに登録された。[公開関数のモデル](../Emela/Pu
 | `(i, Int)` と `(x, Bool)` | true | 失敗 |
 | `(x, Int)` と `(i, Bool)` | false | 成功 |
 
-[変数同士の照合](https://github.com/emela-lang/emela/blob/8021dc2e73d1571a3f1e9e7fec500640ec75d68b/crates/emela-types/src/infer.rs#L846-L868) は、どちらかに整数制約があれば、新しい代表を `int_vars` に追加する。固定版の `ena 0.14.4` は同順位で右を代表にする。上の例では前者だけ `x` が追加される。型変数の表を戻す処理は `int_vars` に追加した要素を消さない。
+[変数同士の照合](https://github.com/emela-lang/emela/blob/4cbafa0e896970a7aa1e94787584645f00a56a8e/crates/emela-types/src/infer.rs#L846-L868) は、どちらかに整数制約があれば、新しい代表を `int_vars` に追加する。固定版の `ena 0.14.4` は同順位で右を代表にする。上の例では前者だけ `x` が追加される。型変数の表を戻す処理は `int_vars` に追加した要素を消さない。
 
 [`leak_iff`](../Emela/IntegerVars.lean) で、1回の結合を取り消したときに新たな制約が残る変数を特徴づけた。[`rollback_safe_iff`](PAIRS.md#integer-constraints) は、任意の有限な結合列に対し、追加された代表がすべて開始時点で整数制約を持っていた場合に限り、全変数の判定が元に戻ることを示す。
 

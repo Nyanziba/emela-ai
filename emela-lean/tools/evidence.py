@@ -4,6 +4,16 @@ from extract import ROOT, require
 TARGETS = "tools/targets.py"
 MAIN = "tests/main.emel"
 CHECKS = [
+    ("fusion", "pipeline-cache",
+     "公式の fusion 61 テスト。パスの順序、効果がある場合の抑制、予算到達後の件数などを確認。解析の呼出し回数は測らない。",
+     [("tools/core_checks.py", "def optimizer(")]),
+    ("unmade", "release-roots",
+     "公式の reduce::unmade 12 テストを実行。解放なし、通常の解放、一時停止し得る解放で残るスケジューラ関数を検査。",
+     [("tools/core_checks.py", "def optimizer(")]),
+    ("suspension", "release-suspension",
+     "Core の Expr::may_suspend をラムダ、呼出し、Capture、Stop、通常の操作、タプルの組合せ 8,192 件で Lean と照合。型検査前提のない構造判定だけに使う。",
+     [("tests/suspension.rs", "fn node("), ("tests/SuspensionOracle.lean", "def main "),
+      ("tools/core_checks.py", "def verify(")]),
     ("named-supply", "named-supply",
      "Tasks を同名の効果として束縛する場合と新たに開く場合を検査。括弧を取り除く位置で E4108 と E4301 が分かれることをコマンドと JSON の両方で確認。",
      [("tests/named.emel", "fn opened("), ("tools/diagnostic_checks.py", "def named_supply(")]),

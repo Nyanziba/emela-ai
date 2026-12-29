@@ -513,7 +513,7 @@ crates/emela-codegen-js/Cargo.toml	other
 crates/emela-codegen-js/src/emit.rs	source	backend-words index-expression pipeline search-targets structural-self text-expression	fn.operator target.js.module task.queue test trait.builtin
 crates/emela-codegen-js/src/emit/assert.rs	source		test.assert
 crates/emela-codegen-js/src/emit/builtins.rs	source	checked-arithmetic	test
-crates/emela-codegen-js/src/emit/effects.rs	source		effect ext.boundary lib.http-service target.js.external target.js.module target.js.value test
+crates/emela-codegen-js/src/emit/effects.rs	source	release-suspension	effect ext.boundary lib.http-service target.js.external target.js.module target.js.value test
 crates/emela-codegen-js/src/emit/equality.rs	source	shared-self structural-self	test trait.builtin
 crates/emela-codegen-js/src/emit/errors.rs	source		error.escape
 crates/emela-codegen-js/src/emit/fiber.rs	source		
@@ -783,7 +783,7 @@ crates/emela-core/lib/std/tcp.emel	source		api.std.tcp ext.decl ext.exception li
 crates/emela-core/lib/std/tcp.mjs	source		api.std.tcp ext.call ext.exception
 crates/emela-core/src/build.rs	source		
 crates/emela-core/src/intrinsics.rs	source		api.int api.std.array api.std.bytes api.uint api.uint64 api.uint8 effect.host-access effect.state lib.api-rules test.assert
-crates/emela-core/src/ir.rs	source		api.std.array api.std.bytes cmd.profile data.basic dyn.with effect effect.escape effect.handler effect.use effect.with error.escape ext.export fn.loop fn.operator lex.name lib.http-service task.cause task.group task.queue task.semaphore test.assert
+crates/emela-core/src/ir.rs	source	release-roots release-suspension	api.std.array api.std.bytes cmd.profile data.basic dyn.with effect effect.escape effect.handler effect.use effect.with error.escape ext.export fn.loop fn.operator lex.name lib.http-service task.cause task.group task.queue task.semaphore test.assert
 crates/emela-core/src/ir/dump.rs	source		
 crates/emela-core/src/ir/typing.rs	source		effect
 crates/emela-core/src/ir/verify.rs	source		effect effect.handler fn.operator
@@ -822,16 +822,16 @@ crates/emela-core/src/opt/elementwise.rs	source		test
 crates/emela-core/src/opt/fusion/array.rs	source		
 crates/emela-core/src/opt/fusion/compose.rs	source		test
 crates/emela-core/src/opt/fusion/forward.rs	source		
-crates/emela-core/src/opt/fusion/law.rs	source		
-crates/emela-core/src/opt/fusion/list.rs	source		effect.handler
-crates/emela-core/src/opt/fusion/mod.rs	source		
+crates/emela-core/src/opt/fusion/law.rs	source	pipeline-cache	
+crates/emela-core/src/opt/fusion/list.rs	source	pipeline-cache	effect.handler
+crates/emela-core/src/opt/fusion/mod.rs	source	pipeline-cache	
 crates/emela-core/src/opt/fusion/option.rs	source	array-fusion eliminate index-expression text-expression	
 crates/emela-core/src/opt/fusion/string.rs	source		
 crates/emela-core/src/opt/handlers.rs	source		effect.handler
 crates/emela-core/src/opt/loop/invariant.rs	source		dyn.memory test
 crates/emela-core/src/opt/loop/mod.rs	source		effect.handler
 crates/emela-core/src/opt/loop/split.rs	source		fn.loop test
-crates/emela-core/src/opt/mod.rs	source	eliminate	effect.handler target.native test
+crates/emela-core/src/opt/mod.rs	source	eliminate pipeline-cache	effect.handler target.native test
 crates/emela-core/src/opt/reduce/algebra.rs	source		test
 crates/emela-core/src/opt/reduce/beta.rs	source		dyn.memory dyn.order test
 crates/emela-core/src/opt/reduce/bounds.rs	source	eliminate index-expression intervals iterations text-expression	
@@ -851,7 +851,7 @@ crates/emela-core/src/opt/reduce/subst.rs	source		test
 crates/emela-core/src/opt/reduce/zeta.rs	source		dyn.memory test
 crates/emela-core/src/opt/suspension.rs	source		
 crates/emela-core/src/opt/testing.rs	source		
-crates/emela-core/src/opt/unmade.rs	source		
+crates/emela-core/src/opt/unmade.rs	source	release-roots	
 crates/emela-core/src/sources.rs	source		lib.layers module.name test
 crates/emela-core/src/tail.rs	source	escape-tail tail	fn.loop
 crates/emela-core/src/tests.rs	source	escape-tail	fn.loop test
@@ -1409,7 +1409,7 @@ crates/emela-lir/src/dump.rs	source
 crates/emela-lir/src/from_core.rs	source		dyn.error target
 crates/emela-lir/src/from_core/captures.rs	source		
 crates/emela-lir/src/from_core/concat.rs	source		test
-crates/emela-lir/src/from_core/control.rs	source	unwind	
+crates/emela-lir/src/from_core/control.rs	source	release-suspension unwind	
 crates/emela-lir/src/from_core/derive.rs	source		task.queue
 crates/emela-lir/src/from_core/expr.rs	source		
 crates/emela-lir/src/from_core/pat.rs	source	rows	error.escape

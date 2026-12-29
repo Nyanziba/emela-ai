@@ -14,7 +14,9 @@ Emela で分割、添字、集計、JSON Lines を扱うための独立したラ
 ./update --progress      # 版ごとの照合、回答の成績、定理や関数の増減を表示
 ```
 
-[更新の進め方と AI 評価](docs/UPDATES.md) · [今回の差分](docs/PROGRESS.md) · [検証記録](history/) · [コンパイラと仕様の対応](emela-lean/docs/PAIRS.md)
+公式の更新が続くときは、`./update --json > selected-main.json` で調査結果を保存しておきます。`./update --prepare --from-review selected-main.json` でその差分を照合し直し、調査した時点の組を別の作業場所に取り出せます。
+
+[更新の進め方と AI 評価](docs/UPDATES.md) · [最初の差分と実測](https://github.com/Nyanziba/emela-ai/blob/ea0a0a2f2185e1310fbb8d6c5b114cbcf55cbcb8/docs/PROGRESS.md) · [その後の差分](docs/PROGRESS.md) · [検証記録](history/) · [コンパイラと仕様の対応](emela-lean/docs/PAIRS.md)
 
 ## 一定の幅と切れ目の位置を区別する
 
@@ -163,8 +165,8 @@ emela run examples
 | `./evaluate --reference --suite updates` | 今回の 12 問で 47 件の期待値を検査 |
 | `./tools/run tools/proofdocs.py --check` | 公開 API、定理、照合記録と対応表のずれを検査 |
 
-- 動作確認の対象は Emela `0.29.2+aa404b0`、[正式版 v0.29.3](https://github.com/emela-lang/emela/releases/tag/v0.29.3)、[公式 main の 8021dc2](https://github.com/emela-lang/emela/tree/8021dc2e73d1571a3f1e9e7fec500640ec75d68b) です。`EMELA=/absolute/path/to/emela ./check` で切り替えられます。通常は `EMELA`、`PATH`、`~/.emela/bin/emela` の順で探します。Python は `EMELA_AI_PYTHON` で指定できます。
+- 動作確認の対象は Emela `0.29.2+aa404b0`、[正式版 v0.29.3](https://github.com/emela-lang/emela/releases/tag/v0.29.3)、[公式 main の 8021dc2](https://github.com/emela-lang/emela/tree/8021dc2e73d1571a3f1e9e7fec500640ec75d68b)、[4cbafa0](https://github.com/emela-lang/emela/tree/4cbafa0e896970a7aa1e94787584645f00a56a8e) です。`EMELA=/absolute/path/to/emela ./check` で切り替えられます。通常は `EMELA`、`PATH`、`~/.emela/bin/emela` の順で探します。Python は `EMELA_AI_PYTHON` で指定できます。
 - 照合には Lean 4.37.0 と Lake が必要です。各 `verification/lean-toolchain` に固定し、外部 Lean ライブラリは使いません。初めてのツールチェーン取得にはネットワークを使う場合があります。
-- 実行環境は macOS arm64、Python 3.15、Node.js 26.8.1、Apple clang 21、Wasmtime 52.0.0 です。ネイティブには C コンパイラ、Wasm には Wasmtime を使います。ローカルモデルを呼ぶのは `./evaluate --run` と `./update --verify … --measure` です。
+- 実行環境は macOS arm64、Python 3.15、Node.js 26.8.1、Apple clang 21、Wasmtime 52.0.0 です。ネイティブには C コンパイラ、Wasm には Wasmtime を使います。`./api split-plan --ask-local` は候補が複数残るときだけローカルモデルを呼びます。評価でモデルを呼ぶのは `./evaluate --run` と `./update --verify … --measure` です。
 
 [固定版の選び方とコンパイラ側の確認範囲](docs/UPSTREAM.md) も参照できます。[固定した仕様](https://github.com/emela-lang/spec/tree/b82d32ae9b8b0d1da0820c9608b48553a1b50e10) の関連節と対応づけています。定理は Lean 上のモデルについて成立します。Emela での一致は入力を列挙した実行確認です。抽出器、標準ライブラリやコンパイラ全体の正しさは、この結果からは導けません。

@@ -211,12 +211,52 @@ def review_text(report, releases, pending, stale):
     return "\n".join(lines) + "\n"
 
 
-def scan(heads, releases, pending, stale, compact):
+def review_identity(report, observed):
+    """Bind the exact diff and observation time, independent of local paths and the release queue."""
+    raw = json.dumps([observed, report], sort_keys=True, separators=(",", ":")).encode()
+    return {"observed_utc": observed, "review_sha256": checks.digest(raw)}
+
+
+def read_review(path):
+    """Accept the compact scan or the full report. Recompute the actual diff before use."""
+    saved = catalog.read_json(path)
+    if not isinstance(saved, dict) or saved.get("base") != catalog.read_json(LEAN / "sources.json"):
+        raise ValueError("Saved review has a different baseline. Run ./update --json again.")
+    observed = saved.get("observed_utc")
+    fmt = "%Y-%m-%dT%H:%M:%SZ"
+    if not isinstance(observed, str) or datetime.strptime(observed, fmt).strftime(fmt) != observed:
+        raise ValueError("Expected a timestamp from ./update --json")
+    if "sources" in saved:
+        report = {k: saved[k] for k in ("base", "sources", "mirror", "impact")}
+        identity = review_identity(report, observed)
+        if identity["review_sha256"] != saved.get("review_sha256"):
+            raise ValueError("Saved review contents changed")
+        saved = {**summary(report, [], []), **identity}
+    heads = saved.get("main")
+    if (
+        not isinstance(heads, dict)
+        or set(heads) != {"emela", "spec"}
+        or not all(isinstance(s, str) and SHA.fullmatch(s) for s in heads.values())
+    ):
+        raise ValueError("Invalid official revisions in saved review")
+    return saved
+
+
+def scan(heads, releases, pending, stale, compact, observed, saved=None):
     report = inspect_sources(**heads)
     del report["paths"]
-    data = summary(report, pending, stale)
+    identity = review_identity(report, observed)
+    data = {**summary(report, pending, stale), **identity}
+    if saved is not None:
+        # Release status can advance independently. Never reuse saved release data or local paths.
+        fields = data.keys() - {"pending_releases", "recheck_releases", "report"}
+        if any(saved.get(k) != data[k] for k in fields):
+            raise ValueError(
+                "Saved review does not match the recomputed diff. Run ./update --json again."
+            )
     catalog.write_json(
-        CACHE / "review.json", {**report, "releases": releases, "pending": pending, "recheck": stale}
+        CACHE / "review.json",
+        {**report, **identity, "releases": releases, "pending": pending, "recheck": stale},
     )
     (CACHE / "REVIEW.md").write_text(review_text(report, releases, pending, stale), encoding="utf-8")
     if compact:
@@ -239,7 +279,7 @@ def scan(heads, releases, pending, stale, compact):
         print(data["report"])
         if data["mirror_differences"]:
             print("同梱仕様と公式仕様に差があります。", file=sys.stderr)
-        elif heads != report["base"]:
+        elif heads != report["base"] and saved is None:
             print("  ./update --prepare")
     return report
 
@@ -288,6 +328,12 @@ def main():
     )
     parser.add_argument("--json", action="store_true", help="compact scan output for tools")
     parser.add_argument(
+        "--from-review",
+        type=Path,
+        metavar="FILE",
+        help="with --prepare, use a saved ./update --json scan or target/upstream/review.json",
+    )
+    parser.add_argument(
         "--answers",
         type=Path,
         action="append",
@@ -301,6 +347,8 @@ def main():
     )
     parser.add_argument("--port", type=int, default=11434, help="local Ollama port for --measure")
     args = parser.parse_args()
+    if args.from_review and not args.prepare:
+        parser.error("--from-review requires --prepare")
     if args.json and (args.prepare or args.verify or args.check or args.progress):
         parser.error("--json is for scans")
     if (args.answers or args.measure) and not args.verify:
@@ -315,13 +363,19 @@ def main():
     if args.progress:
         print(progress.report(), end="")
         return 0
+    saved = read_review(args.from_review) if args.from_review else None
     heads, releases = discover()
+    observed = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     records = checks.records()
     pending = queue(releases, records)
     if args.verify:
         verify(args.verify, heads, releases, args)
         return 0
-    report = scan(heads, releases, pending, rechecks(releases, records), args.json)
+    if saved is not None:
+        if heads != saved["main"]:
+            print("Official main moved. Preparing only the pair in the saved scan.", file=sys.stderr)
+        heads, observed = saved["main"], saved["observed_utc"]
+    report = scan(heads, releases, pending, rechecks(releases, records), args.json, observed, saved)
     if report["mirror"]["different"]:
         return 2
     if args.prepare:
@@ -331,7 +385,7 @@ def main():
             checks.prepare(
                 report,
                 next(reversed(releases.values())),
-                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                observed,
             )
     return 0
 

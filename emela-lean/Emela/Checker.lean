@@ -68,4 +68,37 @@ def opensBuiltin (site : SupplySite) (args twin : Bool) : Bool :=
     | .plain | .layer => true
     | .byItem | .named => args
 
+inductive HoldSite where
+  | lambda | call (flag : Bool) | capture (flag : Bool) | stop | other
+  deriving DecidableEq
+
+def holdStep (children : Bool) : HoldSite → Bool
+  | .lambda => false
+  | .call flag => if flag then true else children
+  | .capture flag => if flag then true else children
+  | .stop => if true then true else children
+  | .other => if (!true) then true else children
+
+inductive ReleaseRoot where
+  | release_failed | hold | released
+  deriving DecidableEq
+
+def nextInit (runs ends inhabited : Bool) : Bool :=
+  (runs && ends) && inhabited
+
+def releaseRoots (runs suspends : Bool) : List ReleaseRoot :=
+  if runs then [.release_failed] ++ (if suspends then [.hold, .released] else [])
+  else []
+
+def prepareSummary {α : Type} (needs : Bool) (c : Option (Option α)) (build : Unit → Option α) :=
+  match needs, c with
+  | true, none => some (build ())
+  | _, _ => c
+
+def finishSummary {α : Type} (applied : Nat) (c : Option (Option α)) :=
+  if applied > 0 then none else c
+
+def checkSummary (applied : Nat) : Bool :=
+  decide (applied > 0)
+
 end Emela.Checker
