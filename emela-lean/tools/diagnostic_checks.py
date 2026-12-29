@@ -25,6 +25,20 @@ def public_tables(tmp):
     print(f"compiled registry: {len(syntax)} syntax variants, {len(constants)} constants, 256 manifests", flush=True)
 
 
+def binding_errors(src, report):
+    src.write_bytes((TESTS / "bindings.emel").read_bytes())
+    found = report(False)
+    expected = [(6, 3, 7), (7, 4, 8), (7, 10, 14), (8, 3, 16)]
+    require(len(found) == len(expected), f"unexpected binding diagnostics: {found}")
+    for item, (line, start, end) in zip(found, expected):
+        label = "refutable pattern" if line == 8 else "cannot write const `UNIT`"
+        require(item["code"] == "E3108" and item["severity"] == "error"
+                and item["message"].startswith(label) and item["location"] == {
+                    "path": str(src), "start": {"line": line, "column": start},
+                    "end": {"line": line, "column": end}}, f"review binding at line {line}: {item}")
+    print("E3108: three const spans, one whole pattern, no error for match", flush=True)
+
+
 def verify():
     with tempfile.TemporaryDirectory(prefix="emela-registry-") as tmp:
         public_tables(tmp)
@@ -47,7 +61,8 @@ def verify():
 
         duplicate = report(False)
         require(len(duplicate) == 1 and duplicate[0]["severity"] == "error"
-                and duplicate[0]["code"] is None and duplicate[0]["location"] is None
+                and duplicate[0]["code"] == "E2308"
+                and duplicate[0]["location"] == {"path": str(config), "start": None, "end": None}
                 and "is in both [dependencies] and [dev-dependencies]" in duplicate[0]["message"],
                 f"review E2308: {duplicate}")
         config.write_text("")
@@ -62,4 +77,5 @@ def verify():
         require([(d["code"], d["severity"]) for d in errors] == [("E4108", "error")], str(errors))
         src.write_text(src.read_text().replace("with Process {", "with Process() {"))
         require(report(True) == [], "Process() rejected")
-        print("check vs compiler check: missing E2308, W1401, E4108 and three controls", flush=True)
+        binding_errors(src, report)
+        print("check vs compiler check: E2308 on Pome.toml, W1401, E4108 and three controls", flush=True)

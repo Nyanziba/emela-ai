@@ -458,7 +458,7 @@ def main():
     parser.add_argument("--stop", action="append", help="literal Ollama stop sequence (repeatable)")
     parser.add_argument("--attempts", type=int, choices=(1, 2, 3), default=2)
     parser.add_argument(
-        "--suite", choices=tuple(grade.SUITES), help="use core or image-coordinate tasks"
+        "--suite", choices=tuple(grade.SUITES), help="select core, image-coordinate or update tasks"
     )
     parser.add_argument("--task", action="append", dest="tasks", help="select one or more task IDs")
     parser.add_argument("--modes", nargs="+", choices=MODES, default=list(DEFAULT_MODES))

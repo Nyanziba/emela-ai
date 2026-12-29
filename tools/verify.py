@@ -137,6 +137,10 @@ FAULTS = {
         ),
         ("windows", "List.drop(xs, size - 1)", "List.drop(xs, size)"),
         ("chunk_ranges", "[(start, stop), ..acc]", "[(start, stop - 1), ..acc]"),
+        ("split_at_cuts", "start < cut && cut < length", "start <= cut && cut < length"),
+        ("split_at_cuts", "start < cut && cut < length", "start < cut && cut < length - 1"),
+        ("split_at_cuts", "split_cuts_loop(List.sort(cuts),", "split_cuts_loop(cuts,"),
+        ("split_at_cuts", "[] -> if start < length", "[] -> if start <= length"),
         (
             "slice_exact",
             "if valid_range(from, to, length) {",
@@ -350,7 +354,7 @@ def verify(args):
                     "-p",
                     "test_*.py",
                 ],
-                timeout=240,
+                timeout=1200,
             ).strip()
             or "Tool tests passed"
         )

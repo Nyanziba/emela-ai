@@ -27,6 +27,9 @@
 | 正の寸法を持つ表の末尾の添字は転置で変わらない | [last_cell_fixed](verification/ExampleProof.lean#L191) |
 | 転置後の座標は元の列と行で、座標の組が変わらないのは対角上だけ | [transpose_pair_iff](verification/ExampleProof.lean#L199) |
 | 2 行 3 列の行 1、列 0 で通常・転置・幅と高さの取り違えが 3、1、2 に分かれる | [probe_distinguishes](verification/ExampleProof.lean#L213) |
+| 長さが 3 以上なら、切れ目の個数だけを使う関数では位置による分割を全入力で再現できない | [cuts_need_positions](verification/ExampleProof.lean#L220) |
+| 長さ 9、切れ目 `[6,3,6]` では位置での分割と幅 3 での分割が同じになる | [cut_example_ambiguous](verification/ExampleProof.lean#L234) |
+| 長さ 3、切れ目 `[2]` なら、位置での分割・幅 1 での分割・引数を逆にした分割が区別できる | [cut_probe_distinguishes](verification/ExampleProof.lean#L242) |
 
 形状は非負、積は符号付き 32 ビットの上限以内、行の読み出しでは配列長と積が一致することが前提です。書き出し後の定理では、各レコードの表現に生の LF が含まれず、1 行単位の復号が元の値を返すと仮定します。分割幅は 1 以上、Int の上限以内です。標準 JSON 実装全体は検証範囲外です。
 
@@ -45,4 +48,6 @@
 - 縦横は −1〜4 の全組み合わせに `(46341,46341)`、`(2147483647,0)` を追加した 38 通りです。行番号は −1〜4 と上限の 1 つ手前・上限の 8 通りです。入力は 0〜16 件の連番に `0\n!\n`、`null\n`、`1\n\n` を加えた 20 通りです。合計 6,080 入力を JS、ネイティブ、Wasm でそれぞれ比較します。
 - JS でコピー内の寸法を入れ替えると、1 行 2 列、行番号 0、入力 `0\n1\n` の期待値 `[0,1]` に対して `[0]` になり、誤りを検出します。[照合記録](verification/results.json) も同梱しています。
 
-上記の 18 定理と 6,080 入力は [ライブラリ本体の集計](../docs/PROOFS.md) と分けています。`read_row` のソースから Lean モデルへの変換自体の正しさは証明していません。
+- 位置による分割の [例と区別用の入力](src/main.emel#L86) は 9 件の利用側テストのうち 2 件です。`./api split-plan --probe` の[使い方](../bench/updates/README.md)と同じ条件を Emela でも試します。
+
+上記の 21 定理と `read_row` の 6,080 入力は [ライブラリ本体の集計](../docs/PROOFS.md) と分けています。`read_row` のソースから Lean モデルへの変換自体の正しさは証明していません。

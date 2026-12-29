@@ -1,7 +1,7 @@
 {
   "models": {
     "DataProof": {
-      "inputs": "b44727775489027c40feba67fe5d480d227f9a611727bc58e925f26f936d93d2",
+      "inputs": "efb177dae833d84050514b356707d345eee2dfeab601de4fd406132d53105da4",
       "theorems": [
         "DataProof.blank_line",
         "DataProof.check_ranges_accepts",
@@ -28,6 +28,12 @@
         "DataProof.count_run_exact",
         "DataProof.counts_exact",
         "DataProof.counts_run_exact",
+        "DataProof.cuts_checked",
+        "DataProof.cuts_cover_once",
+        "DataProof.cuts_endpoints",
+        "DataProof.cuts_negative",
+        "DataProof.cuts_reassemble",
+        "DataProof.cuts_total",
         "DataProof.decode_run_agrees",
         "DataProof.emit_split",
         "DataProof.empty_file",
@@ -89,7 +95,7 @@
       ]
     },
     "GridProof": {
-      "inputs": "b0e6f12e4aab5c44950a3c4744f9ec79f375af739a509da0a20fbda588924e09",
+      "inputs": "4d66337469409dcd8e66ba8882dd2f6db6a43dd1b052bf2ecd113b3a62f47821",
       "theorems": [
         "GridProof.checked_cell",
         "GridProof.get_accepts",
@@ -121,10 +127,13 @@
       ]
     },
     "ExampleProof": {
-      "inputs": "36a9720a4c9ccfa2d359fd7b877e3dc9ced0e68b3577464b32cb9403042eca03",
+      "inputs": "8098aa451c41ddeba79f5a694ee2eb0d1582acabfa2caaf9125e6efc1f307ad1",
       "theorems": [
         "ExampleProof.after_decode",
         "ExampleProof.axes_matter",
+        "ExampleProof.cut_example_ambiguous",
+        "ExampleProof.cut_probe_distinguishes",
+        "ExampleProof.cuts_need_positions",
         "ExampleProof.encoded_batches",
         "ExampleProof.encoded_row",
         "ExampleProof.first_bad_line",
@@ -150,6 +159,6 @@
     "Quot.sound",
     "propext"
   ],
-  "bytes": 15845809,
-  "sha256": "75a20af5a36064249a0498849807de604e3232165d147701d3e40c7b2ee3e487"
+  "bytes": 23858365,
+  "sha256": "1b87e671a7924feb4b4fae06b95d27744ac48c4cf91b79754a8a181268dfe545"
 }

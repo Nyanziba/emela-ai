@@ -70,7 +70,7 @@ def specWarning : List String :=
   ["continue", "ensure", "finally", "instead", "nil", "null", "typeof"]
 
 def specContext : List String :=
-  ["by", "default", "derive", "fails", "init", "of", "pure", "release", "uses"]
+  ["by", "derive", "fails", "init", "of", "pure", "release", "uses"]
 
 inductive Op where
   | PIPE_GT | PIPE2 | AMP2 | EQ2 | NEQ | LT | LTEQ | GT | GTEQ | PLUS | MINUS | STAR | SLASH | PERCENT
@@ -291,6 +291,9 @@ def emitted : Backend → Bool → Arith → Arith
   | .js, true, .mul => .mul
   | .js, true, .div => .div
   | .js, true, .rem => .rem
+
+def eqShortcut (identical floats object : Bool) : Bool :=
+  identical && !(floats && object)
 
 def needsParens (isBuilt hasInit hasFields hasRelease : Bool) := isBuilt || hasInit || hasFields || hasRelease
 

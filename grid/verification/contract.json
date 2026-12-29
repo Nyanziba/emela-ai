@@ -1,7 +1,7 @@
 {
   "module": "GridProof",
   "bridge": true,
-  "spec": "47c373e26e09dc0f3d816dd233759e9ce6121cd5",
+  "spec": "29cb3b07a92c54a857a5b5591c907092fae75cb2",
   "cases": {
     "get": 21609,
     "offset": 8496,

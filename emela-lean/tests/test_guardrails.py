@@ -8,12 +8,36 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import catalog
+import changes
 import extract
 import sources
 from pairs import CLAIMS
 
 
 class Guardrails(unittest.TestCase):
+    def test_changes_preserve_deletions_and_unpaired_work(self):
+        removed, new = "crates/a/src/old.rs", "crates/a/src/new.rs"
+        old = {"sections": {"gone": "a", "changed": "a"}, "implementation": {removed: "a"}}
+        current = {"sections": {"added": "b", "changed": "b", "note": "b"},
+                   "implementation": {new: "b", "crates/a/tests/item.rs": "b"}}
+        sections = {key: {"kind": "参考" if key == "note" else "対象"}
+                    for key in current["sections"]}
+        pairs = [{"id": "A", "sections": ["gone"], "implementation": [{"path": removed}]}]
+        groups = {"A": {"reaches": []}, "B": {"reaches": ["A"]}, "C": {"reaches": []}}
+        report = changes.differences(old, current, pairs, groups, sections)
+        self.assertEqual(report["direct"], {"A": {"sections": ["gone"], "files": [removed]}})
+        self.assertEqual(report["dependent"], {"B": ["A"]})
+        self.assertEqual(report["unpaired_changed_sources"], [new])
+        self.assertEqual(report["unpaired_changed_sections"], ["added", "changed"])
+        self.assertEqual(report["removed_files"], [removed])
+        self.assertEqual(report["removed_sections"], ["gone"])
+
+    def test_inspection_rejects_stale_proof_graph(self):
+        pins = sources.pins()
+        with patch.object(changes.dependencies, "hashes", return_value={}):
+            with self.assertRaisesRegex(ValueError, "stale proof graph"):
+                changes.inspect(pins["emela"], pins["spec"], extract.ROOT / ".scratch")
+
     def test_missing_link_is_an_error(self):
         proofs, _ = catalog.theorem_sources()
         sections = catalog.sections()
@@ -211,12 +235,16 @@ class Guardrails(unittest.TestCase):
         rows = data["diagnostics"]
         groups = {p["id"] for p in data["pairs"]}
         self.assertEqual(rows, codes.index(groups))
-        self.assertEqual(len(rows), 210)
-        self.assertEqual(sum(bool(r["bindings"]) for r in rows.values()), 202)
-        self.assertEqual(sum(len(r["bindings"]) for r in rows.values()), 206)
+        self.assertEqual(len(rows), 211)
+        self.assertEqual(sum(bool(r["bindings"]) for r in rows.values()), 203)
+        self.assertEqual(sum(len(r["bindings"]) for r in rows.values()), 207)
         self.assertEqual({k for k,r in rows.items() if not r["bindings"] and not r["retired"]},
-                         {"E1406", "W4101", "E2308", "W9001"})
+                         {"E1406", "W4101", "W3003", "W9001"})
+        self.assertEqual({k for k,r in rows.items() if r["bindings"] and r["retired"]}, {"E4202"})
+        self.assertEqual(rows["E2308"]["bindings"][0]["name"], "code::DEPENDENCY_IN_BOTH")
         self.assertIn("manifest-code", rows["E2308"]["pairs"])
+        self.assertIn("binding-const", rows["E3108"]["pairs"])
+        self.assertEqual(rows["E3108"]["bindings"][0]["name"], "code::REFUTABLE_BINDING")
         appendix = (extract.SPEC / codes.SPEC_FILE).read_text().splitlines()
         rust = {p: (extract.EMELA / p).read_text().splitlines() for p in [codes.SYNTAX, codes.CODES]}
         for code, row in rows.items():
@@ -287,7 +315,7 @@ class Guardrails(unittest.TestCase):
             self.assertEqual(set(refs), {rev})
             self.assertGreater(len(refs), 1)
         cited = list(sources.LINE_LINK.finditer(findings))
-        self.assertEqual(len(cited), findings.count("/blob/"))
+        self.assertEqual(len(cited), len(re.findall(r"https://github\.com/emela-lang/[^/]+/blob/", findings)))
         for link in cited:
             repo, _, name, lo, hi = link.groups()
             lines = (sources.REPOS[repo] / name).read_text().splitlines()
@@ -352,6 +380,11 @@ class Guardrails(unittest.TestCase):
         breaks = (extract.EMELA / layout.BREAKS).read_text()
         infer = (extract.EMELA / inference.INFER).read_text()
         runtime = (extract.EMELA / checked.JS).read_text()
+        def shortcut(source):
+            import emitters
+            return emitters.structural(lambda path: source if path == checked.JS
+                                        else (extract.EMELA / path).read_text())
+
         def byte_cap(source):
             guard = checked.javascript(source, (extract.EMELA / checked.JS_CALL).read_text(), "UInt8", True)
             return ".js, .uint8, .add => " + guard
@@ -364,6 +397,11 @@ class Guardrails(unittest.TestCase):
             return extract.arrays(read, extract.SPEC)[0]
 
         mutations = [
+            ("binding-priority", checker.binding_sites, (extract.EMELA / extract.TYPES).read_text(),
+             "if !result.missing.is_empty()", "if result.missing.is_empty()",
+             "Checker", "BindingCheck", "whole_iff", "location_iff"),
+            ("float-shortcut", shortcut, runtime, "!(floats && typeof", "(floats && typeof",
+             "Extracted", "Structural", "shortcut_object", "shortcut_leaf"),
             ("midpoint", midpoint, (extract.EMELA / array_file).read_text(),
              "(low + high) / 2", "(low + high) / 3",
              "Extracted", "Search", "midpoint_small", "lower_bound"),

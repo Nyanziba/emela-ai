@@ -1,4 +1,4 @@
-"""Restricted readers for signed binary code selection and its exceptional cases."""
+"""Restricted readers for binary code selection, its guards and exceptional cases."""
 import re
 
 from extract import compact, equations, function, only, parse, require
@@ -105,6 +105,26 @@ def zero_guard(read):
                      [("." + op, str(op in guarded).lower()) for op in ARITH])
 
 
+def structural(read):
+    """Extract the identity shortcut, with object meaning a non-null JS object."""
+    runtime = read(JS + "runtime.mjs")
+    body = compact(only(r"^export function \$eq\(a, b, floats = false\) \{(.*?)^\}",
+                        runtime, "JS structural equality")[1])
+    shortcut = only(r'^const stack = \[a, b\]; while \(stack.length > 0\) \{ '
+                    r'const y = stack.pop\(\); const x = stack.pop\(\); '
+                    r'if \(x === y (&&|\|\|) (!?)\(floats (&&|\|\|) typeof x === "object" && x !== null\)\) continue;',
+                    body, "JS identity shortcut")
+    emitter = compact(read(JS + "emit/equality.rs"))
+    require('let floats = if may_hold_float(typer, ty, &mut BTreeSet::new()) { ", true" } else { "" };'
+            in emitter and 'format!("{}({a}, {b}{floats})", self.rt("$eq"))' in emitter,
+            "review emission of the float flag")
+    require("Type::Float | Type::Any => true," in emitter
+            and "Type::Tuple(ts) => ts.iter().any(|&t| may_hold_float(typer, t, seen))" in emitter,
+            "review possible float types")
+    return ("def eqShortcut (identical floats object : Bool) : Bool :=\n"
+            f"  identical {shortcut[1]} {shortcut[2]}(floats {shortcut[3]} object)")
+
+
 def selectors(read):
     rows = []
     for target, table in (("native", native_table), ("wasm", wasm_table), ("js", js_table)):
@@ -112,4 +132,4 @@ def selectors(read):
             wide = str(bits == 64).lower()
             for op, impl in zip(ARITH, table(read, bits)):
                 rows.append((f".{target}, {wide}, .{op}", "." + impl))
-    return [zero_guard(read), equations("emitted", "Backend → Bool → Arith → Arith", rows)]
+    return [zero_guard(read), equations("emitted", "Backend → Bool → Arith → Arith", rows), structural(read)]

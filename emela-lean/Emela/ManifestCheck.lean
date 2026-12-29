@@ -28,7 +28,7 @@ inductive Answer where
 
 def check (deps dev : List String) : Answer :=
   match overlap deps dev with
-  | some _ => .error lineFailure
+  | some _ => .error (some emittedCollision)
   | none => .next
 
 def requireCode (deps dev : List String) : Answer :=
@@ -39,24 +39,33 @@ theorem spec_iff (deps dev : List String) :
   simp [requireCode, Shared, expectedCollision]
 
 theorem detects (deps dev : List String) :
-    check deps dev = .error none ↔ Shared deps dev := by
+    check deps dev = .error (some 2308) ↔ Shared deps dev := by
   rw [← overlap_iff]
-  cases h : overlap deps dev <;> simp [check, h, lineFailure]
+  cases h : overlap deps dev <;> simp [check, h, emittedCollision]
 
-theorem code_missing (deps dev : List String) :
-    check deps dev ≠ requireCode deps dev ↔ Shared deps dev := by
+theorem code_matches (deps dev : List String) :
+    check deps dev = requireCode deps dev := by
   by_cases yes : Shared deps dev
-  · simp [(detects deps dev).mpr yes, (spec_iff deps dev).mpr yes, yes]
+  · exact ((detects _ _).mpr yes).trans ((spec_iff _ _).mpr yes).symm
   · have disjoint : ∀ p ∈ dev, p ∉ deps := by simpa [Shared] using yes
-    simp [check, requireCode, (no_conflict deps dev).mpr disjoint, yes]
+    simp [check, requireCode, (no_conflict deps dev).mpr disjoint]
     exact disjoint
 
-theorem any_duplicate (p : String) :
-    check [p] [p] = .error none ∧ requireCode [p] [p] = .error (some 2308) :=
-  ⟨(detects _ _).mpr ⟨p, by simp⟩, (spec_iff _ _).mpr ⟨p, by simp⟩⟩
+def beforeFix (deps dev : List String) : Answer :=
+  match overlap deps dev with
+  | some _ => .error none
+  | none => .next
 
-theorem absent_from_tables : expectedCollision ∈ official ∧ expectedCollision ∉ registry := by
-  rw [difference]
-  decide
+theorem changed_exactly_on_duplicates (deps dev : List String) :
+    beforeFix deps dev ≠ check deps dev ↔ Shared deps dev := by
+  rw [← overlap_iff]
+  cases h : overlap deps dev <;> simp [check, beforeFix, h]
+
+theorem any_duplicate (p : String) :
+    beforeFix [p] [p] = .error none ∧ check [p] [p] = .error (some 2308) := by
+  simp [beforeFix, overlap, check, emittedCollision]
+
+theorem collision_registered :
+    emittedCollision = expectedCollision ∧ (emittedCollision, none) ∈ bindings := by decide
 
 end Emela.ManifestCheck

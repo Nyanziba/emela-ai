@@ -123,9 +123,7 @@ def render(main=False, spec=None):
     versions = sorted(set(app_versions).intersection(*(row["versions"] for row in rows)))
     if not versions:
         raise ValueError("No compiler version checked across the libraries and the example")
-    if not any(
-        v.endswith("+" + pins["emela"][:7]) or v == pins.get("release") for v in versions
-    ):
+    if not any(v.endswith("+" + pins["emela"][:7]) for v in versions):
         raise ValueError("Check all packages with the pinned compiler first")
     lines = [
         "# 仕様・Emela・Lean の対応表",

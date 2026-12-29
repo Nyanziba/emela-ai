@@ -83,5 +83,13 @@ run_cmd do
 #print axioms Emela.Positions.token_location
 #print axioms Emela.Positions.offset_roundtrip
 #print axioms Emela.DiagnosticCodes.difference
-#print axioms Emela.ManifestCheck.code_missing
+#print axioms Emela.ManifestCheck.code_matches
+#print axioms Emela.ManifestCheck.changed_exactly_on_duplicates
+#print axioms Emela.HiddenExamples.preserves_empty
+#print axioms Emela.BindingCheck.changed_iff
+#print axioms Emela.IntSpelling.exact_range
+#print axioms Emela.BindingCheck.all_occurrences
+#print axioms Emela.OrderedPredicates.first_stop
+#print axioms Emela.Structural.typed_self
+#print axioms Emela.Structural.omitted_flag_iff
 #print axioms Emela.Transitions.no_single_minor

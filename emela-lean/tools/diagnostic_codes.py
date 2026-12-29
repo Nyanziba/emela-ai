@@ -7,8 +7,8 @@ from positions import CLI
 SYNTAX = "crates/emela-syntax/src/diagnostic.rs"
 VALIDATION = "crates/emela-syntax/src/validation.rs"
 CODES = "crates/emela-driver/src/diagnostic/code.rs"
-DIAGNOSTIC = "crates/emela-driver/src/diagnostic/mod.rs"
 POME = "crates/emela-pome/src/manifest.rs"
+POME_ERROR = "crates/emela-pome/src/project.rs"
 PROJECT = "crates/emela-driver/src/project/pome.rs"
 MAIN = "crates/emela-cli/src/main.rs"
 DEPS = "crates/emela-cli/src/pome.rs"
@@ -83,20 +83,27 @@ def paths(appendix, syntax):
     def read(path):
         return compact((EMELA / path).read_text())
     require("if let Some(both) = dev_dependencies .keys() .find(|p| dependencies.contains_key(*p)) "
-            "{ return Err(ManifestError(format!(" in read(POME), "duplicate manifest rule")
-    require("let manifest = Manifest::parse(&text) .map_err(|e| PomeError::Manifest(" in read(PROJECT),
+            "{ return Err(ManifestError::InBoth(both.clone())); }" in read(POME), "duplicate manifest rule")
+    require("Manifest::parse(&text).map_err(|e| PomeError::of_manifest(&manifest_file, &e))?" in read(PROJECT)
+            and "ManifestError::InBoth(_) => PomeError::InBoth { manifest: file.to_path_buf(), "
+                "message: e.to_string(), }" in read(POME_ERROR),
             "driver manifest path")
+    binding = only(r"PomeError::InBoth \{ manifest, message \} => Some\( "
+                   r"Diagnostic::error\(message.clone\(\)\) .with_code\(code::(\w+)\) "
+                   r".at\(Location::Path\(manifest.clone\(\)\)\), \),", read(PROJECT),
+                   "dependency diagnostic")[1]
+    emitted = only(r'pub const ' + re.escape(binding) + r': &str = "(E\d{4})";',
+                   read(CODES), "dependency code")[1]
     require("let dependencies = emela_driver::project_dependencies(" in read(DEPS), "dependency driver")
     require("Err(error) => return Err(InputError::Dependencies(Box::new(input), error))" in read(MAIN)
-            and "return request.line_failure(&input, &error.to_string());" in read(MAIN)
-            and 'Err(InputError::Dependencies(_, error)) => { eprintln!("error: {error}");' in read(MAIN),
+            and "return match emela_driver::dependency_diagnostic(&error) { Some(diagnostic) => "
+                "request.failure(Some(&input), &[diagnostic], &SourceDb::new())," in read(MAIN)
+            and "Err(InputError::Dependencies(_, error)) => { print_dependency_error(&error);" in read(MAIN)
+            and "match emela_driver::dependency_diagnostic(error) { Some(diagnostic) => "
+                "print_diagnostics(&[diagnostic], &SourceDb::new())," in read(MAIN),
             "dependency failures")
-    require("let diagnostic = Diagnostic::error(message.to_owned());" in read(CLI)
+    require("self.answer(input, diagnostics, sources, &rendered, None)" in read(CLI)
             and '"code": diagnostic.code,' in read(CLI), "compiler check manifest failures")
-    require("Diagnostic::new(Severity::Error, message)" in read(DIAGNOSTIC), "base severity")
-    default = only(r"fn new\(severity: Severity, message: impl Into<String>\) -> Self \{ "
-                   r"Diagnostic \{ severity, code: (\w+),", read(DIAGNOSTIC), "default code")[1]
-    require(default == "None", "review code assigned to line_failure")
     spec = (SPEC / "spec/language/04-modules.md").read_text()
     expected = only(r"Writing the same Pome in both .*?is a compile error \((E[0-9]+)\)", spec,
                     "duplicate Pome")[1]
@@ -111,7 +118,7 @@ def paths(appendix, syntax):
 def overlap (deps dev : List String) : Option String :=
   dev.find? fun p => deps.contains p
 
-def lineFailure : Option Nat := {default.lower()}
+def emittedCollision : Nat := {number(emitted)}
 
 def actualGuard : Bool × String := ({str(not guard[1]).lower()}, "{guard[0]}")
 
@@ -152,8 +159,11 @@ EXAMPLES = {
     "E2308": ("通常依存と開発依存で同じ Pome を指定", "manifest-code manifest-overlap"),
     "E3001": ("型の不一致後に残る整数制約", "integer-rollback integer-alternative union-trace"),
     "W3001": ("main の戻り値", "main"),
-    "E3004": ("整数リテラルの範囲", "literals numerals"),
+    "W3003": ("仕様の lint 番号。検査した公開番号表に登録なし", ""),
+    "E4202": ("仕様では廃止。ドライバの定数が残る", ""),
+    "E3004": ("整数リテラルの範囲と最小値の表し方", "literals numerals int-spelling"),
     "E3102": ("UInt8 を列挙したパターンの網羅性", "byte-match finite-match"),
+    "E3108": ("束縛の中の定数と、失敗し得るパターン全体の診断位置", "binding-const"),
     "W3101": ("UInt8 の末尾のワイルドカードと冗長性", "byte-match finite-match"),
     "E4108": ("Process の丸括弧の省略", "diagnostic-transition process-parens"),
     "W4101": ("丸括弧の省略に対する警告の移行", "diagnostic-transition process-parens"),

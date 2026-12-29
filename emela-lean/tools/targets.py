@@ -519,6 +519,44 @@ def index_check():
             print(f"{name}: {len(rows)} Array.get matches with ordered effects, faults and mixed radices", flush=True)
 
 
+def structural(compiler=COMPILER, *, allow_prior=False):
+    rows = [line.split("\t") for line in oracle("StructuralOracle")]
+    require(all(len(row) == 3 for row in rows), "structural oracle row")
+    labels, expected, prior = map(list, zip(*rows))
+    require(len(set(labels)) == len(rows) == 48 and expected != prior, "structural cases")
+    differences = {}
+    with tempfile.TemporaryDirectory(prefix="emela-structural-") as tmp:
+        root = Path(tmp)
+        (root / "src").mkdir()
+        (root / "Pome.toml").touch()
+        shutil.copyfile(TESTS / "structural.emel", root / "src/main.emel")
+        for name, cmd in commands(root):
+            ok([compiler, "build", "--target", name, root], timeout=300)
+            result = run(cmd)
+            actual = result.stdout.splitlines()
+            require(result.returncode == 0 and not result.stderr, f"{name}: {result.stderr[:500]}")
+            require(actual == expected or (allow_prior and name == "js" and actual == prior),
+                    f"{name}: unexpected structural self-comparison: {actual[:8]}")
+            differences[name] = [k for k, a, b in zip(labels, actual, expected) if a != b]
+    return {"cases_per_target": len(rows), "different_from_spec_model": differences}
+
+
+def ordered():
+    expected = oracle("OrderedOracle")
+    require(sum(line.startswith("result ") for line in expected) == 4 * 2 * 5 * 5, "ordered case count")
+    with tempfile.TemporaryDirectory(prefix="emela-ordered-") as tmp:
+        root = Path(tmp)
+        (root / "src").mkdir()
+        (root / "Pome.toml").touch()
+        shutil.copyfile(TESTS / "ordered.emel", root / "src/main.emel")
+        for name, cmd in commands(root):
+            ok([COMPILER, "build", "--target", name, root], timeout=300)
+            actual = run(cmd)
+            require(actual.returncode == 0 and not actual.stderr and actual.stdout.splitlines() == expected,
+                    f"{name}: ordered predicate observation differs: {actual.stderr[:500]}")
+            print(f"{name}: 200 Map and Set short-circuit traces match Lean", flush=True)
+
+
 def library():
     with tempfile.TemporaryDirectory(prefix="emela-library-") as tmp:
         root = Path(tmp)
@@ -544,6 +582,8 @@ def verify():
     index_check()
     byte_and_features()
     formatter()
+    print("Structural self-comparison:", structural(), flush=True)
+    ordered()
     library()
     with tempfile.TemporaryDirectory(prefix="emela-pair-") as tmp:
         root = Path(tmp)
@@ -568,4 +608,13 @@ def verify():
 
 
 if __name__ == "__main__":
-    verify()
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--structural", type=Path, help="observe self-comparison on another compiler")
+    args = parser.parse_args()
+    if args.structural:
+        print(json.dumps(structural(args.structural.resolve(), allow_prior=True)))
+    else:
+        verify()

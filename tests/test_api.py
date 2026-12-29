@@ -42,6 +42,7 @@ class ApiTests(unittest.TestCase):
             "Counter": "Data.counts",
             "itertools.batched": "Data.chunks",
             "Rust windows": "Data.windows",
+            "切れ目": "Data.split_at_cuts",
             "標準出力": "Std.Console.print_line",
             "配列添字": "Std.Array.get",
             "添字から座標": "Grid.position",
@@ -65,8 +66,8 @@ class ApiTests(unittest.TestCase):
         public = {row["name"] for row in self.rows if row["pome"] and row["kind"] == "fn"}
         proved = {name for name in public if not self.cards[name].get("test_helper")}
         helpers = {name for name in public if self.cards[name].get("test_helper")}
-        self.assertEqual(len(proved), 21)
-        self.assertEqual(sum(n.startswith("Data.") for n in proved), 15)
+        self.assertEqual(len(proved), 22)
+        self.assertEqual(sum(n.startswith("Data.") for n in proved), 16)
         self.assertEqual(sum(n.startswith("Grid.") for n in proved), 6)
         for name in proved:
             card = self.cards[name]
@@ -80,7 +81,19 @@ class ApiTests(unittest.TestCase):
             self.assertFalse(card.get("proofs"), name)
             self.assertTrue(card["note"] and card["example"], name)
             self.assertTrue(card.get("edge") or card.get("failure"), name)
-        self.assertEqual(sum("example" in c for c in self.cards.values()), 44)
+        self.assertEqual(sum("example" in c and not c.get("when_available")
+                             for c in self.cards.values()), 45)
+
+    def test_optional_examples_follow_actual_compiler_exports(self):
+        available = {r["name"] for r in self.rows if r["kind"] == "fn"}
+        optional = {f"Std.{kind}.{op}" for kind in ("Map", "Set") for op in ("any", "all")}
+        shown = {name for name, card in self.cards.items() if card.get("when_available")}
+        self.assertEqual(shown, optional & available)
+        with TemporaryDirectory() as tmp:
+            local = Path(tmp) / "cards.json"
+            local.write_text('{"Data.missing": {"when_available": true}}')
+            with self.assertRaisesRegex(ValueError, "optional standard"):
+                catalog.read_cards(local)
 
     def test_brief_generic_call_hints(self):
         jsonl_brief = self.cli("Data.JsonLines.decode", "--brief")

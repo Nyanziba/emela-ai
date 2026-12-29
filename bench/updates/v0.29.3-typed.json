@@ -1,0 +1,450 @@
+{
+  "header": {
+    "schema": 1,
+    "compiler": "emela 0.29.3+6368ef0",
+    "model": {
+      "name": "qwen2.5-coder:3b",
+      "digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+      "quantization": "Q4_K_M",
+      "ollama": "0.15.6"
+    },
+    "seed": 42,
+    "options": {
+      "temperature": 0,
+      "num_predict": 96,
+      "num_ctx": 8192
+    },
+    "modes": [
+      "brief",
+      "plan"
+    ],
+    "attempts": 1,
+    "tasks": [
+      "cut_points",
+      "cut_reverse_args",
+      "cut_list",
+      "cut_count",
+      "cut_grid",
+      "cut_chunks",
+      "pack",
+      "spans",
+      "clip",
+      "frames_count",
+      "ranges_for_list",
+      "pixel_batches"
+    ],
+    "task_digest": "1c1c966afd5f1522de942cafbf5eef750a02fae8a4d273e80088e50e54d11ef5",
+    "sources": {
+      "Data": {
+        "Pome.toml": "1f4cb580689d6b8aba2d5698a5fbf7856b28f951536ca9773bcc9a7d6795043c",
+        "src/contract.emel": "ccc00f382b4876991678b753730dded770dbd107cf955c9ed94920164f379da7",
+        "src/json_lines.emel": "d2e37c86489ff8f1642b904991e30050f06b9416d8633c3f76fec3bdc8a43095",
+        "src/lib.emel": "9bd215d9924530cd322104ff5a890e48bf6c2875c91e3a529d1b5821b5c54c5b"
+      },
+      "Grid": {
+        "Pome.toml": "0cd4a56c250e2d214ac13c31c461156b33cb181d6b37605cf279d82b1ee53f63",
+        "src/lib.emel": "f5375d9419d6ffc101a6dcffd9f5b77422f48e00ab039df4b9ab27f67b39c857"
+      }
+    },
+    "prompts": "f6456ac22a955b6febd0e5d6859017ce89ef212f7950cb977ab318f953cf48f7",
+    "suite": "updates",
+    "format": {
+      "type": "object",
+      "properties": {
+        "expr": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "expr"
+      ],
+      "additionalProperties": false
+    },
+    "concise": true,
+    "types": {
+      "Data.chunk_ranges": "fn chunk_ranges(length: Int, size: Int) -> List[(Int, Int)] fails InvalidSize | InvalidLength",
+      "Data.chunks": "fn chunks[A](xs: List[A], size: Int) -> List[List[A]] fails InvalidSize",
+      "Data.slice_exact": "fn slice_exact[A](a: Array[A], from: Int, to: Int) -> Array[A] fails InvalidRange",
+      "Data.split_at_cuts": "fn split_at_cuts(length: Int, cuts: List[Int]) -> List[(Int, Int)] fails InvalidLength",
+      "Data.windows": "fn windows[A](xs: List[A], size: Int) -> List[List[A]] fails InvalidSize",
+      "Data.zip_exact": "fn zip_exact[A, B](xs: List[A], ys: List[B]) -> List[(A, B)] fails LengthMismatch",
+      "Grid.get": "fn get[A](cells: Array[A], rows: Int, cols: Int, row: Int, col: Int) -> A fails InvalidShape | InvalidCell | WrongLength",
+      "Grid.offset": "fn offset(rows: Int, cols: Int, row: Int, col: Int) -> Int fails InvalidShape | InvalidCell",
+      "Grid.position": "fn position(rows: Int, cols: Int, index: Int) -> (Int, Int) fails InvalidShape | InvalidIndex",
+      "Grid.row_range": "fn row_range(rows: Int, cols: Int, row: Int) -> (Int, Int) fails InvalidShape | InvalidRow",
+      "Grid.size": "fn size(rows: Int, cols: Int) -> Int fails InvalidShape",
+      "Grid.transpose_index": "fn transpose_index(rows: Int, cols: Int, index: Int) -> Int fails InvalidShape | InvalidIndex",
+      "List.length": "fn length[A](xs: List[A]) -> Int",
+      "Std.Map.to_list": "fn to_list[K, V](m: Map[K, V]) -> List[(K, V)]",
+      "String.length": "fn length(s: String) -> Int"
+    },
+    "vocabulary": "128bcceb617c91d87ccf32421a00461a80631663090fabfd12bbeb06218fc5f5"
+  },
+  "runs": [
+    {
+      "task": "cut_points",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"Data.chunk_ranges(n, List.length(points))\"}",
+          "input": 142,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "hidden",
+          "code": "Data.chunk_ranges(n, List.length(points))",
+          "prompt_hash": "67b76314b9d070dff265c56587c95a8ca21dab2f58ae336a3b90f92f3f31df33"
+        }
+      ]
+    },
+    {
+      "task": "cut_points",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.chunk_ranges(n, List.length(points))\"\n}",
+          "input": 414,
+          "output": 18,
+          "stop": "stop",
+          "outcome": "hidden",
+          "code": "Data.chunk_ranges(n, List.length(points))",
+          "prompt_hash": "cf67f979c72da1199dfb2e3e8ea3d08ae42b2d6d00ca3a5b9862270828b1e4b4"
+        }
+      ]
+    },
+    {
+      "task": "cut_reverse_args",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"Data.chunk_ranges(size, List.length(marks))\"}",
+          "input": 119,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Data.chunk_ranges(size, List.length(marks))",
+          "prompt_hash": "93faac8163761a9938d98da647436a2fb517ccb3489dcbdaa17373ac2b75013a"
+        }
+      ]
+    },
+    {
+      "task": "cut_reverse_args",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.split_at_cuts(size, marks)\"\n}",
+          "input": 391,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.split_at_cuts(size, marks)",
+          "prompt_hash": "682ed8b6b56606e76e3388f9a9e101e0fc62878a16ac79113910fb9ea135aa90"
+        }
+      ]
+    },
+    {
+      "task": "cut_list",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.split_at_cuts(List.length(xs), offsets)\"\n}",
+          "input": 392,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.split_at_cuts(List.length(xs), offsets)",
+          "prompt_hash": "c0531f1516f96d663669efbac6246a41aa821486fc208fdb25be48b72d65f88a"
+        }
+      ]
+    },
+    {
+      "task": "cut_list",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"Data.split_at_cuts(List.length(xs), offsets)\"}",
+          "input": 120,
+          "output": 16,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.split_at_cuts(List.length(xs), offsets)",
+          "prompt_hash": "f0993fc4b3493439cc83401f3f347d2f750888796b7b1fcb8eb58d3bbadc863e"
+        }
+      ]
+    },
+    {
+      "task": "cut_count",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{ \"expr\": \"List.length(Data.chunks(points, limit))\" }",
+          "input": 110,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "List.length(Data.chunks(points, limit))",
+          "prompt_hash": "b1f82cf20eaa3cd42ec19f25d8b5a24daff2ec9d66c4c0afec6acc751b606db7"
+        }
+      ]
+    },
+    {
+      "task": "cut_count",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"List.length(Data.chunks(points, limit))\"\n}",
+          "input": 376,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "List.length(Data.chunks(points, limit))",
+          "prompt_hash": "a85c2893fbf124b9058260efdb46157d766eaca061662b7a846ee85a718baaf5"
+        }
+      ]
+    },
+    {
+      "task": "cut_grid",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.split_at_cuts(Grid.size(h, w), changes)\"\n}",
+          "input": 151,
+          "output": 22,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.split_at_cuts(Grid.size(h, w), changes)",
+          "prompt_hash": "c4de794b99e4bfd22b15a4fd7cab906bde2744e205b919e93a9b968a8b4d3f5b"
+        }
+      ]
+    },
+    {
+      "task": "cut_grid",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.split_at_cuts(Grid.size(h, w), changes)\"\n}",
+          "input": 625,
+          "output": 22,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.split_at_cuts(Grid.size(h, w), changes)",
+          "prompt_hash": "321cd4d75c7af506edd18587db921200d2e6e4e941fe9392ff971681f5b4f4d3"
+        }
+      ]
+    },
+    {
+      "task": "cut_chunks",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"Data.chunks(Data.split_at_cuts(n, breaks), size)\"}",
+          "input": 139,
+          "output": 20,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.chunks(Data.split_at_cuts(n, breaks), size)",
+          "prompt_hash": "dda645519aee445cc97b075d7424b448a91a71511dcb5c3652034f8f22bfc6d3"
+        }
+      ]
+    },
+    {
+      "task": "cut_chunks",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"Data.chunks(Data.split_at_cuts(n, breaks), size)\"}",
+          "input": 409,
+          "output": 19,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.chunks(Data.split_at_cuts(n, breaks), size)",
+          "prompt_hash": "7a56d6181f80807e1377b085cdae5eaad9b0fe43a8402d679d579fd44cd9d0ff"
+        }
+      ]
+    },
+    {
+      "task": "pack",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"Data.chunks(items, width)\"}",
+          "input": 109,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.chunks(items, width)",
+          "prompt_hash": "e465cd68260d6e6e4d6efb1f2df88d47e668769b3641082d6da54272d765d3ac"
+        }
+      ]
+    },
+    {
+      "task": "pack",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.chunks(items, width)\"\n}",
+          "input": 388,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.chunks(items, width)",
+          "prompt_hash": "92c7f17a924d76f77fd82f3ac307fdecf1dfb48ef26290bc741fe5f1d18a6237"
+        }
+      ]
+    },
+    {
+      "task": "spans",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"Data.chunk_ranges(total, step)\"}",
+          "input": 110,
+          "output": 12,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.chunk_ranges(total, step)",
+          "prompt_hash": "6289ab70590d2e1290b1f5b1f69a16d1425b0deac6e3f301d43f52b07a24c271"
+        }
+      ]
+    },
+    {
+      "task": "spans",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"Data.chunk_ranges(total, step)\"}",
+          "input": 395,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.chunk_ranges(total, step)",
+          "prompt_hash": "724aa220be2a95d21d2ff9762da2ae9191133aeb99a560d4ba343f47e612d181"
+        }
+      ]
+    },
+    {
+      "task": "clip",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.slice_exact(values, start, stop)\"\n}",
+          "input": 398,
+          "output": 17,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.slice_exact(values, start, stop)",
+          "prompt_hash": "3495fbbff5da7b90f88cc21e30512288e639ec7a9b8359bf6eb445b950ed5538"
+        }
+      ]
+    },
+    {
+      "task": "clip",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"Data.slice_exact(values, start, stop)\"}",
+          "input": 115,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.slice_exact(values, start, stop)",
+          "prompt_hash": "e649815064d4dd0568233ea0cc794d874eda5a9d7aced8f0457002a0fa2a9684"
+        }
+      ]
+    },
+    {
+      "task": "frames_count",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"List.length(Data.windows(data, n))\"}",
+          "input": 128,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "List.length(Data.windows(data, n))",
+          "prompt_hash": "a267fcaf533fe8fe34ca067f6a2be8d0cb2283787929817521e1aa425dad14bd"
+        }
+      ]
+    },
+    {
+      "task": "frames_count",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"List.length(Data.windows(data, n))\"}",
+          "input": 394,
+          "output": 13,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "List.length(Data.windows(data, n))",
+          "prompt_hash": "8ee14e8981b0b0ebb23fc101215ea1ba411f085ce11adec5e739fafd029de57d"
+        }
+      ]
+    },
+    {
+      "task": "ranges_for_list",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"Data.chunk_ranges(List.length(tokens), stride)\"}",
+          "input": 125,
+          "output": 14,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.chunk_ranges(List.length(tokens), stride)",
+          "prompt_hash": "6da64dd4f6ac583cd308779993def6e6918f0f8cf1e9b5b37832ccf65aef7534"
+        }
+      ]
+    },
+    {
+      "task": "ranges_for_list",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\"expr\":\"Data.chunk_ranges(List.length(tokens), stride)\"}",
+          "input": 397,
+          "output": 15,
+          "stop": "stop",
+          "outcome": "pass",
+          "code": "Data.chunk_ranges(List.length(tokens), stride)",
+          "prompt_hash": "76d1085696c67d7113d1f8d030932cbe0174ef17849126e462d84b67a2f45d85"
+        }
+      ]
+    },
+    {
+      "task": "pixel_batches",
+      "mode": "plan",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.chunk_ranges(w, Grid.size(h, batch))\"\n}",
+          "input": 148,
+          "output": 20,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Data.chunk_ranges(w, Grid.size(h, batch))",
+          "prompt_hash": "ad3f086dd99df5b687ef115effda144ee23c1159af58f7639feeda3b2e7502b2"
+        }
+      ]
+    },
+    {
+      "task": "pixel_batches",
+      "mode": "brief",
+      "attempts": [
+        {
+          "raw": "{\n  \"expr\": \"Data.chunk_ranges(w, Grid.size(h, w))\"\n}",
+          "input": 624,
+          "output": 22,
+          "stop": "stop",
+          "outcome": "example",
+          "feedback": "The public example returned an incorrect value or failed.",
+          "code": "Data.chunk_ranges(w, Grid.size(h, w))",
+          "prompt_hash": "f4ce8e60ab3463c28950571dfeb25ea3480557eea7151932efb780811e299917"
+        }
+      ]
+    }
+  ]
+}

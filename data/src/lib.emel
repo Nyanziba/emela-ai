@@ -123,6 +123,33 @@ fn valid_range(from: Int, to: Int, length: Int) -> Bool {
   0 <= from && from <= to && to <= length
 }
 
+## Split [0, length) at distinct interior cuts. Ignore order, repeats and exterior values.
+## A zero length gives no ranges. A negative length fails before sorting.
+pub fn split_at_cuts(length: Int, cuts: List[Int]) -> List[(Int, Int)] fails InvalidLength {
+  if length < 0 { fail InvalidLength(length:) }
+  split_cuts_loop(List.sort(cuts), 0, length, [])
+}
+
+fn split_cuts_loop(
+  cuts: List[Int],
+  start: Int,
+  length: Int,
+  acc: List[(Int, Int)],
+) -> List[(Int, Int)] {
+  cuts match {
+    [] -> if start < length {
+      List.reverse([(start, length), ..acc])
+    } else {
+      List.reverse(acc)
+    }
+    [cut, ..rest] -> if start < cut && cut < length {
+      split_cuts_loop(rest, cut, length, [(start, cut), ..acc])
+    } else {
+      split_cuts_loop(rest, start, length, acc)
+    }
+  }
+}
+
 ## Read [from, to). Empty slices at either boundary are valid. Reject clipping or reversal.
 pub fn slice_exact[A](a: Array[A], from: Int, to: Int) -> Array[A] fails InvalidRange {
   length = Array.size(a)

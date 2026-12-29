@@ -1,6 +1,6 @@
 # Data 0.2.0
 
-標準ライブラリだけを使うローカル Pome です。アプリ側の [依存関係の設定](../examples/Pome.toml) と [15 関数の仕様・証明](../docs/PROOFS.md) を参照してください。テスト時の契約検査には `Data.Contract` も使えます。
+標準ライブラリだけを使うローカル Pome です。アプリ側の [依存関係の設定](../examples/Pome.toml) と [16 関数の仕様・証明](../docs/PROOFS.md) を参照してください。テスト時の契約検査には `Data.Contract` も使えます。
 
 ```emela
 import Data.{InvalidSize, RangeGap}
@@ -11,6 +11,7 @@ fn example() {
   assert Data.chunks([1, 2, 3], 2) == [[1, 2], [3]]
   assert Data.windows([1, 2, 3], 2) == [[1, 2], [2, 3]]
   assert Data.check_ranges([(0, 2), (2, 5)], 5) == ()
+  assert Data.split_at_cuts(7, [5, 2, 5, 0, 9]) == [(0, 2), (2, 5), (5, 7)]
   assert JsonLines.decode("1\n2\n") == [1, 2]
   invalid = {
     Data.chunks([1], 0)
@@ -35,6 +36,7 @@ fn example() {
 | `Data.chunks` | 正の幅で重ならずに区切る。最後の短い部分も残す |
 | `Data.windows` | 正の幅で 1 要素ずつ進める。完全な窓だけを返す |
 | `Data.chunk_ranges` | 長さを区間の列にする。正の幅、非負の長さの順に検査。終端は含めない |
+| `Data.split_at_cuts` | 長さと切れ目の位置から半開区間を作る。順不同で重複・両端・範囲外は無視。長さ 0 なら空の列、負なら `InvalidLength` |
 | `Data.check_ranges` | 半開区間の列が `[0, length)` を漏れ・重複・空区間なく順に覆うか検査。最初の違反で種類と 0 始まりの位置を報告 |
 | `Data.slice_exact` | 配列の `[from, to)`。負・逆順・範囲外を拒否し、空区間は許す |
 | `Data.zip_exact` | 長さが違えば `LengthMismatch` に 0 始まりの最初の不一致位置を入れる |

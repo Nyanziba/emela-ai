@@ -52,6 +52,11 @@ class ImagePlanningTests(unittest.TestCase):
         pick = image_trials.choose(self.compiler, self.sigs, args, first)
         self.assertEqual(pick["candidate"], "Grid.get(buffer, height, width, y, x)")
 
+    def test_minimum_int_in_an_image_and_expected_value(self):
+        sample = '{"h":1,"w":2,"x":1,"y":0,"cells":[2147483647,-2147483648],"expect":-2147483648}'
+        candidates, _ = image_plan.select(self.compiler, self.sigs, [sample])
+        self.assertEqual(candidates, ["Grid.get(cells, h, w, y, x)"])
+
     def test_reject_non_values_before_compiling(self):
         for example in [
             '{"h":0,"h":1,"w":1,"expect":1}',
@@ -59,6 +64,7 @@ class ImagePlanningTests(unittest.TestCase):
             '{"h":0,"w":1,"expect":"foo()"}',
             '{"h":0,"w":1,"expect":[1,2,3]}',
             '{"h":0,"w":2147483648,"expect":0}',
+            '{"h":0,"w":-2147483649,"expect":0}',
             '{"h":0,"w":[1,2.5],"expect":0}',
             '{"h":0,"w":1,"foo()":2,"expect":1}',
             '["h","w"]',

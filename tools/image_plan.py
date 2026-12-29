@@ -91,12 +91,6 @@ def choices(sigs, parameters, returns, roles=axes.ROLE):
     return found
 
 
-def integer(n):
-    if type(n) is not int or not -(2**31) <= n < 2**31:
-        raise ValueError("符号付き 32 ビットの整数が必要です。")
-    return str(n)
-
-
 def input_case(raw, order=None):
     def fields(pairs):
         result = dict(pairs)
@@ -112,10 +106,10 @@ def input_case(raw, order=None):
     expected = item.pop("expect")
     if isinstance(expected, list) and len(expected) == 2:
         returns = "(Int, Int)"
-        value = "(" + ", ".join(map(integer, expected)) + ")"
+        value = "(" + ", ".join(map(grade.int_literal, expected)) + ")"
     else:
         returns = "Int"
-        value = integer(expected)
+        value = grade.int_literal(expected)
     params, arguments = [], []
     if order is not None and set(order) != item.keys():
         raise ValueError("全ての例の変数名を揃えてください。")
@@ -127,10 +121,10 @@ def input_case(raw, order=None):
             if len(n) > 512:
                 raise ValueError("配列の例は 512 個までです。")
             params.append(key + ": Array[Int]")
-            arguments.append("Array.from_list([" + ",".join(map(integer, n)) + "])")
+            arguments.append("Array.from_list([" + ",".join(map(grade.int_literal, n)) + "])")
         else:
             params.append(key + ": Int")
-            arguments.append(integer(n))
+            arguments.append(grade.int_literal(n))
     return ", ".join(params), returns, [", ".join(arguments), value]
 
 

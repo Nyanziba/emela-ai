@@ -234,6 +234,17 @@ fn main() {
     lengths = [1073741823, 1073741824, 1073741825, 1500000000, LARGEST - 1, LARGEST]
     widths = [0, 536870912, 1073741823, 1073741824, 1073741825, 1500000000, LARGEST - 1, LARGEST]
     List.each(lengths, |n| List.each(widths, |w| ranges(n, w)))
+    points = [SMALLEST, -1, 0, 1, 2, 4, LARGEST - 1, LARGEST]
+    List.each([SMALLEST, -1, 0, 1, 2, 3, 5, LARGEST], |n| {
+      List.each(List.range(0, 4), |k| {
+        List.each(sequences(points, k), |cuts| {
+          result = pairs(Data.split_at_cuts(n, cuts)) escape {
+            InvalidLength(length:) -> "InvalidLength #{length}"
+          }
+          emit("split_at_cuts #{n} #{Json.encode(cuts)}", result)
+        })
+      })
+    })
     valid_range_checks()
     edge_range_checks()
   }

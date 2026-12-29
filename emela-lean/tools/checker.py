@@ -1,13 +1,80 @@
 """Extract guard policy, length splits and experimental feature tables."""
 import re
 
-from extract import EMELA, SPEC, compact, equations, function, only, parse, require, strings
+from diagnostic_codes import CODES
+from extract import EMELA, SPEC, TYPES, compact, equations, function, only, parse, require, strings
 
 MATCH = "crates/emela-types/src/exhaustiveness.rs"
 SHAPES = "crates/emela-types/src/exhaustiveness/coverage.rs"
 FEATURES = "crates/emela-driver/src/project/experimental.rs"
 RESOLVE = "crates/emela-resolve/src/lib.rs"
 SYNTAX = "crates/emela-syntax/src/lib.rs"
+MAP = "crates/emela-core/lib/std/map.emel"
+SET = "crates/emela-core/lib/std/set.emel"
+PATTERNS = "crates/emela-types/src/check.rs"
+TYPE_ERRORS = "crates/emela-types/src/diagnostic.rs"
+DRIVER = "crates/emela-driver/src/diagnostic/types.rs"
+
+
+def binding_sites(body):
+    """Keep the order of the two early exits and where each error points."""
+    arm = only(r"^ +CoverageSite::Binding \{ pat, ty \} => \{(.*?)^ {16}\}$", body, "binding coverage")[1]
+    branch = parse(re.escape(compact("""
+        let ty = self.ctx.resolve(&ty);
+        if ty == Ty::Error { continue; }
+        let arm = shapes.arm(pat, &ty, false);
+        let result = check_match(&shapes, &ty, &[arm]);
+        if NEGATEresult.missing.is_empty() {
+            self.diags.push(Diagnostic {
+                span: Some(self.program.pats[pat].span),
+                kind: DiagnosticKind::RefutableBinding {
+                    missing: witnesses(&result.missing),
+                    ensure: self.sees_feature(emela_resolve::ENSURE),
+                },
+            });
+            continue;
+        }
+        for (def, span) in crate::check::pat_consts(self.program, pat) {
+            self.diags.push(Diagnostic {
+                span: Some(span),
+                kind: DiagnosticKind::ConstInBinding {
+                    name: self.program.defs[def].name.clone(),
+                },
+            });
+        }
+    """)).replace("NEGATE", r"(!?)"), compact(re.sub(r"//[^\n]*", "", arm)), "binding guard")
+    return f"""def bindingSites (typeError exhaustive : Bool) (spans : List Nat) : List (Option Nat) :=
+  if typeError then []
+  else if {branch[1]}exhaustive then [none]
+  else spans.map some"""
+
+
+def bindings(emela):
+    check = (emela / PATTERNS).read_text()
+    require("collect_pat_refs(program, pat, &mut refs); refs.defs }" in compact(check)
+            and "PatKind::Const(Res::Def(def)) => out.defs.push((*def, p.span))," in function(check, "collect_pat_refs"),
+            "review resolved const spans")
+    require("ConstInBinding { name: SmolStr }," in (emela / TYPE_ERRORS).read_text(),
+            "review const diagnostic payload")
+    code = only(r'^pub const REFUTABLE_BINDING: &str = "E(\d+)";', (emela / CODES).read_text(), "binding code")
+    for name in ("ConstInBinding", "RefutableBinding"):
+        arm = only(r"^ +TypeDiagnosticKind::" + name + r" \{[^\n]*\} => \{(.*?)^ {12}\}$",
+                   (emela / DRIVER).read_text(), name)[1]
+        require("Severity::Error, Some(code::REFUTABLE_BINDING)," in compact(arm), "review " + name)
+    yield binding_sites((emela / TYPES).read_text())
+    yield "def bindingCode : Nat := " + code[1]
+
+
+def predicates(emela):
+    tree, values = ((emela / path).read_text() for path in (MAP, SET))
+    for name in ("any", "all"):
+        match = parse(
+            r"m match \{ Empty -> (True|False) Node\(key:, value:, left:, right:, \.\.\) -> "
+            + name + r"\(left, f\) (\|\||&&) f\(key, value\) \2 " + name + r"\(right, f\) \}",
+            function(tree, name), "ordered " + name)
+        require(match[1] == {"||": "False", "&&": "True"}[match[2]], "non-neutral empty tree")
+        require(function(values, name) == f"s.inner.{name}(|x, _| f(x))", "set delegation changed")
+        yield f"def {name}Neutral : Bool := {match[1].lower()}"
 
 
 def patterns(src, functions):
@@ -22,11 +89,20 @@ def patterns(src, functions):
             if cx.useful(&rows, &[&arm.pat], &tys, 1).is_empty() { redundant.push(i); }
             if GUARD { rows.push(vec![&arm.pat]); }
         }
-        let missing = cx .useful(&rows, &[&WILD], &tys, WITNESS_LIMIT)
-            .into_iter() .map(|mut ws| ws.pop().expect("a one-column witness")) .collect();
+        let mut missing = Vec::new();
+        for mut ws in cx.useful(&rows, &[&WILD], &tys, WITNESS_LIMIT) {
+            let witness = ws.pop().expect("a one-column witness");
+            if !missing.contains(&witness) { missing.push(witness); }
+        }
         MatchCheck { missing, redundant }
     """)).replace("GUARD", r"(!?)arm\.guarded"), function(src, "check_match"), "check_match")
     yield f"def includeArm (guarded : Bool) : Bool := {loop[1]}guarded"
+    require("(TyShape::Enum(variants), Ctor::Variant(v)) if variants[*v].hidden => Witness::Wild,"
+            in function(src, "wrap"), "review hidden constructors")
+    yield """def visibleTag (hidden : Bool) (tag : Nat) : Option Nat :=
+  if hidden then none else some tag"""
+    yield """def addExample (seen : List (Option Nat)) (item : Option Nat) : List (Option Nat) :=
+  if seen.contains item then seen else seen ++ [item]"""
     split = function(src, "split_ctors")
     offset = only(r"n = n\.max\(if \*rest \{ prefix\.len\(\) \} else \{ prefix\.len\(\) \+ (\d+) \}\);",
                   split, "list partition")[1]
@@ -75,7 +151,9 @@ def features(emela, spec):
 
 
 def generate(emela=EMELA, spec=SPEC):
+    require("hidden: data.is_opaque && data.module != *self.module," in (emela / SHAPES).read_text(),
+            "review opaque constructor visibility")
     blocks = ["import Emela.IR", "/- Generated by tools/checker.py. -/", "namespace Emela.Checker",
               *patterns((emela / MATCH).read_text(), (spec / "spec/language/06-functions.md").read_text()),
-              *features(emela, spec), "end Emela.Checker"]
+              *features(emela, spec), *predicates(emela), *bindings(emela), "end Emela.Checker"]
     return "\n\n".join(blocks) + "\n"

@@ -1,0 +1,34 @@
+import Std.Console.{Console, SystemConsole}
+
+type Reading(id: Int, value: Float) derive Eq
+
+fn report(equal: Bool, different: Bool) -> () uses { Console } {
+  console <- Console
+  console.print_line("#{equal} #{different}")
+}
+
+fn generic[A: Eq](a: A) -> () uses { Console } {
+  report(a == a, a != a)
+}
+
+fn check(text: String) -> () uses { Console } {
+  x = Float.parse(text) escape { ParseError(_) -> 0.0 }
+  pair = (0, x)
+  xs = [1.0, x]
+  tree = Some((xs, [xs]))
+  sample = Reading(id: 3, value: x)
+  report(x == x, x != x)
+  report(pair == pair, pair != pair)
+  report(xs == xs, xs != xs)
+  report(tree == tree, tree != tree)
+  report(sample == sample, sample != sample)
+  generic(tree)
+  generic(sample)
+  report([1, 2] == [1, 2], [1, 2] != [1, 2])
+}
+
+fn main() {
+  with SystemConsole {
+    List.each(["NaN", "0.0", "-0.0", "1.75", "Infinity", "-Infinity"], check)
+  }
+}

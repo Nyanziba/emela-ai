@@ -163,6 +163,8 @@ def read_cards(path):
                 raise ValueError(f"{name}.{field}: expected non-empty text")
         if "test_helper" in card and type(card["test_helper"]) is not bool:
             raise ValueError(f"{name}.test_helper: expected a boolean")
+        if "when_available" in card and (path != STD_CARDS or card["when_available"] is not True):
+            raise ValueError(f"{name}: when_available is only for optional standard APIs")
         if card.get("test_helper") and card.get("proofs"):
             raise ValueError(f"{name}: test_helper cannot also declare proofs")
         if "failure" in card and len(card["failure"]) != 2:
@@ -284,6 +286,9 @@ def catalog(emela, projects, refresh=False):
                 raise ValueError(f"Ambiguous public symbol {row['name']}")
             names.add(slot)
             row["pome"] = pome
+        # Published releases and main can share a version number but expose different functions.
+        functions = {r["name"] for r in batch if r["kind"] == "fn"}
+        extra = {k: v for k, v in extra.items() if not v.get("when_available") or k in functions}
         absent = extra.keys() - {r["name"] for r in batch}
         if absent:
             raise ValueError(f"{card_path}: API missing from compiler: {sorted(absent)}")

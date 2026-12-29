@@ -30,6 +30,33 @@ fn reject_non_positive_sizes_even_on_empty_inputs() {
 }
 
 @test
+fn split_at_cuts_keeps_only_distinct_interior_points() {
+  spans = Lib.split_at_cuts(8, [5, 0, 2, 5, -1, 8, 18, 2])
+  assert spans == [(0, 2), (2, 5), (5, 8)]
+  Lib.check_ranges(spans, 8)
+  assert Lib.split_at_cuts(0, [1, -1]) == []
+  assert Lib.split_at_cuts(1, []) == [(0, 1)]
+  assert Lib.split_at_cuts(4, [4, 0, 5]) == [(0, 4)]
+  assert Lib.split_at_cuts(4, [3, 2, 1]) == [(0, 1), (1, 2), (2, 3), (3, 4)]
+}
+
+@test
+fn split_at_cuts_handles_int_bounds() {
+  max = 2147483647
+  min = -2147483647 - 1
+  spans = Lib.split_at_cuts(max, [max, max - 1, 1, min, 1])
+  assert spans == [(0, 1), (1, max - 1), (max - 1, max)]
+  Lib.check_ranges(spans, max)
+  rejected = Some(Lib.split_at_cuts(min, [max])) escape {
+    InvalidLength(length:) -> {
+      assert length == min
+      None
+    }
+  }
+  assert rejected == None
+}
+
+@test
 fn windows_need_a_complete_group() {
   assert Lib.windows([1, 2, 3, 4], 2) == [[1, 2], [2, 3], [3, 4]]
   assert Lib.windows([1, 2], 1) == [[1], [2]]

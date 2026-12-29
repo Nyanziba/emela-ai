@@ -16,6 +16,7 @@ Lean の環境で宣言の型と本体の参照をたどった。次の登録定
 | [precedence](PAIRS.md#precedence) | — | [pratt](PAIRS.md#pratt) | 5 |
 | [pratt](PAIRS.md#pratt) | [precedence](PAIRS.md#precedence) | [index-expression](PAIRS.md#index-expression) · [pipeline](PAIRS.md#pipeline) | 5 |
 | [numerals](PAIRS.md#numerals) | [literals](PAIRS.md#literals) | [index-expression](PAIRS.md#index-expression) | 8 |
+| [int-spelling](PAIRS.md#int-spelling) | [signed](PAIRS.md#signed) | — | 2 |
 | [literals](PAIRS.md#literals) | — | [checked-arithmetic](PAIRS.md#checked-arithmetic) · [checked-index](PAIRS.md#checked-index) · [index-expression](PAIRS.md#index-expression) · [numerals](PAIRS.md#numerals) | 1 |
 | [integer-constraints](PAIRS.md#integer-constraints) | — | [integer-alternative](PAIRS.md#integer-alternative) · [integer-rollback](PAIRS.md#integer-rollback) | 2 |
 | [integer-rollback](PAIRS.md#integer-rollback) | [integer-constraints](PAIRS.md#integer-constraints) | — | 5 |
@@ -24,6 +25,8 @@ Lean の環境で宣言の型と本体の参照をたどった。次の登録定
 | [rows](PAIRS.md#rows) | — | — | 0 |
 | [supply-form](PAIRS.md#supply-form) | — | — | 1 |
 | [match-guards](PAIRS.md#match-guards) | — | [byte-match](PAIRS.md#byte-match) · [finite-match](PAIRS.md#finite-match) · [match-lists](PAIRS.md#match-lists) · [match-literals](PAIRS.md#match-literals) · [match-matrix](PAIRS.md#match-matrix) | 3 |
+| [hidden-examples](PAIRS.md#hidden-examples) | — | — | 4 |
+| [binding-const](PAIRS.md#binding-const) | — | — | 3 |
 | [match-matrix](PAIRS.md#match-matrix) | [match-guards](PAIRS.md#match-guards) | — | 1 |
 | [match-lists](PAIRS.md#match-lists) | [match-guards](PAIRS.md#match-guards) | — | 3 |
 | [match-literals](PAIRS.md#match-literals) | [match-guards](PAIRS.md#match-guards) | [byte-match](PAIRS.md#byte-match) · [finite-match](PAIRS.md#finite-match) | 2 |
@@ -34,9 +37,10 @@ Lean の環境で宣言の型と本体の参照をたどった。次の登録定
 | [process-parens](PAIRS.md#process-parens) | — | [diagnostic-transition](PAIRS.md#diagnostic-transition) | 3 |
 | [bool-lowering](PAIRS.md#bool-lowering) | — | — | 2 |
 | [tail](PAIRS.md#tail) | — | — | 1 |
-| [signed](PAIRS.md#signed) | — | [backend-words](PAIRS.md#backend-words) · [constant-folding](PAIRS.md#constant-folding) · [eliminate](PAIRS.md#eliminate) · [index-expression](PAIRS.md#index-expression) · [intervals](PAIRS.md#intervals) · [pipeline](PAIRS.md#pipeline) · [text-expression](PAIRS.md#text-expression) | 3 |
+| [signed](PAIRS.md#signed) | — | [backend-words](PAIRS.md#backend-words) · [constant-folding](PAIRS.md#constant-folding) · [eliminate](PAIRS.md#eliminate) · [index-expression](PAIRS.md#index-expression) · [int-spelling](PAIRS.md#int-spelling) · [intervals](PAIRS.md#intervals) · [pipeline](PAIRS.md#pipeline) · [text-expression](PAIRS.md#text-expression) | 3 |
 | [unsigned](PAIRS.md#unsigned) | — | [constant-folding](PAIRS.md#constant-folding) | 1 |
 | [backend-words](PAIRS.md#backend-words) | [signed](PAIRS.md#signed) | [pipeline](PAIRS.md#pipeline) · [search-targets](PAIRS.md#search-targets) | 3 |
+| [structural-self](PAIRS.md#structural-self) | — | — | 1 |
 | [rounding](PAIRS.md#rounding) | — | — | 0 |
 | [pipeline](PAIRS.md#pipeline) | [backend-words](PAIRS.md#backend-words) · [constant-folding](PAIRS.md#constant-folding) · [pratt](PAIRS.md#pratt) · [signed](PAIRS.md#signed) | [eliminate](PAIRS.md#eliminate) · [index-expression](PAIRS.md#index-expression) · [intervals](PAIRS.md#intervals) · [text-expression](PAIRS.md#text-expression) | 9 |
 | [constant-folding](PAIRS.md#constant-folding) | [signed](PAIRS.md#signed) · [unsigned](PAIRS.md#unsigned) | [index-expression](PAIRS.md#index-expression) · [pipeline](PAIRS.md#pipeline) | 3 |
@@ -62,6 +66,7 @@ Lean の環境で宣言の型と本体の参照をたどった。次の登録定
 | [search-targets](PAIRS.md#search-targets) | [array-bounds](PAIRS.md#array-bounds) · [backend-words](PAIRS.md#backend-words) · [midpoint](PAIRS.md#midpoint) · [search-limit](PAIRS.md#search-limit) | — | 7 |
 | [missed-match](PAIRS.md#missed-match) | — | — | 1 |
 | [binary-alternative](PAIRS.md#binary-alternative) | [alternative](PAIRS.md#alternative) · [binary-search](PAIRS.md#binary-search) | — | 0 |
+| [ordered-predicates](PAIRS.md#ordered-predicates) | — | — | 2 |
 | [lists](PAIRS.md#lists) | — | [stable-sort](PAIRS.md#stable-sort) | 0 |
 | [stable-sort](PAIRS.md#stable-sort) | [lists](PAIRS.md#lists) | — | 1 |
 | [option](PAIRS.md#option) | — | — | 7 |
@@ -72,9 +77,9 @@ Lean の環境で宣言の型と本体の参照をたどった。次の登録定
 | [semaphore](PAIRS.md#semaphore) | — | — | 0 |
 | [targets](PAIRS.md#targets) | — | — | 5 |
 | [format](PAIRS.md#format) | — | — | 0 |
-| [diagnostic-codes](PAIRS.md#diagnostic-codes) | — | [manifest-code](PAIRS.md#manifest-code) | 5 |
+| [diagnostic-codes](PAIRS.md#diagnostic-codes) | — | — | 5 |
 | [manifest-overlap](PAIRS.md#manifest-overlap) | — | [manifest-code](PAIRS.md#manifest-code) | 1 |
-| [manifest-code](PAIRS.md#manifest-code) | [diagnostic-codes](PAIRS.md#diagnostic-codes) · [manifest-overlap](PAIRS.md#manifest-overlap) | — | 5 |
+| [manifest-code](PAIRS.md#manifest-code) | [manifest-overlap](PAIRS.md#manifest-overlap) | — | 4 |
 | [diagnostic-transition](PAIRS.md#diagnostic-transition) | [process-parens](PAIRS.md#process-parens) | — | 4 |
 | [diagnostic-location](PAIRS.md#diagnostic-location) | [editor-position](PAIRS.md#editor-position) · [source](PAIRS.md#source) | [editor-position](PAIRS.md#editor-position) | 7 |
 | [editor-position](PAIRS.md#editor-position) | [diagnostic-location](PAIRS.md#diagnostic-location) | [diagnostic-location](PAIRS.md#diagnostic-location) | 1 |

@@ -10,6 +10,12 @@ def exampleLimit : Nat := 64
 
 def includeArm (guarded : Bool) : Bool := !guarded
 
+def visibleTag (hidden : Bool) (tag : Nat) : Option Nat :=
+  if hidden then none else some tag
+
+def addExample (seen : List (Option Nat)) (item : Option Nat) : List (Option Nat) :=
+  if seen.contains item then seen else seen ++ [item]
+
 def listThreshold (n : Nat) (rest : Bool) : Nat := if rest then n else n + 1
 
 def listCovers (k n : Nat) (rest tail : Bool) : Bool :=
@@ -33,5 +39,16 @@ def experimental : List String :=
 
 def switches : List String :=
   ["option-error-operators", "ensure"]
+
+def anyNeutral : Bool := false
+
+def allNeutral : Bool := true
+
+def bindingSites (typeError exhaustive : Bool) (spans : List Nat) : List (Option Nat) :=
+  if typeError then []
+  else if !exhaustive then [none]
+  else spans.map some
+
+def bindingCode : Nat := 3108
 
 end Emela.Checker

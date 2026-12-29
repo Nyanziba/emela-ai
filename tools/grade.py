@@ -13,9 +13,14 @@ import catalog
 import diagnostics
 
 TASKS = catalog.ROOT / "bench/tasks.json"
-SUITES = {"core": TASKS, "images": TASKS.parent / "images/tasks.json"}
+SUITES = {
+    "core": TASKS,
+    "images": TASKS.parent / "images/tasks.json",
+    "updates": TASKS.parent / "updates/tasks.json",
+}
 GROUPS = {
     "segments": ("Data", "chunk_ranges chunks slice_exact windows zip_exact"),
+    "cuts": ("Data", "split_at_cuts"),
     "groups": ("Data", "count_by counts group_by unique unique_by"),
     "lines": ("Data.JsonLines", "decode encode parse to_string"),
     "grid": ("Grid", "get offset position row_range size transpose_index"),
@@ -28,6 +33,14 @@ import Std.Array.{Array}
 import Std.Dynamic.{Dynamic, Null, Text, Bool}
 import Std.Map
 """
+
+
+def int_literal(value):
+    """Render checked JSON integers in the syntax supported by every tested Emela."""
+    if type(value) is not int or not -(2**31) <= value < 2**31:
+        raise ValueError("符号付き 32 ビットの整数が必要です。")
+    # The positive literal in -2147483648 is checked before applying unary minus (E3004).
+    return "(-2147483647 - 1)" if value == -(2**31) else str(value)
 
 
 def load(suite="core"):

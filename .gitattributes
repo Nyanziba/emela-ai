@@ -1,0 +1,2 @@
+# Empty final columns in this generated TSV are represented by tabs.
+emela-lean/docs/files.tsv whitespace=-blank-at-eol

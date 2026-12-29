@@ -18,6 +18,10 @@ def main : IO Unit := do
       let d := deps a
       let e := deps b
       let key := (overlap d e).getD "-"
-      let expected := if a &&& b == 0 then ManifestCheck.Answer.next else .error none
-      unless ManifestCheck.check d e == expected do throw <| IO.userError "collision result"
-      IO.println s!"{a} {b} {key}"
+      let result := ManifestCheck.check d e
+      let expected := if a &&& b == 0 then ManifestCheck.Answer.next else .error (some expectedCollision)
+      unless result == expected do throw <| IO.userError "collision result"
+      let label := match result with
+        | .error (some code) => s!"E{code}"
+        | _ => "-"
+      IO.println s!"{a} {b} {key} {label}"

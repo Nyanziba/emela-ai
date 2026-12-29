@@ -2,6 +2,7 @@ import Emela.Arithmetic
 import Emela.Arrays
 import Emela.Backend
 import Emela.BinarySearch
+import Emela.BindingCheck
 import Emela.Bounds
 import Emela.Checked
 import Emela.CheckedIndex
@@ -19,9 +20,11 @@ import Emela.FinitePatterns
 import Emela.Folding
 import Emela.Formatting
 import Emela.Frontend
+import Emela.HiddenExamples
 import Emela.IR
 import Emela.IndexExpr
 import Emela.InferenceRules
+import Emela.IntSpelling
 import Emela.IntegerVars
 import Emela.Layout
 import Emela.LayoutRules
@@ -34,6 +37,7 @@ import Emela.Matching
 import Emela.Matrix
 import Emela.Names
 import Emela.Numerals
+import Emela.OrderedPredicates
 import Emela.Overlay
 import Emela.Pipeline
 import Emela.PositionRules
@@ -53,6 +57,7 @@ import Emela.ShortCircuit
 import Emela.Source
 import Emela.SourceRules
 import Emela.StableSort
+import Emela.Structural
 import Emela.Supplies
 import Emela.Tail
 import Emela.Targets

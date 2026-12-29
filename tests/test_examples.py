@@ -110,6 +110,10 @@ class Examples(unittest.TestCase):
                     "check_ranges_loop(rest, to, index, length)",
                 ),
                 ("lib", valid_old, decoy_bypass),
+                ("lib", "List.sort(cuts)", "cuts"),
+                ("lib", "start < cut && cut < length", "start <= cut && cut < length"),
+                ("lib", "split_cuts_loop(rest, cut, length,", "split_cuts_loop(rest, start, length,"),
+                ("lib", "[] -> if start < length", "[] -> if start <= length"),
                 ("json_lines", "line + 1", "line + 2"),
                 ("json_lines", "1, [], parse_one", "0, [], parse_one"),
                 ("json_lines", r'String.append(f(x), "\n")', 'String.append(f(x), "")'),
@@ -128,10 +132,8 @@ class Examples(unittest.TestCase):
 
     def test_data_bridge_and_records_reject_tampering(self):
         bridge, records = load_data_bridge()
-        lib = (catalog.ROOT / "data/src/lib.emel").read_text(encoding="utf-8", newline="")
-        lines = (catalog.ROOT / "data/src/json_lines.emel").read_text(
-            encoding="utf-8", newline=""
-        )
+        lib = (catalog.ROOT / "data/src/lib.emel").read_bytes().decode("utf-8")
+        lines = (catalog.ROOT / "data/src/json_lines.emel").read_bytes().decode("utf-8")
 
         valid_old = (
             "fn valid_range(from: Int, to: Int, length: Int) -> Bool {\n"
