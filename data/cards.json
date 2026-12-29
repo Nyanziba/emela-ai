@@ -99,6 +99,41 @@
     ],
     "scope": "整数は符号付き32ビット。配列長と対応済みの件数はInt内。ループを手でモデル化し、条件式と一部の計算をソースから抽出。"
   },
+  "Data.split_at_cuts": {
+    "tags": [
+      "切れ目",
+      "分割点",
+      "境界リスト",
+      "分割位置",
+      "split at indices",
+      "cut points",
+      "half-open ranges"
+    ],
+    "note": "[0,length) を内側の切れ目で分割。順不同でよく、重複・両端・範囲外は無視。",
+    "example": "Data.split_at_cuts(7, [5, 2, 5, 0, 9]) == [(0, 2), (2, 5), (5, 7)]",
+    "edge": "Data.split_at_cuts(0, [1]) == []",
+    "failure": [
+      "Data.split_at_cuts(-1, [])",
+      "InvalidLength(-1)"
+    ],
+    "proofs": [
+      "cuts_negative",
+      "cuts_total",
+      "cuts_checked",
+      "cuts_cover_once",
+      "cuts_endpoints",
+      "cuts_reassemble"
+    ],
+    "sections": [
+      "api.list",
+      "target.number",
+      "api.std.array"
+    ],
+    "using": [
+      "InvalidLength"
+    ],
+    "scope": "抽出した比較式と手書きのループを検証。Int の順序と List.sort の仕様を前提に、切れ目の一致・一度ずつの被覆・配列の復元を証明。"
+  },
   "Data.slice_exact": {
     "tags": [
       "切り出し",

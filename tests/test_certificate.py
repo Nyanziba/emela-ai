@@ -1,8 +1,10 @@
 import json
 import sys
 import unittest
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import certificate
@@ -21,6 +23,26 @@ class CertificateTests(unittest.TestCase):
     def append(self, data):
         with self.path.open("a", encoding="utf-8") as out:
             print(" " + json.dumps(data), file=out)
+
+    def test_selector_checks_both_manifest_and_archive(self):
+        info = self.path.with_name("manifest.json")
+        models = {"GridProof": {"inputs": "version-1", "theorems": self.roots}}
+        info.write_text(
+            json.dumps({"models": models, "sha256": sha256(self.path.read_bytes()).hexdigest()})
+        )
+        with (
+            patch.object(certificate, "INFO", info),
+            patch.object(certificate, "BLOB", self.path),
+            patch.object(certificate, "inventory", return_value=(models, self.roots)),
+        ):
+            self.assertEqual(certificate.checked_manifest(), sha256(info.read_bytes()).hexdigest())
+            models["GridProof"]["inputs"] = "version-2"
+            with self.assertRaisesRegex(ValueError, "Changed library certificate"):
+                certificate.checked_manifest()
+            models["GridProof"]["inputs"] = "version-1"
+            self.append({"thm": {"name": 2}})
+            with self.assertRaisesRegex(ValueError, "Changed library certificate"):
+                certificate.checked_manifest()
 
     def test_real_theorem_required(self):
         self.append({"def": {"name": 2}})

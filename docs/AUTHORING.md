@@ -99,6 +99,8 @@ cp -R templates/bounds target/my-bounds
 
 ## 5　同梱の証明、対応表、実測ページの更新
 
+公式の版を更新するときは [版ごとの手順](UPDATES.md) から始めます。`./update --verify main` はコンパイラの検証からライブラリ、利用例、回答評価まで実行します。個別の検査を行う場合は次のコマンドも使えます。
+
 新規 Pome 単体の `--pome` の利用には、この節の操作は不要です。以下は配布する Data、Grid と [両方を使う例](../examples/README.md) を対象とします。利用例のソースが変わったときは、確認後に `./api bind --pome examples` を実行します。Data と Grid の検証入力が変わると、利用例も再検査が必要になります。
 
 ```sh
@@ -107,19 +109,16 @@ cp -R templates/bounds target/my-bounds
 ./certificate --write
 ./certificate
 ./tools/run tools/proofdocs.py --spec /path/to/spec --main
-./tools/run tools/scoreboard.py --check
+./evaluate --reference --suite updates
 ```
 
 - `--fresh` は依存する Lean 宣言も再検査します。`--mutations` は使い捨てのコピーで入力と期待値の差が実際に出るかを調べます。ソース、参照する仕様、比較対象や監査する定理の一覧を更新したら、新しいコンパイラの版名も確認します。
 - `./certificate --write` は [記録した定理名](../certificates/manifest.json) と実際にビルドした宣言を照合し、Lean の `leanexport` で依存する宣言ごと書き出します。`leanchecker-paranoid --from-export` が受理したものを圧縮します。`./certificate` は同じツールチェーンと保存済みの証明を使い、ハッシュ、定理名、許可された公理、カーネルの受理を確認します。許可するのは `propext`、`Quot.sound`、`Classical.choice` です。利用する Lean は `lean-toolchain` に合わせます。
 - `proofdocs.py` の `--main` と `--spec` は省略できます。固定した main の版で少なくとも 1 回は全対象の照合が必要です。新しい main に合わせるときは、まず [更新範囲](UPSTREAM.md) を精査します。
-- `scoreboard.py` は保存した回答とソースの関係を確認します。資料や実装を変更したのに過去の実験を新しい測定として扱うことはできません。検証の更新だけであれば、元の記録を保持したまま `./tools/run tools/scoreboard.py` で画面を再生成します。`--xy` は検査後の採点記録も作り直します。`--check` は生成物に差があると失敗します。[再採点と新しい測定の手順](EVALUATION.md) も参照してください。
+- AI への短い用例と非公開例を増やす場合は [更新版の課題](../bench/updates/README.md) に沿って参考解答を先に検査します。`--measure` で測定したログは、測定後のコンパイラ、ソース、入力文と結び付きます。以前の測定はその条件のまま残してください。
 
-## 6　ローカルの ZIP を再作成する
+## 6　配布物とレビュー用のソース
 
-```sh
-./tools/run tools/package.py
-./tools/run tools/package.py --check
-```
+現在の更新コマンドは Git で取得したリポジトリと同梱の `emela-lean/` を使います。検証用 PR では `./update --check` と `./update --progress` で履歴と差分を確認します。
 
-出力先は `dist/emela-ai-0.1.0.zip` です。[収録一覧](../tools/distribution.txt) にあるファイルだけを含めます。名前順、時刻と実行権限を固定し、書き出した全ファイルを照合します。プロジェクトにファイルを追加したときはこの一覧も確認します。再配布前にソースからの再検証も実行してください。
+過去の実測画面と ZIP を再生成する場合は [公開済み v0.1.0 の手順](https://github.com/Nyanziba/emela-ai/blob/v0.1.0/docs/AUTHORING.md) をそのタグの作業場所で使ってください。`tools/scoreboard.py` は当時のソースと測定条件を検査し、`tools/package.py` は `dist/emela-ai-0.1.0.zip` に書き出します。今回の更新によって既存のリリースが置き換わることはありません。

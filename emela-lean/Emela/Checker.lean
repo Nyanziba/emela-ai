@@ -10,6 +10,12 @@ def exampleLimit : Nat := 64
 
 def includeArm (guarded : Bool) : Bool := !guarded
 
+def visibleTag (hidden : Bool) (tag : Nat) : Option Nat :=
+  if hidden then none else some tag
+
+def addExample (seen : List (Option Nat)) (item : Option Nat) : List (Option Nat) :=
+  if seen.contains item then seen else seen ++ [item]
+
 def listThreshold (n : Nat) (rest : Bool) : Nat := if rest then n else n + 1
 
 def listCovers (k n : Nat) (rest tail : Bool) : Bool :=
@@ -29,9 +35,70 @@ def stage : String → Option Stage
   | _ => none
 
 def experimental : List String :=
-  ["option-error-operators", "unsigned-int", "ensure"]
+  ["option-error-operators", "unsigned-int", "ensure", "markup"]
 
 def switches : List String :=
   ["option-error-operators", "ensure"]
+
+def anyNeutral : Bool := false
+
+def allNeutral : Bool := true
+
+def bindingSites (typeError exhaustive : Bool) (spans : List Nat) : List (Option Nat) :=
+  if typeError then []
+  else if !exhaustive then [none]
+  else spans.map some
+
+def bindingCode : Nat := 3108
+
+def lintCode : Nat := 13003
+
+def omittedClauses (localModule exported body typed annotated fails uses : Bool) : List String :=
+  if localModule && exported && body then
+    (if !typed then "return" :: (if fails then ["fails"] else []) else []) ++
+    (if !annotated && uses then ["uses"] else [])
+  else []
+
+inductive SupplySite where
+  | plain | layer | named | byItem
+  deriving DecidableEq
+
+def opensBuiltin (site : SupplySite) (args twin : Bool) : Bool :=
+  twin && match site with
+    | .plain | .layer => true
+    | .byItem | .named => args
+
+inductive HoldSite where
+  | lambda | call (flag : Bool) | capture (flag : Bool) | stop | other
+  deriving DecidableEq
+
+def holdStep (children : Bool) : HoldSite → Bool
+  | .lambda => false
+  | .call flag => if flag then true else children
+  | .capture flag => if flag then true else children
+  | .stop => if true then true else children
+  | .other => if (!true) then true else children
+
+inductive ReleaseRoot where
+  | release_failed | hold | released
+  deriving DecidableEq
+
+def nextInit (runs ends inhabited : Bool) : Bool :=
+  (runs && ends) && inhabited
+
+def releaseRoots (runs suspends : Bool) : List ReleaseRoot :=
+  if runs then [.release_failed] ++ (if suspends then [.hold, .released] else [])
+  else []
+
+def prepareSummary {α : Type} (needs : Bool) (c : Option (Option α)) (build : Unit → Option α) :=
+  match needs, c with
+  | true, none => some (build ())
+  | _, _ => c
+
+def finishSummary {α : Type} (applied : Nat) (c : Option (Option α)) :=
+  if applied > 0 then none else c
+
+def checkSummary (applied : Nat) : Bool :=
+  decide (applied > 0)
 
 end Emela.Checker

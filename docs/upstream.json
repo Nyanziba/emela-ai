@@ -1,12 +1,14 @@
 {
-  "observed_utc": "2026-12-28T12:35:09Z",
-  "spec": "47c373e26e09dc0f3d816dd233759e9ce6121cd5",
-  "emela": "8e113a0eb16fde5c127f7bf938da62393ae7cc33",
-  "previous_emela": "4fe285d3ee815328ae8397669f5d07f9cbd9ea83",
+  "observed_utc": "2026-12-29T13:05:24Z",
+  "spec": "6242b6cafc397cc1192b4ceb1358adcc04acf474",
+  "emela": "85a1898f2164b74ef728de9f913a87dc31f4afbf",
+  "previous_emela": "4cbafa0e896970a7aa1e94787584645f00a56a8e",
+  "previous_spec": "b82d32ae9b8b0d1da0820c9608b48553a1b50e10",
+  "review_base": "f23f8c39592617d21135cae4bdaf799946e41bdd",
   "intermediate_emela": "d9a7064447c0ed3b7debae038975162e99bf07db",
   "earlier": {
     "spec": "b8918c2cbe099aa901045672ba227415db1e0ee5",
     "emela": "8f97d967f9156ca1f568ceeedcc8768b1d9bca08"
   },
-  "release": "emela 0.29.2+aa404b0"
+  "release": "emela 0.29.3+6368ef0"
 }

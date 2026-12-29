@@ -21,6 +21,8 @@ FUNCTIONS = (
     "endpoint",
     "ranges_rev",
     "valid_range",
+    "split_at_cuts",
+    "split_cuts_loop",
     "check_ranges",
     "check_ranges_loop",
     "slice_exact",
@@ -37,6 +39,8 @@ HEADERS = {
     "endpoint": "(start: Int, length: Int, size: Int) -> Int",
     "ranges_rev": "(start: Int, length: Int, size: Int, acc: List[(Int, Int)]) -> List[(Int, Int)]",
     "valid_range": "(from: Int, to: Int, length: Int) -> Bool",
+    "split_at_cuts": "(length: Int, cuts: List[Int]) -> List[(Int, Int)] fails InvalidLength",
+    "split_cuts_loop": "( cuts: List[Int], start: Int, length: Int, acc: List[(Int, Int)], ) -> List[(Int, Int)]",
     "check_ranges": (
         "(ranges: List[(Int, Int)], length: Int) -> ()"
         " fails InvalidLength | InvalidRange | EmptyRange | RangeGap | RangeOverlap"
@@ -54,6 +58,7 @@ NAMES = {
     "to": "hi",
     "length": "n",
     "start": "start",
+    "cut": "cut",
     "size": "size",
     "expected": "expected",
     "index": "index",
@@ -67,7 +72,7 @@ def parse_functions(source, names=FUNCTIONS):
     for name in names:
         if len(re.findall(rf"\bfn\s+{re.escape(name)}\b", source)) != 1:
             raise ValueError(f"{name}: expected one definition in source")
-        pattern = rf"^(?:pub )?fn {re.escape(name)}\b((?:[^\n{{]|\n  )*)\{{\n(.*?)^\}}$"
+        pattern = rf"^(?:pub )?fn {re.escape(name)}\b((?:[^\n{{]|\n  |\n(?=\) ->))*)\{{\n(.*?)^\}}$"
         matches = list(re.finditer(pattern, source, re.MULTILINE | re.DOTALL))
         if len(matches) != 1:
             raise ValueError(f"{name}: expected one top-level definition")
@@ -144,6 +149,17 @@ def extract(source):
         "slice_exact",
         r"length = Array\.size\(a\) if valid_range\(from, to, length\) \{ Array\.slice\(a, from, to\) \} else \{ fail InvalidRange\(from:, to:, length:\) \}",
     )
+    (cut_length,) = read(
+        "split_at_cuts",
+        r"if (.+?) \{ fail InvalidLength\(length:\) \} split_cuts_loop\(List\.sort\(cuts\), 0, length, \[\]\)",
+    )
+    cut_tail, cut_interior = read(
+        "split_cuts_loop",
+        r"cuts match \{ \[\] -> if (.+?) \{ List\.reverse\(\[\(start, length\), \.\.acc\]\) \} "
+        r"else \{ List\.reverse\(acc\) \} \[cut, \.\.rest\] -> if (.+?) \{ "
+        r"split_cuts_loop\(rest, cut, length, \[\(start, cut\), \.\.acc\]\) \} "
+        r"else \{ split_cuts_loop\(rest, start, length, acc\) \} \}",
+    )
     (check_length,) = read(
         "check_ranges",
         r"if (.+) \{ fail InvalidLength\(length:\) \} check_ranges_loop\(ranges, 0, 0, length\)",
@@ -181,6 +197,9 @@ def active (start n : Int) : Bool := decide ({condition(active)})
 def endpoint (start n size : Int) : Int :=
   if {condition(test)} then {term(yes)} else {term(no)}
 def validRange (lo hi n : Int) : Bool := decide ({condition(bodies["valid_range"])})
+def badCutLength (n : Int) : Bool := decide ({condition(cut_length)})
+def cutTail (start n : Int) : Bool := decide ({condition(cut_tail)})
+def cutInterior (start cut n : Int) : Bool := decide ({condition(cut_interior)})
 def badCheckLength (n : Int) : Bool := decide ({condition(check_length)})
 def rangeTailShort (expected n : Int) : Bool := decide ({condition(tail_short)})
 def rangeEmpty (lo hi : Int) : Bool := decide ({condition(empty)})
@@ -196,8 +215,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="refresh after reviewing the models")
     args = parser.parse_args()
-    lib = SOURCE.read_text(encoding="utf-8", newline="")
-    lines = SOURCE.with_name("json_lines.emel").read_text(encoding="utf-8", newline="")
+    lib = SOURCE.read_bytes().decode("utf-8")
+    lines = SOURCE.with_name("json_lines.emel").read_bytes().decode("utf-8")
     outputs = {
         DEST: extract(lib),
         DEST.with_name("Operations.lean"): records.extract(lib, lines, functions),

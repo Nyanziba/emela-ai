@@ -24,6 +24,9 @@ def advance : Phase → Token → Phase
   | .done, .bar => .before
   | _, _ => .out
 
+def position (i next skipped : Nat) : Nat :=
+  if next ≤ i then i + 1 + skipped else next
+
 def direct : Token → Bool
   | .op .STAR | .op .SLASH | .op .PERCENT | .op .PLUS | .op .EQ2 | .op .NEQ | .op .LT | .op .LTEQ | .op .GT | .op .GTEQ | .op .AMP2 | .op .PIPE_GT | .dot | .escapeKw | .otherwise | .insteadKw | .arrow => true
   | _ => false

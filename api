@@ -5,4 +5,8 @@ if [ "${1-}" = image-plan ]; then
     shift
     exec "$tools/run" "$tools/image_plan.py" "$@"
 fi
+if [ "${1-}" = split-plan ]; then
+    shift
+    exec "$tools/run" "$tools/split_plan.py" "$@"
+fi
 exec "$tools/run" "$tools/search.py" "$@"

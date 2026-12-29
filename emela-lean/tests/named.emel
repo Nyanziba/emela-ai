@@ -1,0 +1,18 @@
+import Std.Task.{Tasks}
+
+fn bound() -> Int uses { Tasks[{}, {}] } {
+  with tasks = Tasks { tasks.start(|| 1).join() }
+}
+
+fn opened() -> Int {
+  with tasks = Tasks() { tasks.start(|| 1).join() }
+}
+
+fn main() {
+  with Tasks() {
+    _ = bound()
+    ()
+  }
+  _ = opened()
+  ()
+}

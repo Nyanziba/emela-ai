@@ -130,6 +130,8 @@ def byte_and_features():
         for key, value, codes in [
                 ("unsigned-int", "true", ["W2304"]), ("unsigned-int", "false", ["W2304"]),
                 ("option-error-operators", "true", []), ("ensure", "false", []),
+                ("markup", "true", ["W2304"]), ("markup", "false", ["W2304"]),
+                ("markup", '"yes"', ["W2304", "W2305"]),
                 ("capture-checking", "false", ["W2304"]),
                 ("unknown", '"yes"', ["W2304", "W2305"]), ("ensure", "1", ["W2305"])]:
             manifest.write_text(f"[experimental]\n{key} = {value}\n")
@@ -139,7 +141,10 @@ def byte_and_features():
         manifest.write_text("")
         p = run([COMPILER, "check", "--experimental-unsigned-int", root])
         require(p.returncode == 0 and "W2304" in p.stderr and "stable" in p.stderr, p.stderr)
-    print("UInt8: 255/256 arms with and without wildcard, seven settings and stable flag")
+        p = run([COMPILER, "check", "--experimental-markup", root])
+        require(p.returncode == 0 and p.stderr.count("W2304") == 1 and
+                "unknown experimental feature `markup`" in p.stderr, p.stderr)
+    print("UInt8: 255/256 arms with and without wildcard, ten settings, stable and unknown flags")
 
 
 def public_apis():
@@ -176,7 +181,7 @@ def numeral_check():
 def layout_check():
     rows = oracle("LayoutOracle")
     keys = [row.rsplit("\t", 1)[0] for row in rows]
-    require(len(keys) == len(set(keys)) == 2 * 4 * (18 * 42 + 2), "incomplete continuation cases")
+    require(len(keys) == len(set(keys)) == 2 * 5 * (18 * 42 + 2), "incomplete continuation cases")
     with tempfile.TemporaryDirectory(prefix="emela-layout-") as tmp:
         actual = driver("layout", tmp, ["emela_syntax"], "\n".join(keys) + "\n").splitlines()
     require(len(actual) == len(rows), "incomplete line classifications")
@@ -519,6 +524,80 @@ def index_check():
             print(f"{name}: {len(rows)} Array.get matches with ordered effects, faults and mixed radices", flush=True)
 
 
+def structural(compiler=COMPILER, *, allow_prior=False):
+    rows = [line.split("\t") for line in oracle("StructuralOracle")]
+    require(all(len(row) == 3 for row in rows), "structural oracle row")
+    labels, expected, prior = map(list, zip(*rows))
+    require(len(set(labels)) == len(rows) == 48 and expected != prior, "structural cases")
+    differences = {}
+    with tempfile.TemporaryDirectory(prefix="emela-structural-") as tmp:
+        root = Path(tmp)
+        (root / "src").mkdir()
+        (root / "Pome.toml").touch()
+        shutil.copyfile(TESTS / "structural.emel", root / "src/main.emel")
+        for name, cmd in commands(root):
+            ok([compiler, "build", "--target", name, root], timeout=300)
+            result = run(cmd)
+            actual = result.stdout.splitlines()
+            require(result.returncode == 0 and not result.stderr, f"{name}: {result.stderr[:500]}")
+            require(actual == expected or (allow_prior and name == "js" and actual == prior),
+                    f"{name}: unexpected structural self-comparison: {actual[:8]}")
+            differences[name] = [k for k, a, b in zip(labels, actual, expected) if a != b]
+    return {"cases_per_target": len(rows), "different_from_spec_model": differences}
+
+
+def shared():
+    rows = oracle("SharedOracle")
+    inputs = [row.rsplit(" ", 2)[0] for row in rows]
+    require(len(set(inputs)) == len(rows) == 14 * 5 * 3 * 2, "incomplete shared graphs")
+    runtime = EMELA / "crates/emela-codegen-js/src/runtime.mjs"
+    actual = ok(["node", TESTS / "shared.mjs", runtime], stdin="\n".join(inputs)).splitlines()
+    require(len(actual) == 2 * len(rows), "incomplete shared comparisons")
+    for i, got in enumerate(actual):
+        require(got == rows[i // 2], f"shared object {i}: {got}, expected {rows[i // 2]}")
+    print(f"js: {len(actual)} shared array/object results and expansion counts match Lean", flush=True)
+
+
+def escape_tail():
+    from sources import build_env
+    for package, options, test in [
+        ("emela-core", ["--lib"], "loopify_through_escape_arms"),
+        ("emela-resolve", ["--test", "resolve"], "loop_calls_in_escape_arms"),
+    ]:
+        log = ok(["cargo", "test", "--locked", "-p", package, *options, "--", test],
+                 cwd=EMELA, env=build_env(), timeout=600)
+        require(any(line.endswith(test + " ... ok") for line in log.splitlines()),
+                f"missing successful {package} test {test}: {log[:1000]}")
+    with tempfile.TemporaryDirectory(prefix="emela-escape-") as tmp:
+        root = Path(tmp)
+        (root / "src").mkdir()
+        (root / "Pome.toml").touch()
+        shutil.copyfile(TESTS / "escape_tail.emel", root / "src/main.emel")
+        for name, cmd in commands(root):
+            ok([COMPILER, "build", "--target", name, root], timeout=300)
+            actual = run(cmd)
+            require(actual.returncode == 0 and not actual.stderr and
+                    actual.stdout.splitlines() == ["3", "5", "6", "120001", "120000"],
+                    f"{name}: escape tail calls differ: {actual}")
+            print(f"{name}: guarded and nested escape arms, counts up to 120000", flush=True)
+
+
+def ordered():
+    expected = oracle("OrderedOracle")
+    require(sum(line.startswith("result ") for line in expected) == 4 * 2 * 5 * 5, "ordered case count")
+    with tempfile.TemporaryDirectory(prefix="emela-ordered-") as tmp:
+        root = Path(tmp)
+        (root / "src").mkdir()
+        (root / "Pome.toml").touch()
+        shutil.copyfile(TESTS / "ordered.emel", root / "src/main.emel")
+        for name, cmd in commands(root):
+            ok([COMPILER, "build", "--target", name, root], timeout=300)
+            actual = run(cmd)
+            require(actual.returncode == 0 and not actual.stderr and actual.stdout.splitlines() == expected,
+                    f"{name}: ordered predicate observation differs: {actual.stderr[:500]}")
+            print(f"{name}: 200 Map and Set short-circuit traces match Lean", flush=True)
+
+
 def library():
     with tempfile.TemporaryDirectory(prefix="emela-library-") as tmp:
         root = Path(tmp)
@@ -544,6 +623,10 @@ def verify():
     index_check()
     byte_and_features()
     formatter()
+    print("Structural self-comparison:", structural(), flush=True)
+    shared()
+    escape_tail()
+    ordered()
     library()
     with tempfile.TemporaryDirectory(prefix="emela-pair-") as tmp:
         root = Path(tmp)
@@ -568,4 +651,13 @@ def verify():
 
 
 if __name__ == "__main__":
-    verify()
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--structural", type=Path, help="observe self-comparison on another compiler")
+    args = parser.parse_args()
+    if args.structural:
+        print(json.dumps(structural(args.structural.resolve(), allow_prior=True)))
+    else:
+        verify()

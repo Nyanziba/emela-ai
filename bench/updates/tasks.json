@@ -1,0 +1,348 @@
+[
+  {
+    "id": "cut_points",
+    "groups": [
+      "segments",
+      "cuts"
+    ],
+    "parameters": "n: Int, points: List[Int]",
+    "type": "List[(Int, Int)]",
+    "goal": "[0,n) を points で区切り、空でない区間を昇順に返す。両端・範囲外・重複は無視し、負の長さなら失敗する。",
+    "reference": "Data.split_at_cuts(n, points)",
+    "cases": [
+      [
+        "9, [6,3,6]",
+        "[(0,3),(3,6),(6,9)]"
+      ],
+      [
+        "-1, []",
+        "!InvalidLength(-1)"
+      ],
+      [
+        "0, [7]",
+        "[]"
+      ],
+      [
+        "4, [-1,0,2,4,8]",
+        "[(0,2),(2,4)]"
+      ]
+    ]
+  },
+  {
+    "id": "cut_reverse_args",
+    "groups": [
+      "segments",
+      "cuts"
+    ],
+    "parameters": "marks: List[Int], size: Int",
+    "type": "List[(Int, Int)]",
+    "goal": "バッファ全体を指定位置で分ける。marks の順序や重複で結果が変わらないようにする。",
+    "reference": "Data.split_at_cuts(size, marks)",
+    "cases": [
+      [
+        "[2,5], 8",
+        "[(0,2),(2,5),(5,8)]"
+      ],
+      [
+        "[8,5,-1,5,2], 8",
+        "[(0,2),(2,5),(5,8)]"
+      ],
+      [
+        "[], 3",
+        "[(0,3)]"
+      ],
+      [
+        "[1], 0",
+        "[]"
+      ]
+    ]
+  },
+  {
+    "id": "cut_list",
+    "groups": [
+      "segments",
+      "cuts"
+    ],
+    "parameters": "xs: List[Int], offsets: List[Int]",
+    "type": "List[(Int, Int)]",
+    "goal": "xs の添字を offsets の位置で区切って半開区間で返す。領域外の指定は無視する。",
+    "reference": "Data.split_at_cuts(List.length(xs), offsets)",
+    "cases": [
+      [
+        "[2,8,5], [1]",
+        "[(0,1),(1,3)]"
+      ],
+      [
+        "[3,4], [3,0]",
+        "[(0,2)]"
+      ],
+      [
+        "[], [0]",
+        "[]"
+      ],
+      [
+        "[1,1,1,1], [3,1,3]",
+        "[(0,1),(1,3),(3,4)]"
+      ]
+    ]
+  },
+  {
+    "id": "cut_count",
+    "groups": [
+      "segments",
+      "cuts"
+    ],
+    "parameters": "points: List[Int], limit: Int",
+    "type": "Int",
+    "goal": "[0,limit) を指定した点で切った後、空でない区間の個数を求める。",
+    "reference": "List.length(Data.split_at_cuts(limit, points))",
+    "cases": [
+      [
+        "[2,7], 9",
+        "3"
+      ],
+      [
+        "[], 0",
+        "0"
+      ],
+      [
+        "[0,1,1,2,3,4], 3",
+        "3"
+      ],
+      [
+        "[], -3",
+        "!InvalidLength(-3)"
+      ]
+    ]
+  },
+  {
+    "id": "cut_grid",
+    "groups": [
+      "segments",
+      "cuts",
+      "grid"
+    ],
+    "parameters": "h: Int, w: Int, changes: List[Int]",
+    "type": "List[(Int, Int)]",
+    "goal": "高さ h 幅 w の画像を一列に並べ、changes 内の有効な位置で区切る。寸法の誤りや積のあふれは失敗。",
+    "reference": "Data.split_at_cuts(Grid.size(h, w), changes)",
+    "cases": [
+      [
+        "2, 3, [4]",
+        "[(0,4),(4,6)]"
+      ],
+      [
+        "3, 0, [1]",
+        "[]"
+      ],
+      [
+        "46341, 46341, []",
+        "!InvalidShape(46341,46341)"
+      ],
+      [
+        "2, 5, [7,1,10]",
+        "[(0,1),(1,7),(7,10)]"
+      ]
+    ]
+  },
+  {
+    "id": "cut_chunks",
+    "groups": [
+      "segments",
+      "cuts"
+    ],
+    "parameters": "size: Int, breaks: List[Int], n: Int",
+    "type": "List[List[(Int, Int)]]",
+    "goal": "[0,n) を breaks の位置で分割し、この区間列を size 個ずつ束ねる。端数も残す。",
+    "reference": "Data.chunks(Data.split_at_cuts(n, breaks), size)",
+    "cases": [
+      [
+        "2, [1,4], 6",
+        "[[(0,1),(1,4)],[(4,6)]]"
+      ],
+      [
+        "1, [], 0",
+        "[]"
+      ],
+      [
+        "0, [1], 3",
+        "!InvalidSize(0)"
+      ],
+      [
+        "3, [4,2,2,0], 5",
+        "[[(0,2),(2,4),(4,5)]]"
+      ]
+    ]
+  },
+  {
+    "id": "pack",
+    "groups": [
+      "segments",
+      "cuts"
+    ],
+    "parameters": "items: List[Int], width: Int",
+    "type": "List[List[Int]]",
+    "goal": "items を幅 width で先頭から重ならずに区切る。最後が短くても捨てずに残す。",
+    "reference": "Data.chunks(items, width)",
+    "cases": [
+      [
+        "[8,6,2,5], 3",
+        "[[8,6,2],[5]]"
+      ],
+      [
+        "[], 2",
+        "[]"
+      ],
+      [
+        "[4], 0",
+        "!InvalidSize(0)"
+      ],
+      [
+        "[3,4], 2",
+        "[[3,4]]"
+      ]
+    ]
+  },
+  {
+    "id": "spans",
+    "groups": [
+      "segments",
+      "cuts"
+    ],
+    "parameters": "total: Int, step: Int",
+    "type": "List[(Int, Int)]",
+    "goal": "0以上 total 未満の添字を幅 step で分割し、端数も含めて半開区間のペアを返す。",
+    "reference": "Data.chunk_ranges(total, step)",
+    "cases": [
+      [
+        "8, 3",
+        "[(0,3),(3,6),(6,8)]"
+      ],
+      [
+        "0, 1",
+        "[]"
+      ],
+      [
+        "-1, 3",
+        "!InvalidLength(-1)"
+      ],
+      [
+        "9, 0",
+        "!InvalidSize(0)"
+      ]
+    ]
+  },
+  {
+    "id": "clip",
+    "groups": [
+      "segments",
+      "cuts"
+    ],
+    "parameters": "values: Array[Int], start: Int, stop: Int",
+    "type": "Array[Int]",
+    "goal": "配列 values の [start, stop) を取り出す。逆順や範囲外を丸めずに失敗させる。",
+    "reference": "Data.slice_exact(values, start, stop)",
+    "cases": [
+      [
+        "Array.from_list([8,3,4,5]), 1, 3",
+        "Array.from_list([3,4])"
+      ],
+      [
+        "Array.from_list([5]), 1, 1",
+        "Array.from_list([])"
+      ],
+      [
+        "Array.from_list([1,3]), -1, 1",
+        "!InvalidRange(-1,1,2)"
+      ],
+      [
+        "Array.from_list([7]), 1, 0",
+        "!InvalidRange(1,0,1)"
+      ]
+    ]
+  },
+  {
+    "id": "frames_count",
+    "groups": [
+      "segments",
+      "cuts"
+    ],
+    "parameters": "data: List[Int], n: Int",
+    "type": "Int",
+    "goal": "幅 n の連続した完全な移動窓がいくつ取れるか返す。n が非正なら失敗。リストの長さは List.length。",
+    "reference": "List.length(Data.windows(data, n))",
+    "cases": [
+      [
+        "[4,3,8,9,1], 3",
+        "3"
+      ],
+      [
+        "[9], 3",
+        "0"
+      ],
+      [
+        "[], -1",
+        "!InvalidSize(-1)"
+      ],
+      [
+        "[0,0], 2",
+        "1"
+      ]
+    ]
+  },
+  {
+    "id": "ranges_for_list",
+    "groups": [
+      "segments",
+      "cuts"
+    ],
+    "parameters": "tokens: List[Int], stride: Int",
+    "type": "List[(Int, Int)]",
+    "goal": "tokens を stride 件ずつ処理するための半開区間を列挙する。リストの長さは List.length。",
+    "reference": "Data.chunk_ranges(List.length(tokens), stride)",
+    "cases": [
+      [
+        "[8,7,6,5,9], 3",
+        "[(0,3),(3,5)]"
+      ],
+      [
+        "[], 2",
+        "[]"
+      ],
+      [
+        "[1], 0",
+        "!InvalidSize(0)"
+      ]
+    ]
+  },
+  {
+    "id": "pixel_batches",
+    "groups": [
+      "segments",
+      "grid",
+      "cuts"
+    ],
+    "parameters": "w: Int, h: Int, batch: Int",
+    "type": "List[(Int, Int)]",
+    "goal": "幅 w 高さ h の画像の全画素を batch 個ずつ処理する半開区間一覧。形状の妥当性を先に検査。",
+    "reference": "Data.chunk_ranges(Grid.size(h, w), batch)",
+    "cases": [
+      [
+        "3, 2, 4",
+        "[(0,4),(4,6)]"
+      ],
+      [
+        "0, 2, 4",
+        "[]"
+      ],
+      [
+        "-2, 1, 2",
+        "!InvalidShape(1,-2)"
+      ],
+      [
+        "2, 2, 0",
+        "!InvalidSize(0)"
+      ]
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+const UNIT = ()
+
+const LIMIT = 5
+
+fn bindings() {
+  UNIT = ()
+  (UNIT, UNIT) = ((), ())
+  (LIMIT, UNIT) = (5, ())
+}
+
+fn compare(at: ()) -> Int {
+  at match {
+    UNIT -> 1
+  }
+}
+
+fn main() {}

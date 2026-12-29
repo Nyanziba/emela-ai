@@ -1,7 +1,7 @@
 //! The lists below are populated from public names only. Read each
 //! code and warning flag through the compiled upstream crate.
 use emela_driver::code;
-use emela_pome::Manifest;
+use emela_pome::{Manifest, project::PomeError};
 use emela_syntax::DiagnosticCode;
 
 fn names(mask: u8) -> Vec<String> {
@@ -25,13 +25,16 @@ fn collision(a: u8, b: u8) -> String {
         Ok(m) => {
             assert_eq!(m.dependencies.len(), names(a).len());
             assert_eq!(m.dev_dependencies.len(), names(b).len());
-            "-".to_owned()
+            "- -".to_owned()
         }
         Err(e) => {
             let message = e.to_string();
-            message.strip_prefix('`').unwrap()
-                .strip_suffix("` is in both [dependencies] and [dev-dependencies]").unwrap()
-                .to_owned()
+            let key = message.strip_prefix('`').unwrap()
+                .strip_suffix("` is in both [dependencies] and [dev-dependencies]").unwrap();
+            let error = PomeError::of_manifest(std::path::Path::new("Pome.toml"), &e);
+            let diagnostic = emela_driver::dependency_diagnostic(&error).unwrap();
+            assert_eq!(diagnostic.message, message);
+            format!("{key} {}", diagnostic.code.unwrap())
         }
     }
 }

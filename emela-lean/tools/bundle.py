@@ -15,7 +15,7 @@ ARCHIVE = "emela-lean.zip"
 BASE = (".gitignore", "Audit.lean", "Emela.lean", "README.md", "check",
         "lake-manifest.json", "lakefile.toml", "lean-toolchain", "sources.json")
 PATTERNS = ("Emela/*.lean", "candidates/*.diff", "tools/*.py", "tools/report.html", "tests/*.rs", "tests/*.lean",
-            "tests/*.emel", "tests/*.expected", "tests/*.toml", "tests/test_*.py", "docs/*.md", "docs/*.json",
+            "tests/*.emel", "tests/*.mjs", "tests/*.expected", "tests/*.toml", "tests/test_*.py", "docs/*.md", "docs/*.json",
             "docs/files.tsv", "docs/index.html", "docs/theorems.txt", "docs/EMELA-LICENSE.txt")
 
 
@@ -102,13 +102,14 @@ def write_archive(path, files):
             require(archive.read("emela-lean/" + name) == data, f"archived bytes differ: {name}")
 
 
-def seal(before, compressed, compiler):
+def seal(before, compressed, compiler, *, main=True):
     files = project_files()
     require(digests(files) == before, "project changed during verification, repeat ./check --bundle")
     files[PROOF] = compressed
     report = metadata(files)
     report["versions"] = versions(compiler)
-    report["passed"] = ["./check --full --main --export", "main refs checked again after tests"]
+    report["passed"] = (["./check --full --main --export", "main refs checked again after tests"]
+                        if main else ["./check --full --export", "pinned source snapshots rechecked"])
     files[RECORD] = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
     with tempfile.TemporaryDirectory(dir=DIST) as tmp:
         stage = Path(tmp)

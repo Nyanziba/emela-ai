@@ -1,4 +1,4 @@
-"""Restricted readers for signed binary code selection and its exceptional cases."""
+"""Restricted readers for binary code selection, its guards and exceptional cases."""
 import re
 
 from extract import compact, equations, function, only, parse, require
@@ -105,6 +105,47 @@ def zero_guard(read):
                      [("." + op, str(op in guarded).lower()) for op in ARITH])
 
 
+def structural(read):
+    """Extract the self-reference shortcut and memoization interval from $eq."""
+    js = read(JS + "runtime.mjs")
+    raw = only(r"^export function \$eq\(a, b, floats = false\) \{(.*?)^\}",
+               js, "JS structural equality")[1]
+    body = compact(re.sub(r"//[^\n]*", "", raw))
+    guard = only(
+        r'^const stack = \[a, b\]; let walked = 0; let seen; while \(stack.length > 0\) \{ '
+        r'const y = stack.pop\(\); const x = stack.pop\(\); if \(x === y\) \{ '
+        r'if \((!?)floats \|\| typeof x !== "object" \|\| x === null \|\| seen\?\.has\(x\)\) continue; '
+        r'if \(\+\+walked % ([1-9][0-9]*) === 0\) \(seen \?\?= new Set\(\)\).add\(x\); \} ',
+        body, "JS identity shortcut")
+    require(body[guard.end():] == (
+        'if (typeof x !== "object" || typeof y !== "object" || x === null || y === null) '
+        '{ return false; } if (Array.isArray(x)) { '
+        'if (!Array.isArray(y) || x.length !== y.length) return false; '
+        'for (let i = x.length - 1; i >= 0; i--) stack.push(x[i], y[i]); continue; } '
+        'const keys = Object.keys(x); if (keys.length !== Object.keys(y).length) return false; '
+        'for (let i = keys.length - 1; i >= 0; i--) { const k = keys[i]; '
+        'if (!Object.hasOwn(y, k)) return false; stack.push(x[k], y[k]); } } return true;'
+    ), "review order of equality traversal")
+    rust = read(JS + "emit/equality.rs")
+    emitter = compact(rust)
+    require('let floats = if may_hold_float(typer, ty) { ", true" } else { "" };' in emitter
+            and 'format!("{}({a}, {b}{floats})", self.rt("$eq"))' in emitter,
+            "review emission of the float flag")
+    analysis = function(rust, "may_hold_float")
+    limit = only(r"^const MOST_TYPES: usize = ([1-9][0-9]*); ", analysis, "type walk limit")[1]
+    require("Type::Float | Type::Any => return true," in analysis
+            and "Type::Tuple(ts) => ts," in analysis
+            and analysis.endswith("open.extend(inside.into_iter().filter(|&t| seen.insert(t))); "
+                                  "if seen.len() > MOST_TYPES { return true; } } false"),
+            "review possible float types")
+    return (f"def eqMemoPeriod : Nat := {guard[2]}\n\n"
+            f"def eqOverTypeLimit (count : Nat) : Bool := decide ({limit} < count)\n\n"
+            "def eqSkip (identical floats object remembered : Bool) : Bool :=\n"
+            f"  identical && ({guard[1]}floats || !object || remembered)\n\n"
+            "def eqShortcut (identical floats object : Bool) : Bool :=\n"
+            "  eqSkip identical floats object false")
+
+
 def selectors(read):
     rows = []
     for target, table in (("native", native_table), ("wasm", wasm_table), ("js", js_table)):
@@ -112,4 +153,4 @@ def selectors(read):
             wide = str(bits == 64).lower()
             for op, impl in zip(ARITH, table(read, bits)):
                 rows.append((f".{target}, {wide}, .{op}", "." + impl))
-    return [zero_guard(read), equations("emitted", "Backend → Bool → Arith → Arith", rows)]
+    return [zero_guard(read), equations("emitted", "Backend → Bool → Arith → Arith", rows), structural(read)]

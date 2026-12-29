@@ -322,22 +322,29 @@ def tail_call(src):
             "matches!(e, Expr::Call { callee: Callee::Direct { f: g, .. }, args, .. } "
             "if *g == f && args.len() == arity)"), "self call recognition")
     detector = function(src, "has_tail_self_call")
-    parse(r"if is_self_call\(e, f, arity\) \{ return true; \} match e \{ "
+    positions = parse(r"if is_self_call\(e, f, arity\) \{ return true; \} match e \{ "
           r"Expr::Let \{ body, \.\. \} => has_tail_self_call\(body, f, arity\), "
           r"Expr::If \{ then, else_, \.\. \} => \{ has_tail_self_call\(then, f, arity\) \|\| "
           r"has_tail_self_call\(else_, f, arity\) \} "
-          r"Expr::Match \{ arms, \.\. \} => arms\.iter\(\)\.any\(\|a\| has_tail_self_call\(&a\.body, f, arity\)\), "
+          r"Expr::Match \{ arms, \.\. \} \| Expr::Escape \{ arms, \.\. \} => \{ "
+          r"arms\.iter\(\)\.(any|all)\(\|a\| has_tail_self_call\(&a\.body, f, arity\)\) \} "
           r"Expr::Binary \{ op: BinOp::And \| BinOp::Or, rhs, \.\. \} => has_tail_self_call\(rhs, f, arity\), "
           r"_ => false, \}", detector, "tail positions")
     body = function(src, "rewrite_tail")
     require("*e = Expr::Recur(args);" in body and "&& has_tail_self_call(rhs, f, arity)" in body,
             "review loopification")
+    require(body.endswith("Expr::Match { arms, .. } | Expr::Escape { arms, .. } => { "
+                          "for arm in arms { rewrite_tail(&mut arm.body, f, arity); } } _ => {} }"),
+            "review tail rewriting in escape arms")
     choice = only(r"let \(then, else_\) = if op == BinOp::(And|Or) \{ "
                   r"\(rhs, Box::new\(Expr::Lit\(Lit::Bool\((true|false)\)\)\)\) \} else \{ "
                   r"\(Box::new\(Expr::Lit\(Lit::Bool\((true|false)\)\)\), rhs\) \};",
                   body, "loop short circuit")
     op = {"And": ".both", "Or": ".either"}[choice[1]]
-    return ("def tailArms {τ : Type} (op : Logic) (rhs : τ) (literal : Bool → τ) : τ × τ :=\n"
+    return ("def tailInArms {α : Type} (check : α → Bool) (arms : List α) : Bool :=\n"
+            f"  arms.{positions[1]} check\n\n"
+            "def rewriteArms {α β : Type} (rewrite : α → β) (arms : List α) := arms.map rewrite\n\n"
+            "def tailArms {τ : Type} (op : Logic) (rhs : τ) (literal : Bool → τ) : τ × τ :=\n"
             f"  if op = {op} then (rhs, literal {choice[2]}) else (literal {choice[3]}, rhs)")
 
 

@@ -1,7 +1,7 @@
 {
   "sources": {
-    "spec": "47c373e26e09dc0f3d816dd233759e9ce6121cd5",
-    "emela": "8e113a0eb16fde5c127f7bf938da62393ae7cc33"
+    "emela": "85a1898f2164b74ef728de9f913a87dc31f4afbf",
+    "spec": "6242b6cafc397cc1192b4ceb1358adcc04acf474"
   },
   "pairs": [
     {
@@ -62,17 +62,17 @@
         },
         {
           "path": "crates/emela-syntax/src/lexer.rs",
-          "line": 301,
+          "line": 304,
           "anchor": "enum RawToken {"
         },
         {
           "path": "crates/emela-syntax/src/lexer.rs",
-          "line": 403,
+          "line": 406,
           "anchor": "R::Whitespace => K::WHITESPACE,"
         },
         {
           "path": "crates/emela-syntax/src/lexer.rs",
-          "line": 406,
+          "line": 409,
           "anchor": "R::DocComment => K::DOC_COMMENT,"
         },
         {
@@ -129,32 +129,32 @@
         },
         {
           "path": "crates/emela-syntax/src/lexer/continuation.rs",
-          "line": 63,
+          "line": 71,
           "anchor": "fn next(self,"
         },
         {
           "path": "crates/emela-syntax/src/lexer/continuation.rs",
-          "line": 136,
+          "line": 128,
           "anchor": "fn starts_continuation("
         },
         {
           "path": "crates/emela-syntax/src/lexer/continuation.rs",
-          "line": 113,
+          "line": 118,
           "anchor": "fn starts_clause("
         },
         {
           "path": "crates/emela-syntax/src/lexer/continuation.rs",
-          "line": 86,
-          "anchor": "fn postfix_match_follows("
+          "line": 99,
+          "anchor": "fn starts_postfix_match("
         },
         {
           "path": "crates/emela-syntax/src/lexer/continuation.rs",
-          "line": 98,
-          "anchor": "fn instead_block_follows("
+          "line": 109,
+          "anchor": "fn starts_instead_block("
         },
         {
           "path": "crates/emela-syntax/src/syntax_kind.rs",
-          "line": 470,
+          "line": 473,
           "anchor": "pub fn is_trivia("
         },
         {
@@ -190,6 +190,56 @@
       ]
     },
     {
+      "id": "continuation-cache",
+      "kind": "抽出＋モデル",
+      "goal": "空行やコメントをまたいで次のトークンの位置を再利用しても、範囲内に収まり改行の判定を保つ",
+      "sections": [
+        "lex.continuation",
+        "lex.comment",
+        "lex.source"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-syntax/src/lexer/continuation.rs",
+          "line": 7,
+          "anchor": "fn mark_continuations("
+        },
+        {
+          "path": "crates/emela-syntax/src/lexer/continuation.rs",
+          "line": 86,
+          "anchor": "fn is_skipped("
+        },
+        {
+          "path": "crates/emela-syntax/src/lexer/continuation.rs",
+          "line": 91,
+          "anchor": "fn second_on_line("
+        },
+        {
+          "path": "crates/emela-syntax/src/lexer/continuation.rs",
+          "line": 35,
+          "anchor": "let line = &tokens[next..];"
+        }
+      ],
+      "theorems": [
+        "Emela.LayoutCache.refresh",
+        "Emela.LayoutCache.hold",
+        "Emela.LayoutCache.skip_one",
+        "Emela.LayoutCache.keep",
+        "Emela.LayoutCache.reuse",
+        "Emela.LayoutCache.bounds",
+        "Emela.LayoutCache.suffix",
+        "Emela.LayoutCache.after_skip",
+        "Emela.LayoutCache.agrees",
+        "Emela.LayoutCache.newlines",
+        "Emela.LayoutCache.remaining",
+        "Emela.LayoutCache.skipped_bound"
+      ],
+      "scope": "任意の有限トークン列。末尾は空のスライス。位置を更新する take_while が読み飛ばすトークンの総数は列の長さ以下。位置の計算は自然数でモデル化。括弧の先読みを含む総実行時間や Rust 全体のメモリ安全性は対象外。",
+      "checks": [
+        "breaks"
+      ]
+    },
+    {
       "id": "keywords",
       "kind": "抽出",
       "goal": "予約語・文脈キーワード・将来予約される語の区別",
@@ -206,7 +256,7 @@
         },
         {
           "path": "crates/emela-syntax/src/validation.rs",
-          "line": 39,
+          "line": 43,
           "anchor": "const RESERVED_FROM_0_30:"
         }
       ],
@@ -316,17 +366,17 @@
       "implementation": [
         {
           "path": "crates/emela-syntax/src/lexer.rs",
-          "line": 301,
+          "line": 304,
           "anchor": "enum RawToken {"
         },
         {
           "path": "crates/emela-syntax/src/lexer.rs",
-          "line": 411,
+          "line": 414,
           "anchor": "R::Int | R::RadixInt => K::INT,"
         },
         {
           "path": "crates/emela-resolve/src/hir.rs",
-          "line": 309,
+          "line": 310,
           "anchor": "pub fn int_literal_value("
         },
         {
@@ -336,12 +386,12 @@
         },
         {
           "path": "crates/emela-resolve/src/resolve/lower/exprs.rs",
-          "line": 1669,
+          "line": 1709,
           "anchor": "let mut text = token.text().replace"
         },
         {
           "path": "crates/emela-types/src/body.rs",
-          "line": 2011,
+          "line": 2001,
           "anchor": "fn int_literal_fits("
         }
       ],
@@ -366,6 +416,40 @@
       ]
     },
     {
+      "id": "int-spelling",
+      "kind": "抽出＋モデル",
+      "goal": "Int の値を例に書くとき、最小値だけを減算で表すと全範囲を正確に復元できる",
+      "sections": [
+        "lex.literal",
+        "target.number",
+        "fn.operator",
+        "diag.list"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-types/src/body.rs",
+          "line": 2001,
+          "anchor": "fn int_literal_fits("
+        },
+        {
+          "path": "crates/emela-core/src/opt/reduce/fold.rs",
+          "line": 152,
+          "anchor": "fn fold_int("
+        }
+      ],
+      "theorems": [
+        "Emela.IntSpelling.direct_iff",
+        "Emela.IntSpelling.exception_iff",
+        "Emela.IntSpelling.minimum",
+        "Emela.IntSpelling.exact_range"
+      ],
+      "scope": "十進の数字を復号した後の値について、負号の前に絶対値を検査。最小値に限り -2147483647 から 1 を引く。文字列生成や構文解析全体は対象外。",
+      "checks": [
+        "diagnostics",
+        "matrix"
+      ]
+    },
+    {
       "id": "literals",
       "kind": "抽出",
       "goal": "整数リテラルの5型の境界と符号反転の順序",
@@ -376,7 +460,7 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/body.rs",
-          "line": 2011,
+          "line": 2001,
           "anchor": "fn int_literal_fits("
         }
       ],
@@ -405,17 +489,17 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 418,
+          "line": 435,
           "anchor": "pub fn new_int_var("
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 425,
+          "line": 442,
           "anchor": "pub fn is_int_var("
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 797,
+          "line": 897,
           "anchor": "fn unify_inner("
         },
         {
@@ -453,22 +537,22 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 628,
+          "line": 706,
           "anchor": "fn unify_at("
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 816,
+          "line": 916,
           "anchor": "self.int_vars.push(root);"
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 984,
+          "line": 1084,
           "anchor": "fn unify_all("
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 749,
+          "line": 829,
           "anchor": "pub fn join("
         },
         {
@@ -478,12 +562,12 @@
         },
         {
           "path": "crates/emela-types/src/body.rs",
-          "line": 1484,
+          "line": 1461,
           "anchor": "fn infer_if("
         },
         {
           "path": "crates/emela-types/src/body.rs",
-          "line": 1865,
+          "line": 1857,
           "anchor": "fn join_at("
         }
       ],
@@ -511,22 +595,22 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 425,
+          "line": 442,
           "anchor": "pub fn is_int_var("
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 816,
+          "line": 916,
           "anchor": "self.int_vars.push(root);"
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 540,
+          "line": 618,
           "anchor": "pub(crate) fn same_tag("
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 586,
+          "line": 664,
           "anchor": "pub(crate) fn could_be_same_tag("
         }
       ],
@@ -553,18 +637,18 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 797,
+          "line": 897,
           "anchor": "fn unify_inner("
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 984,
+          "line": 1084,
           "anchor": "fn unify_all("
         },
         {
           "path": "crates/emela-types/src/infer.rs",
-          "line": 434,
-          "anchor": "pub fn shallow_resolve("
+          "line": 454,
+          "anchor": "pub fn shallow_resolve<"
         },
         {
           "path": "crates/emela-types/src/ty.rs",
@@ -603,12 +687,12 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/body/errors.rs",
-          "line": 276,
+          "line": 278,
           "anchor": "// The first arm `_` without a guard handles every error"
         },
         {
           "path": "crates/emela-types/src/body/errors.rs",
-          "line": 1692,
+          "line": 1833,
           "anchor": "fn escaped_tags("
         },
         {
@@ -647,12 +731,12 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/decl/layer.rs",
-          "line": 345,
+          "line": 349,
           "anchor": "fn handler_has_parens("
         },
         {
           "path": "crates/emela-types/src/body/with.rs",
-          "line": 490,
+          "line": 527,
           "anchor": "fn infer_supply_args("
         }
       ],
@@ -677,22 +761,22 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 213,
+          "line": 216,
           "anchor": "pub fn check_match"
         },
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 223,
+          "line": 226,
           "anchor": "if !arm.guarded"
         },
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 149,
+          "line": 152,
           "anchor": "pub const WITNESS_LIMIT:"
         },
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 332,
+          "line": 338,
           "anchor": "out.truncate(limit)"
         }
       ],
@@ -714,6 +798,105 @@
       ]
     },
     {
+      "id": "hidden-examples",
+      "kind": "抽出＋モデル",
+      "goal": "外部の不透明型の欠けたコンストラクタを隠し、重複を除いても未網羅の判定を保つ",
+      "sections": [
+        "fn.match",
+        "diag.list"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-types/src/exhaustiveness.rs",
+          "line": 457,
+          "anchor": "if variants[*v].hidden => Witness::Wild,"
+        },
+        {
+          "path": "crates/emela-types/src/exhaustiveness.rs",
+          "line": 234,
+          "anchor": "if !missing.contains(&witness)"
+        },
+        {
+          "path": "crates/emela-types/src/exhaustiveness/coverage.rs",
+          "line": 117,
+          "anchor": "hidden: data.is_opaque"
+        }
+      ],
+      "theorems": [
+        "Emela.HiddenExamples.membership",
+        "Emela.HiddenExamples.dedup",
+        "Emela.HiddenExamples.no_repeats",
+        "Emela.HiddenExamples.visible_iff",
+        "Emela.HiddenExamples.wildcard_iff",
+        "Emela.HiddenExamples.preserves_empty",
+        "Emela.HiddenExamples.bounded"
+      ],
+      "scope": "1列の引数なしのタグを表示する段階をモデル化。上限適用後の例を順に処理する。網羅性探索自体や入れ子の表示は対象外。",
+      "checks": [
+        "match-matrices"
+      ]
+    },
+    {
+      "id": "binding-const",
+      "kind": "抽出＋モデル",
+      "goal": "束縛の定数を出現ごとに E3108 で示し、失敗し得るパターンでは全体に一度だけ出す",
+      "sections": [
+        "data.const",
+        "fn.block",
+        "diag.list"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-types/src/body.rs",
+          "line": 891,
+          "anchor": "CoverageSite::Binding { pat, ty } =>"
+        },
+        {
+          "path": "crates/emela-types/src/body.rs",
+          "line": 909,
+          "anchor": "in crate::check::pat_consts("
+        },
+        {
+          "path": "crates/emela-types/src/check.rs",
+          "line": 498,
+          "anchor": "fn pat_consts("
+        },
+        {
+          "path": "crates/emela-types/src/check.rs",
+          "line": 505,
+          "anchor": "fn collect_pat_refs("
+        },
+        {
+          "path": "crates/emela-types/src/diagnostic.rs",
+          "line": 179,
+          "anchor": "ConstInBinding { name:"
+        },
+        {
+          "path": "crates/emela-driver/src/diagnostic/types.rs",
+          "line": 436,
+          "anchor": "TypeDiagnosticKind::ConstInBinding {"
+        },
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "line": 120,
+          "anchor": "pub const REFUTABLE_BINDING:"
+        }
+      ],
+      "theorems": [
+        "Emela.BindingCheck.whole_iff",
+        "Emela.BindingCheck.location_iff",
+        "Emela.BindingCheck.no_secondary_errors",
+        "Emela.BindingCheck.accepted_iff",
+        "Emela.BindingCheck.all_occurrences",
+        "Emela.BindingCheck.changed_iff",
+        "Emela.BindingCheck.registered"
+      ],
+      "scope": "型エラーの有無、網羅性の結果、名前解決済みの定数の出現位置列を入力とする。以前との違いは型と網羅性が通った定数を含む束縛に限る。位置列の収集や型判定自体は対象外。",
+      "checks": [
+        "constant-bindings"
+      ]
+    },
+    {
       "id": "match-matrix",
       "kind": "モデル",
       "goal": "任意個の列挙型の組に対するパターン行列の特殊化と網羅性",
@@ -725,22 +908,22 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 262,
+          "line": 268,
           "anchor": "fn useful<"
         },
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 421,
+          "line": 427,
           "anchor": "fn specialize<"
         },
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 338,
+          "line": 344,
           "anchor": "fn split_ctors<"
         },
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 379,
+          "line": 385,
           "anchor": "fn covers("
         }
       ],
@@ -768,17 +951,17 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 338,
+          "line": 344,
           "anchor": "fn split_ctors<"
         },
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 379,
+          "line": 385,
           "anchor": "fn covers("
         },
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 349,
+          "line": 355,
           "anchor": "n = n.max(if *rest"
         }
       ],
@@ -805,17 +988,17 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 361,
+          "line": 367,
           "anchor": "TyShape::Opaque => {"
         },
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 379,
+          "line": 385,
           "anchor": "fn covers("
         },
         {
           "path": "crates/emela-types/src/exhaustiveness/coverage.rs",
-          "line": 40,
+          "line": 42,
           "anchor": "fn shape(&self, ty:"
         }
       ],
@@ -843,17 +1026,17 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 361,
+          "line": 367,
           "anchor": "TyShape::Opaque => {"
         },
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 372,
+          "line": 378,
           "anchor": ".chain([Ctor::Other])"
         },
         {
           "path": "crates/emela-types/src/exhaustiveness/coverage.rs",
-          "line": 40,
+          "line": 42,
           "anchor": "fn shape(&self, ty:"
         }
       ],
@@ -881,12 +1064,12 @@
       "implementation": [
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 361,
+          "line": 367,
           "anchor": "TyShape::Opaque => {"
         },
         {
           "path": "crates/emela-types/src/exhaustiveness.rs",
-          "line": 372,
+          "line": 378,
           "anchor": ".chain([Ctor::Other])"
         }
       ],
@@ -978,13 +1161,97 @@
         }
       ],
       "theorems": [
-        "Emela.Features.registry_delta",
-        "Emela.Features.no_extra_switches",
         "Emela.Features.unsigned_always_on"
       ],
       "scope": "固定時点の2つの表を比較。実装と採択済み提案では0.30で安定化する扱い。現行リリースと開発中の言語版の同一性は仮定しない。",
       "checks": [
         "byte-cli"
+      ]
+    },
+    {
+      "id": "markup-stage",
+      "kind": "版による差",
+      "goal": "仕様の実験機能で実装のスイッチにないものは安定化済みの unsigned-int と未登録の markup",
+      "sections": [
+        "intro.experimental",
+        "fn.markup",
+        "cmd.build",
+        "diag.list"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-driver/src/project/experimental.rs",
+          "line": 50,
+          "anchor": "pub const FEATURES:"
+        },
+        {
+          "path": "crates/emela-driver/src/project/experimental.rs",
+          "line": 141,
+          "anchor": "fn project_features_in("
+        },
+        {
+          "path": "crates/emela-driver/src/project/experimental.rs",
+          "line": 210,
+          "anchor": "fn lookup<"
+        },
+        {
+          "path": "crates/emela-driver/src/project/experimental.rs",
+          "line": 217,
+          "anchor": "None => format!(\"unknown experimental feature"
+        }
+      ],
+      "theorems": [
+        "Emela.Features.stable_or_missing",
+        "Emela.Features.no_extra_switches",
+        "Emela.Features.markup_unavailable"
+      ],
+      "scope": "仕様と機能表を比較し、設定値とフラグごとの有効化と W2304 を判定。E1501〜E1503 は診断表で別途照合。マークアップの構文や意味は未検証。",
+      "checks": [
+        "byte-cli"
+      ]
+    },
+    {
+      "id": "named-supply",
+      "kind": "抽出＋モデル",
+      "goal": "組み込み効果と同名のハンドラを括弧と文脈で区別し、E4108 が出る場合を特定",
+      "sections": [
+        "module.resolution",
+        "effect.with",
+        "effect.layer",
+        "diag.list"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-resolve/src/resolve/lower/exprs.rs",
+          "line": 1085,
+          "anchor": "fn with_item("
+        },
+        {
+          "path": "crates/emela-resolve/src/resolve/lower/exprs.rs",
+          "line": 1170,
+          "anchor": "fn supplied("
+        },
+        {
+          "path": "crates/emela-resolve/src/resolve/lower/types.rs",
+          "line": 287,
+          "anchor": "self.r.twin_handler(def).unwrap_or(def)"
+        },
+        {
+          "path": "crates/emela-types/src/body/with.rs",
+          "line": 654,
+          "anchor": "fn item_without_parens("
+        }
+      ],
+      "theorems": [
+        "Emela.NamedSupply.switches_iff",
+        "Emela.NamedSupply.binds_iff",
+        "Emela.NamedSupply.missing_iff",
+        "Emela.NamedSupply.empty_opens",
+        "Emela.NamedSupply.named_is_not_an_implicit_open"
+      ],
+      "scope": "効果の定義まで解決できたパスが前提。診断のモデルは同名で引数が不要な組み込みハンドラを対象とし、型引数、能力の探索、他の診断との優先順位は扱わない。",
+      "checks": [
+        "named-supply"
       ]
     },
     {
@@ -999,22 +1266,22 @@
       "implementation": [
         {
           "path": "crates/emela-core/lib/std/process.emel",
-          "line": 289,
+          "line": 290,
           "anchor": "pub layer Process {"
         },
         {
           "path": "crates/emela-types/src/body/with.rs",
-          "line": 617,
+          "line": 654,
           "anchor": "fn item_without_parens("
         },
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "line": 203,
+          "line": 208,
           "anchor": "pub const ITEM_WITHOUT_PARENS:"
         },
         {
           "path": "crates/emela-driver/src/diagnostic/types.rs",
-          "line": 1020,
+          "line": 1039,
           "anchor": "TypeDiagnosticKind::ItemWithoutParens {"
         }
       ],
@@ -1060,6 +1327,50 @@
       ]
     },
     {
+      "id": "escape-tail",
+      "kind": "抽出＋モデル",
+      "goal": "escape の各枝で末尾自己呼出しを検出し、分岐後の値・ジャンプ・状態・履歴を保存",
+      "sections": [
+        "fn.loop",
+        "error.escape",
+        "dyn.order",
+        "target.tail-call"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-core/src/tail.rs",
+          "line": 63,
+          "anchor": "fn has_tail_self_call("
+        },
+        {
+          "path": "crates/emela-core/src/tail.rs",
+          "line": 87,
+          "anchor": "fn rewrite_tail("
+        },
+        {
+          "path": "crates/emela-core/src/tests.rs",
+          "line": 170,
+          "anchor": "fn loopify_through_escape_arms("
+        },
+        {
+          "path": "crates/emela-resolve/src/resolve/lower/loops.rs",
+          "line": 264,
+          "anchor": "ExprKind::Escape { expr: target, arms } =>"
+        }
+      ],
+      "theorems": [
+        "Emela.EscapeTail.detection",
+        "Emela.EscapeTail.no_call_left",
+        "Emela.EscapeTail.dispatch_correct",
+        "Emela.EscapeTail.selected_jump",
+        "Emela.EscapeTail.target_preserved"
+      ],
+      "scope": "パターンとガードの評価後に選ばれる枝、束縛済みの状態と履歴が同じことを仮定。ガード自体の型検査や実装全体は扱わない。",
+      "checks": [
+        "escape-tail"
+      ]
+    },
+    {
       "id": "tail",
       "kind": "抽出＋モデル",
       "goal": "末尾自己呼出しをループに変えた後の値、失敗、状態、呼出順",
@@ -1087,7 +1398,7 @@
         },
         {
           "path": "crates/emela-core/src/tail.rs",
-          "line": 85,
+          "line": 87,
           "anchor": "fn rewrite_tail("
         }
       ],
@@ -1198,52 +1509,52 @@
         },
         {
           "path": "crates/emela-lir/src/heap/defects.rs",
-          "line": 788,
+          "line": 805,
           "anchor": "fn zero_test("
         },
         {
           "path": "crates/emela-codegen-js/src/emit.rs",
-          "line": 817,
+          "line": 834,
           "anchor": "fn binary_js("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 448,
+          "line": 451,
           "anchor": "function $idiv("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 453,
+          "line": 456,
           "anchor": "function $irem("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 459,
+          "line": 462,
           "anchor": "function $ldiv("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 464,
+          "line": 467,
           "anchor": "function $lrem("
         },
         {
           "path": "crates/emela-codegen-c/src/emit/mod.rs",
-          "line": 1617,
+          "line": 1747,
           "anchor": "fn prim(op: PrimOp"
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.h",
-          "line": 325,
+          "line": 328,
           "anchor": "int32_t em_iadd("
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.h",
-          "line": 330,
+          "line": 333,
           "anchor": "int32_t em_idiv("
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.h",
-          "line": 337,
+          "line": 340,
           "anchor": "int64_t em_ldiv("
         },
         {
@@ -1253,12 +1564,12 @@
         },
         {
           "path": "crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs",
-          "line": 46,
+          "line": 47,
           "anchor": "fn int_binop("
         },
         {
           "path": "crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs",
-          "line": 82,
+          "line": 83,
           "anchor": "fn l_int_binop("
         }
       ],
@@ -1280,6 +1591,93 @@
       ]
     },
     {
+      "id": "structural-self",
+      "kind": "抽出＋モデル",
+      "goal": "NaN を含み得る同一オブジェクトを比較するとき、内部の NaN を見落とさない",
+      "sections": [
+        "trait.builtin",
+        "trait.derive"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-codegen-js/src/runtime.mjs",
+          "line": 508,
+          "anchor": "export function $eq("
+        },
+        {
+          "path": "crates/emela-codegen-js/src/runtime.mjs",
+          "line": 516,
+          "anchor": "if (!floats || typeof x"
+        },
+        {
+          "path": "crates/emela-codegen-js/src/emit.rs",
+          "line": 827,
+          "anchor": "return self.structural_js("
+        },
+        {
+          "path": "crates/emela-codegen-js/src/emit/equality.rs",
+          "line": 39,
+          "anchor": "fn may_hold_float("
+        },
+        {
+          "path": "crates/emela-codegen-js/src/emit/equality.rs",
+          "line": 23,
+          "anchor": "let floats = if may_hold_float("
+        }
+      ],
+      "theorems": [
+        "Emela.Structural.shortcut_object",
+        "Emela.Structural.shortcut_leaf",
+        "Emela.Structural.inspect_all",
+        "Emela.Structural.sound_flag",
+        "Emela.Structural.self_with_flag",
+        "Emela.Structural.typed_self",
+        "Emela.Structural.omitted_flag_iff",
+        "Emela.Structural.nested_witness"
+      ],
+      "scope": "JS の同一参照の短絡条件を抽出。共有のない有限二分木の自己比較で、型情報が NaN の可能性を過小評価しないと仮定。再帰型の解析全体、異なる値同士の比較、循環参照は対象外。",
+      "checks": [
+        "structural"
+      ]
+    },
+    {
+      "id": "shared-self",
+      "kind": "抽出＋モデル",
+      "goal": "共有がある自己比較でも NaN を検出し、展開回数はオブジェクト総数の8倍以下",
+      "sections": [
+        "trait.builtin",
+        "trait.derive"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-codegen-js/src/runtime.mjs",
+          "line": 517,
+          "anchor": "if (++walked % 8 === 0)"
+        },
+        {
+          "path": "crates/emela-codegen-js/src/runtime.mjs",
+          "line": 516,
+          "anchor": "|| seen?.has(x)"
+        },
+        {
+          "path": "crates/emela-codegen-js/src/emit/equality.rs",
+          "line": 42,
+          "anchor": "const MOST_TYPES:"
+        }
+      ],
+      "theorems": [
+        "Emela.Shared.period",
+        "Emela.Shared.type_limit",
+        "Emela.Shared.hit",
+        "Emela.Shared.bounded",
+        "Emela.Shared.self_comparison"
+      ],
+      "scope": "有限に展開できる不変な二分構造の自己比較。アドレスの共有を許し、参照先の子と値が一致し、NaN を含むときフラグが立つことを仮定。展開回数は葉と再訪の短絡を除く。異なる参照同士や実行時間全体は扱わない。",
+      "checks": [
+        "shared"
+      ]
+    },
+    {
       "id": "rounding",
       "kind": "モデル",
       "goal": "JSで整数除算の丸めが商の整数部分を変えない条件",
@@ -1291,12 +1689,12 @@
       "implementation": [
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 448,
+          "line": 451,
           "anchor": "function $idiv("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 471,
+          "line": 474,
           "anchor": "function $udiv("
         }
       ],
@@ -1340,52 +1738,52 @@
         },
         {
           "path": "crates/emela-lir/src/heap/defects.rs",
-          "line": 788,
+          "line": 805,
           "anchor": "fn zero_test("
         },
         {
           "path": "crates/emela-codegen-js/src/emit.rs",
-          "line": 817,
+          "line": 834,
           "anchor": "fn binary_js("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 448,
+          "line": 451,
           "anchor": "function $idiv("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 453,
+          "line": 456,
           "anchor": "function $irem("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 459,
+          "line": 462,
           "anchor": "function $ldiv("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 464,
+          "line": 467,
           "anchor": "function $lrem("
         },
         {
           "path": "crates/emela-codegen-c/src/emit/mod.rs",
-          "line": 1617,
+          "line": 1747,
           "anchor": "fn prim(op: PrimOp"
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.h",
-          "line": 325,
+          "line": 328,
           "anchor": "int32_t em_iadd("
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.h",
-          "line": 330,
+          "line": 333,
           "anchor": "int32_t em_idiv("
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.h",
-          "line": 337,
+          "line": 340,
           "anchor": "int64_t em_ldiv("
         },
         {
@@ -1395,12 +1793,12 @@
         },
         {
           "path": "crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs",
-          "line": 46,
+          "line": 47,
           "anchor": "fn int_binop("
         },
         {
           "path": "crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs",
-          "line": 82,
+          "line": 83,
           "anchor": "fn l_int_binop("
         }
       ],
@@ -1460,6 +1858,93 @@
       ]
     },
     {
+      "id": "release-suspension",
+      "kind": "抽出＋モデル",
+      "goal": "解放処理の一時停止の印を拾う条件と、部分式を差し替えたときに判定が変わる条件",
+      "sections": [
+        "task.interrupt",
+        "dyn.with",
+        "dyn.suspend"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-core/src/ir.rs",
+          "line": 1567,
+          "anchor": "pub fn may_suspend("
+        },
+        {
+          "path": "crates/emela-core/src/ir.rs",
+          "line": 1809,
+          "anchor": "pub fn suspends(self) -> bool"
+        },
+        {
+          "path": "crates/emela-codegen-js/src/emit/effects.rs",
+          "line": 253,
+          "anchor": "let holds = r.body.may_suspend();"
+        },
+        {
+          "path": "crates/emela-lir/src/from_core/control.rs",
+          "line": 35,
+          "anchor": "let hold = release.body.may_suspend();"
+        }
+      ],
+      "theorems": [
+        "Emela.Suspension.step_iff",
+        "Emela.Suspension.scan_iff",
+        "Emela.Suspension.context_iff",
+        "Emela.Suspension.changes_iff",
+        "Emela.Suspension.lambda_opaque"
+      ],
+      "scope": "呼出しの印と Core が列挙した有限の子の列を前提とする。未実行の分岐にも印があり得る。型付け、全構文の子の列挙、スケジューラによる割り込みの抑制は扱わない。",
+      "checks": [
+        "suspension"
+      ]
+    },
+    {
+      "id": "release-roots",
+      "kind": "抽出＋モデル",
+      "goal": "解放処理に由来するスケジューラ関数の選択と、初期化が止まる位置",
+      "sections": [
+        "dyn.with",
+        "dyn.suspend",
+        "task.interrupt"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-core/src/opt/unmade.rs",
+          "line": 416,
+          "anchor": "fn expr_if("
+        },
+        {
+          "path": "crates/emela-core/src/opt/unmade.rs",
+          "line": 576,
+          "anchor": "if r.body.may_suspend()"
+        },
+        {
+          "path": "crates/emela-core/src/ir.rs",
+          "line": 1782,
+          "anchor": "pub fn for_release("
+        },
+        {
+          "path": "crates/emela-core/src/ir.rs",
+          "line": 1787,
+          "anchor": "pub fn for_hold("
+        }
+      ],
+      "theorems": [
+        "Emela.ReleaseRoots.stopped",
+        "Emela.ReleaseRoots.prefix_only",
+        "Emela.ReleaseRoots.failure_iff",
+        "Emela.ReleaseRoots.hold_iff",
+        "Emela.ReleaseRoots.paired",
+        "Emela.ReleaseRoots.held_has_release"
+      ],
+      "scope": "単一の With で初期化の終了と値の有無を入力とし、解放位置での直接の要求を扱う。他の呼出しや再帰的な到達可能性、最適化全体の意味保存は含まない。",
+      "checks": [
+        "unmade"
+      ]
+    },
+    {
       "id": "unwind",
       "kind": "モデル",
       "goal": "初期化済みのハンドラだけを逆順に解放し、最初の欠陥を保つ",
@@ -1482,7 +1967,7 @@
         },
         {
           "path": "crates/emela-core/lib/rootstock/scheduler.emel",
-          "line": 1352,
+          "line": 1359,
           "anchor": "pub fn release_failed("
         }
       ],
@@ -1512,12 +1997,12 @@
       "implementation": [
         {
           "path": "crates/emela-core/lib/std/process.emel",
-          "line": 315,
+          "line": 317,
           "anchor": "pub fn exit_code("
         },
         {
           "path": "crates/emela-core/lib/std/process.emel",
-          "line": 347,
+          "line": 349,
           "anchor": "fn exit_with("
         }
       ],
@@ -1550,12 +2035,12 @@
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 652,
+          "line": 666,
           "anchor": "function $launchMain("
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.c",
-          "line": 3283,
+          "line": 3294,
           "anchor": "void em_set_exit_code("
         },
         {
@@ -1794,6 +2279,48 @@
       ]
     },
     {
+      "id": "pipeline-cache",
+      "kind": "抽出＋モデル",
+      "goal": "融合の各段階で効果解析を再利用しても、再計算した場合と同じ変換列と検査結果になる条件",
+      "sections": [
+        "dyn.order"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-core/src/opt/fusion/mod.rs",
+          "line": 290,
+          "anchor": "pub fn run_with_budget("
+        },
+        {
+          "path": "crates/emela-core/src/opt/fusion/list.rs",
+          "line": 827,
+          "anchor": "pub(super) fn pipeline_summaries("
+        },
+        {
+          "path": "crates/emela-core/src/opt/fusion/law.rs",
+          "line": 48,
+          "anchor": "Pipeline(PipelineFn),"
+        },
+        {
+          "path": "crates/emela-core/src/opt/mod.rs",
+          "line": 886,
+          "anchor": "fn check_after("
+        }
+      ],
+      "theorems": [
+        "Emela.PipelineCache.no_change",
+        "Emela.PipelineCache.hit",
+        "Emela.PipelineCache.read_agrees",
+        "Emela.PipelineCache.preserves",
+        "Emela.PipelineCache.same_trace",
+        "Emela.PipelineCache.same_checks"
+      ],
+      "scope": "評価順を守るために参照する効果解析の扱い。適用数がゼロならモジュールは不変と仮定。予算と有効な規則で絞った後を扱い、解析や個別の融合が正しいかは扱わない。",
+      "checks": [
+        "fusion"
+      ]
+    },
+    {
       "id": "eliminate",
       "kind": "抽出＋モデル",
       "goal": "条件が成立するときだけ配列の範囲検査を省き、効果と失敗を保つ",
@@ -1831,7 +2358,7 @@
         },
         {
           "path": "crates/emela-core/src/opt/mod.rs",
-          "line": 372,
+          "line": 379,
           "anchor": "impl Default for Rules"
         }
       ],
@@ -1868,17 +2395,17 @@
       "implementation": [
         {
           "path": "crates/emela-syntax/src/lexer.rs",
-          "line": 301,
+          "line": 304,
           "anchor": "enum RawToken {"
         },
         {
           "path": "crates/emela-resolve/src/hir.rs",
-          "line": 309,
+          "line": 310,
           "anchor": "pub fn int_literal_value("
         },
         {
           "path": "crates/emela-types/src/body.rs",
-          "line": 2011,
+          "line": 2001,
           "anchor": "fn int_literal_fits("
         },
         {
@@ -1913,52 +2440,52 @@
         },
         {
           "path": "crates/emela-lir/src/heap/defects.rs",
-          "line": 788,
+          "line": 805,
           "anchor": "fn zero_test("
         },
         {
           "path": "crates/emela-codegen-js/src/emit.rs",
-          "line": 817,
+          "line": 834,
           "anchor": "fn binary_js("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 448,
+          "line": 451,
           "anchor": "function $idiv("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 453,
+          "line": 456,
           "anchor": "function $irem("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 459,
+          "line": 462,
           "anchor": "function $ldiv("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 464,
+          "line": 467,
           "anchor": "function $lrem("
         },
         {
           "path": "crates/emela-codegen-c/src/emit/mod.rs",
-          "line": 1617,
+          "line": 1747,
           "anchor": "fn prim(op: PrimOp"
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.h",
-          "line": 325,
+          "line": 328,
           "anchor": "int32_t em_iadd("
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.h",
-          "line": 330,
+          "line": 333,
           "anchor": "int32_t em_idiv("
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.h",
-          "line": 337,
+          "line": 340,
           "anchor": "int64_t em_ldiv("
         },
         {
@@ -1968,12 +2495,12 @@
         },
         {
           "path": "crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs",
-          "line": 46,
+          "line": 47,
           "anchor": "fn int_binop("
         },
         {
           "path": "crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs",
-          "line": 82,
+          "line": 83,
           "anchor": "fn l_int_binop("
         }
       ],
@@ -2018,7 +2545,7 @@
         },
         {
           "path": "crates/emela-resolve/src/hir.rs",
-          "line": 309,
+          "line": 310,
           "anchor": "pub fn int_literal_value("
         },
         {
@@ -2028,7 +2555,7 @@
         },
         {
           "path": "crates/emela-types/src/body.rs",
-          "line": 2011,
+          "line": 2001,
           "anchor": "fn int_literal_fits("
         },
         {
@@ -2058,52 +2585,52 @@
         },
         {
           "path": "crates/emela-lir/src/heap/defects.rs",
-          "line": 788,
+          "line": 805,
           "anchor": "fn zero_test("
         },
         {
           "path": "crates/emela-codegen-js/src/emit.rs",
-          "line": 817,
+          "line": 834,
           "anchor": "fn binary_js("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 448,
+          "line": 451,
           "anchor": "function $idiv("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 453,
+          "line": 456,
           "anchor": "function $irem("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 459,
+          "line": 462,
           "anchor": "function $ldiv("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 464,
+          "line": 467,
           "anchor": "function $lrem("
         },
         {
           "path": "crates/emela-codegen-c/src/emit/mod.rs",
-          "line": 1617,
+          "line": 1747,
           "anchor": "fn prim(op: PrimOp"
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.h",
-          "line": 325,
+          "line": 328,
           "anchor": "int32_t em_iadd("
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.h",
-          "line": 330,
+          "line": 333,
           "anchor": "int32_t em_idiv("
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.h",
-          "line": 337,
+          "line": 340,
           "anchor": "int64_t em_ldiv("
         },
         {
@@ -2113,12 +2640,12 @@
         },
         {
           "path": "crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs",
-          "line": 46,
+          "line": 47,
           "anchor": "fn int_binop("
         },
         {
           "path": "crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs",
-          "line": 82,
+          "line": 83,
           "anchor": "fn l_int_binop("
         }
       ],
@@ -2212,12 +2739,12 @@
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 1066,
+          "line": 1080,
           "anchor": "function $icheckedAdd("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 1181,
+          "line": 1195,
           "anchor": "function $ulcheckedAdd("
         },
         {
@@ -2227,12 +2754,12 @@
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.c",
-          "line": 1056,
+          "line": 1065,
           "anchor": "em_ref em_int64_checked_sub("
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.c",
-          "line": 1126,
+          "line": 1135,
           "anchor": "em_ref em_uint64_checked_add("
         },
         {
@@ -2316,22 +2843,22 @@
       "implementation": [
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 987,
+          "line": 1001,
           "anchor": "function $arrayGet("
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 1011,
+          "line": 1025,
           "anchor": "function $arraySet("
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.c",
-          "line": 853,
+          "line": 862,
           "anchor": "em_ref em_array_get("
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.c",
-          "line": 860,
+          "line": 869,
           "anchor": "em_ref em_array_set("
         },
         {
@@ -2366,12 +2893,12 @@
       "implementation": [
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 1011,
+          "line": 1025,
           "anchor": "function $arraySet("
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.c",
-          "line": 860,
+          "line": 869,
           "anchor": "em_ref em_array_set("
         }
       ],
@@ -2585,12 +3112,12 @@
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 987,
+          "line": 1001,
           "anchor": "function $arrayGet("
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.c",
-          "line": 853,
+          "line": 862,
           "anchor": "em_ref em_array_get("
         },
         {
@@ -2600,27 +3127,27 @@
         },
         {
           "path": "crates/emela-codegen-js/src/runtime.mjs",
-          "line": 448,
+          "line": 451,
           "anchor": "function $idiv("
         },
         {
           "path": "crates/emela-codegen-js/src/emit.rs",
-          "line": 817,
+          "line": 834,
           "anchor": "fn binary_js("
         },
         {
           "path": "crates/emela-codegen-c/src/emit/mod.rs",
-          "line": 1617,
+          "line": 1747,
           "anchor": "fn prim(op: PrimOp"
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.h",
-          "line": 325,
+          "line": 328,
           "anchor": "int32_t em_iadd("
         },
         {
           "path": "crates/emela-codegen-c/src/emela_runtime.h",
-          "line": 330,
+          "line": 333,
           "anchor": "int32_t em_idiv("
         },
         {
@@ -2630,7 +3157,7 @@
         },
         {
           "path": "crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs",
-          "line": 46,
+          "line": 47,
           "anchor": "fn int_binop("
         },
         {
@@ -2640,7 +3167,7 @@
         },
         {
           "path": "crates/emela-lir/src/heap/defects.rs",
-          "line": 788,
+          "line": 805,
           "anchor": "fn zero_test("
         }
       ],
@@ -2718,6 +3245,52 @@
       "checks": [
         "patched-array",
         "virtual"
+      ]
+    },
+    {
+      "id": "ordered-predicates",
+      "kind": "抽出＋モデル",
+      "goal": "Map と Set の any・all は中順の最初の決定または失敗で止まる",
+      "sections": [
+        "api.std.map",
+        "api.std.set",
+        "lib.api-rules",
+        "dyn.order"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-core/lib/std/map.emel",
+          "line": 142,
+          "anchor": "pub fn any["
+        },
+        {
+          "path": "crates/emela-core/lib/std/map.emel",
+          "line": 150,
+          "anchor": "pub fn all["
+        },
+        {
+          "path": "crates/emela-core/lib/std/set.emel",
+          "line": 54,
+          "anchor": "pub fn any["
+        },
+        {
+          "path": "crates/emela-core/lib/std/set.emel",
+          "line": 59,
+          "anchor": "pub fn all["
+        }
+      ],
+      "theorems": [
+        "Emela.OrderedPredicates.scan_append",
+        "Emela.OrderedPredicates.tree_order",
+        "Emela.OrderedPredicates.all_visited",
+        "Emela.OrderedPredicates.first_stop",
+        "Emela.OrderedPredicates.any_result",
+        "Emela.OrderedPredicates.all_result",
+        "Emela.OrderedPredicates.set_projection"
+      ],
+      "scope": "有限二分木の中順がキー順で、各要素に対する述語の結果が固定という前提。呼出し列と値・失敗を比較。平衡化、比較関数、効果による述語の変化は範囲外。",
+      "checks": [
+        "ordered"
       ]
     },
     {
@@ -3099,12 +3672,12 @@
         },
         {
           "path": "crates/emela-cli/src/main.rs",
-          "line": 206,
+          "line": 214,
           "anchor": "fn select(self) -> Target"
         },
         {
           "path": "crates/emela-cli/src/main.rs",
-          "line": 486,
+          "line": 528,
           "anchor": "fn try_resolve_target("
         }
       ],
@@ -3134,7 +3707,7 @@
       "implementation": [
         {
           "path": "crates/emela-fmt/src/lib.rs",
-          "line": 161,
+          "line": 164,
           "anchor": "fn verify(before:"
         },
         {
@@ -3144,12 +3717,12 @@
         },
         {
           "path": "crates/emela-cli/src/main.rs",
-          "line": 807,
+          "line": 869,
           "anchor": "fn fmt(paths:"
         },
         {
           "path": "crates/emela-lsp/src/server.rs",
-          "line": 469,
+          "line": 472,
           "anchor": "fn format(&self, params:"
         },
         {
@@ -3167,6 +3740,45 @@
       "scope": "読める単一ファイルと正規化後のトークン列を仮定。失敗時の原文保持、変更の通知、check時の無書込を扱う。プリンタ自体は含まない。",
       "checks": [
         "format"
+      ]
+    },
+    {
+      "id": "public-signature",
+      "kind": "抽出＋モデル",
+      "goal": "公開関数で W3003 が生じる条件と補う注釈、補完後に再適用しても変わらないこと",
+      "sections": [
+        "module.pub-signature",
+        "cmd.lint",
+        "diag.list"
+      ],
+      "implementation": [
+        {
+          "path": "crates/emela-driver/src/check/lints.rs",
+          "line": 32,
+          "anchor": "fn omitted_annotations("
+        },
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "line": 108,
+          "anchor": "pub const OMITTED_ANNOTATIONS:"
+        },
+        {
+          "path": "crates/emela-driver/src/ide/actions.rs",
+          "line": 175,
+          "anchor": "fn insert_annotations("
+        }
+      ],
+      "theorems": [
+        "Emela.PublicSignature.registered",
+        "Emela.PublicSignature.trigger",
+        "Emela.PublicSignature.fails_iff",
+        "Emela.PublicSignature.uses_iff",
+        "Emela.PublicSignature.fixed",
+        "Emela.PublicSignature.idempotent"
+      ],
+      "scope": "解決済みの型と位置があり、可視なエラー・効果の有無を入力とする。テキスト編集は実例で検査し、型推論の保存は扱わない。",
+      "checks": [
+        "public-signature"
       ]
     },
     {
@@ -3206,7 +3818,7 @@
         },
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "line": 273,
+          "line": 278,
           "anchor": "pub const NODE_ENV_DEPRECATED:"
         }
       ],
@@ -3226,9 +3838,12 @@
         "Emela.DiagnosticCodes.entry_iff",
         "Emela.DiagnosticCodes.registered",
         "Emela.DiagnosticCodes.difference",
-        "Emela.DiagnosticCodes.retired_codes"
+        "Emela.DiagnosticCodes.retired_codes",
+        "Emela.DiagnosticCodes.retired_still_bound",
+        "Emela.DiagnosticCodes.lint_registered",
+        "Emela.DiagnosticCodes.markup_codes"
       ],
-      "scope": "仕様のCode欄210件と、構文解析器50種類・ドライバ156定数が参照する202番号。仕様内の一意性、警告判定、別名、差の8件を検証。各診断の発生条件、過去版を通じた番号の一意性、他の経路で発生する診断は対象外。",
+      "scope": "仕様のCode欄214件と構文解析器50種類・ドライバ158定数が参照する204番号。廃止後も定数が残る番号はE4202に限る。各診断の発生条件や過去版を通じた一意性は対象外。",
       "checks": [
         "public-codes"
       ]
@@ -3245,17 +3860,17 @@
       "implementation": [
         {
           "path": "crates/emela-pome/src/manifest.rs",
-          "line": 119,
+          "line": 160,
           "anchor": "pub fn parse(text:"
         },
         {
           "path": "crates/emela-pome/src/manifest.rs",
-          "line": 135,
+          "line": 183,
           "anchor": "if let Some(both) = dev_dependencies"
         },
         {
           "path": "crates/emela-driver/src/project/pome.rs",
-          "line": 22,
+          "line": 23,
           "anchor": "pub fn project_dependencies<"
         },
         {
@@ -3277,8 +3892,8 @@
     },
     {
       "id": "manifest-code",
-      "kind": "反例",
-      "goal": "Pomeの依存先を二重に書くと拒否されるが診断にE2308が付かない",
+      "kind": "抽出＋モデル",
+      "goal": "通常依存とテスト依存の重複をE2308で拒否し、共通のキーがある場合に限って旧版と結果が変わる",
       "sections": [
         "module.pome",
         "diag.list",
@@ -3288,12 +3903,12 @@
       "implementation": [
         {
           "path": "crates/emela-pome/src/manifest.rs",
-          "line": 135,
+          "line": 183,
           "anchor": "if let Some(both) = dev_dependencies"
         },
         {
           "path": "crates/emela-driver/src/project/pome.rs",
-          "line": 22,
+          "line": 23,
           "anchor": "pub fn project_dependencies<"
         },
         {
@@ -3303,43 +3918,54 @@
         },
         {
           "path": "crates/emela-cli/src/main.rs",
-          "line": 1027,
+          "line": 1120,
           "anchor": "fn try_resolve_input("
         },
         {
           "path": "crates/emela-cli/src/main.rs",
-          "line": 1012,
+          "line": 1105,
           "anchor": "Err(InputError::Dependencies(_, error))"
         },
         {
+          "path": "crates/emela-pome/src/project.rs",
+          "line": 47,
+          "anchor": "ManifestError::InBoth(_) =>"
+        },
+        {
+          "path": "crates/emela-driver/src/project/pome.rs",
+          "line": 124,
+          "anchor": "pub fn dependency_diagnostic("
+        },
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "line": 80,
+          "anchor": "pub const DEPENDENCY_IN_BOTH:"
+        },
+        {
           "path": "crates/emela-cli/src/main.rs",
-          "line": 947,
-          "anchor": "return request.line_failure("
+          "line": 1009,
+          "anchor": "return match emela_driver::dependency_diagnostic("
         },
         {
           "path": "crates/emela-driver/src/command/compiler.rs",
-          "line": 103,
-          "anchor": "pub fn line_failure("
-        },
-        {
-          "path": "crates/emela-driver/src/diagnostic/mod.rs",
-          "line": 82,
-          "anchor": "fn new(severity:"
+          "line": 94,
+          "anchor": "pub fn failure("
         },
         {
           "path": "crates/emela-driver/src/command/compiler.rs",
-          "line": 307,
+          "line": 321,
           "anchor": "fn diagnostic_json("
         }
       ],
       "theorems": [
         "Emela.ManifestCheck.spec_iff",
         "Emela.ManifestCheck.detects",
-        "Emela.ManifestCheck.code_missing",
+        "Emela.ManifestCheck.code_matches",
+        "Emela.ManifestCheck.changed_exactly_on_duplicates",
         "Emela.ManifestCheck.any_duplicate",
-        "Emela.ManifestCheck.absent_from_tables"
+        "Emela.ManifestCheck.collision_registered"
       ],
-      "scope": "重複検査の段階で、処理を続けるかとエラー番号だけを観測。両方に同じキーがある任意の入力で期待する番号と実装の既定値が異なる。通常のcheckとcompiler checkは最小例で実行。",
+      "scope": "重複検査に到達した正規化済みキー列について継続の可否と番号を扱う。旧版は番号なしで拒否するモデル。両コマンドの表示とPome.tomlの位置は具体例で確認。",
       "checks": [
         "transition-check"
       ]
@@ -3357,7 +3983,7 @@
       "implementation": [
         {
           "path": "crates/emela-syntax/src/validation.rs",
-          "line": 141,
+          "line": 150,
           "anchor": "code: DiagnosticCode::GuardAfterIf,"
         },
         {
@@ -3367,12 +3993,12 @@
         },
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "line": 203,
+          "line": 208,
           "anchor": "pub const ITEM_WITHOUT_PARENS:"
         },
         {
           "path": "crates/emela-driver/src/diagnostic/types.rs",
-          "line": 1020,
+          "line": 1039,
           "anchor": "TypeDiagnosticKind::ItemWithoutParens {"
         }
       ],
@@ -3400,12 +4026,12 @@
       "implementation": [
         {
           "path": "crates/emela-driver/src/command/compiler.rs",
-          "line": 346,
+          "line": 360,
           "anchor": "fn span_json("
         },
         {
           "path": "crates/emela-driver/src/command/compiler.rs",
-          "line": 307,
+          "line": 321,
           "anchor": "fn diagnostic_json("
         },
         {
@@ -3420,12 +4046,12 @@
         },
         {
           "path": "crates/emela-lsp/src/convert.rs",
-          "line": 71,
+          "line": 80,
           "anchor": "fn span_range("
         },
         {
           "path": "crates/emela-lsp/src/convert.rs",
-          "line": 257,
+          "line": 266,
           "anchor": "pub fn position("
         }
       ],
@@ -3461,17 +4087,17 @@
       "implementation": [
         {
           "path": "crates/emela-lsp/src/convert.rs",
-          "line": 257,
+          "line": 266,
           "anchor": "pub fn position("
         },
         {
           "path": "crates/emela-lsp/src/convert.rs",
-          "line": 270,
+          "line": 279,
           "anchor": "pub fn offset("
         },
         {
           "path": "crates/emela-lsp/src/convert.rs",
-          "line": 241,
+          "line": 250,
           "anchor": "pub fn range("
         },
         {
@@ -3481,7 +4107,7 @@
         },
         {
           "path": "crates/emela-lsp/src/server.rs",
-          "line": 691,
+          "line": 713,
           "anchor": "fn definition("
         }
       ],
@@ -3700,6 +4326,34 @@
     "Emela.BinarySearch.missed_last": {
       "path": "Emela/BinarySearch.lean",
       "line": 100
+    },
+    "Emela.BindingCheck.whole_iff": {
+      "path": "Emela/BindingCheck.lean",
+      "line": 10
+    },
+    "Emela.BindingCheck.location_iff": {
+      "path": "Emela/BindingCheck.lean",
+      "line": 14
+    },
+    "Emela.BindingCheck.no_secondary_errors": {
+      "path": "Emela/BindingCheck.lean",
+      "line": 19
+    },
+    "Emela.BindingCheck.accepted_iff": {
+      "path": "Emela/BindingCheck.lean",
+      "line": 22
+    },
+    "Emela.BindingCheck.all_occurrences": {
+      "path": "Emela/BindingCheck.lean",
+      "line": 26
+    },
+    "Emela.BindingCheck.changed_iff": {
+      "path": "Emela/BindingCheck.lean",
+      "line": 38
+    },
+    "Emela.BindingCheck.registered": {
+      "path": "Emela/BindingCheck.lean",
+      "line": 43
     },
     "Emela.Bounds.guard_iff": {
       "path": "Emela/Bounds.lean",
@@ -3969,6 +4623,18 @@
       "path": "Emela/DiagnosticCodes.lean",
       "line": 117
     },
+    "Emela.DiagnosticCodes.retired_still_bound": {
+      "path": "Emela/DiagnosticCodes.lean",
+      "line": 123
+    },
+    "Emela.DiagnosticCodes.lint_registered": {
+      "path": "Emela/DiagnosticCodes.lean",
+      "line": 125
+    },
+    "Emela.DiagnosticCodes.markup_codes": {
+      "path": "Emela/DiagnosticCodes.lean",
+      "line": 128
+    },
     "Emela.Entry.exit_accepted": {
       "path": "Emela/Entry.lean",
       "line": 9
@@ -3993,6 +4659,26 @@
       "path": "Emela/Entry.lean",
       "line": 63
     },
+    "Emela.EscapeTail.detection": {
+      "path": "Emela/EscapeTail.lean",
+      "line": 20
+    },
+    "Emela.EscapeTail.no_call_left": {
+      "path": "Emela/EscapeTail.lean",
+      "line": 24
+    },
+    "Emela.EscapeTail.dispatch_correct": {
+      "path": "Emela/EscapeTail.lean",
+      "line": 28
+    },
+    "Emela.EscapeTail.selected_jump": {
+      "path": "Emela/EscapeTail.lean",
+      "line": 36
+    },
+    "Emela.EscapeTail.target_preserved": {
+      "path": "Emela/EscapeTail.lean",
+      "line": 42
+    },
     "Emela.Features.flags_only_add": {
       "path": "Emela/Features.lean",
       "line": 25
@@ -4013,17 +4699,21 @@
       "path": "Emela/Features.lean",
       "line": 45
     },
-    "Emela.Features.registry_delta": {
+    "Emela.Features.stable_or_missing": {
       "path": "Emela/Features.lean",
       "line": 49
     },
     "Emela.Features.no_extra_switches": {
       "path": "Emela/Features.lean",
-      "line": 61
+      "line": 54
+    },
+    "Emela.Features.markup_unavailable": {
+      "path": "Emela/Features.lean",
+      "line": 58
     },
     "Emela.Features.unsigned_always_on": {
       "path": "Emela/Features.lean",
-      "line": 65
+      "line": 64
     },
     "Emela.FinitePatterns.nodup": {
       "path": "Emela/FinitePatterns.lean",
@@ -4157,6 +4847,34 @@
       "path": "Emela/Frontend.lean",
       "line": 90
     },
+    "Emela.HiddenExamples.membership": {
+      "path": "Emela/HiddenExamples.lean",
+      "line": 11
+    },
+    "Emela.HiddenExamples.dedup": {
+      "path": "Emela/HiddenExamples.lean",
+      "line": 22
+    },
+    "Emela.HiddenExamples.no_repeats": {
+      "path": "Emela/HiddenExamples.lean",
+      "line": 35
+    },
+    "Emela.HiddenExamples.visible_iff": {
+      "path": "Emela/HiddenExamples.lean",
+      "line": 38
+    },
+    "Emela.HiddenExamples.wildcard_iff": {
+      "path": "Emela/HiddenExamples.lean",
+      "line": 48
+    },
+    "Emela.HiddenExamples.preserves_empty": {
+      "path": "Emela/HiddenExamples.lean",
+      "line": 59
+    },
+    "Emela.HiddenExamples.bounded": {
+      "path": "Emela/HiddenExamples.lean",
+      "line": 68
+    },
     "Emela.IndexExpr.word_iff": {
       "path": "Emela/IndexExpr.lean",
       "line": 20
@@ -4188,6 +4906,22 @@
     "Emela.IndexExpr.erased_access": {
       "path": "Emela/IndexExpr.lean",
       "line": 154
+    },
+    "Emela.IntSpelling.direct_iff": {
+      "path": "Emela/IntSpelling.lean",
+      "line": 12
+    },
+    "Emela.IntSpelling.exception_iff": {
+      "path": "Emela/IntSpelling.lean",
+      "line": 17
+    },
+    "Emela.IntSpelling.minimum": {
+      "path": "Emela/IntSpelling.lean",
+      "line": 31
+    },
+    "Emela.IntSpelling.exact_range": {
+      "path": "Emela/IntSpelling.lean",
+      "line": 36
     },
     "Emela.IntegerVars.member_iff": {
       "path": "Emela/IntegerVars.lean",
@@ -4308,6 +5042,54 @@
     "Emela.Layout.count_breaks": {
       "path": "Emela/Layout.lean",
       "line": 233
+    },
+    "Emela.LayoutCache.refresh": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 9
+    },
+    "Emela.LayoutCache.hold": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 14
+    },
+    "Emela.LayoutCache.skip_one": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 30
+    },
+    "Emela.LayoutCache.keep": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 34
+    },
+    "Emela.LayoutCache.reuse": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 40
+    },
+    "Emela.LayoutCache.bounds": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 51
+    },
+    "Emela.LayoutCache.suffix": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 61
+    },
+    "Emela.LayoutCache.after_skip": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 78
+    },
+    "Emela.LayoutCache.agrees": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 100
+    },
+    "Emela.LayoutCache.newlines": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 115
+    },
+    "Emela.LayoutCache.remaining": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 131
+    },
+    "Emela.LayoutCache.skipped_bound": {
+      "path": "Emela/LayoutCache.lean",
+      "line": 158
     },
     "Emela.Library.option_observations": {
       "path": "Emela/Library.lean",
@@ -4493,17 +5275,21 @@
       "path": "Emela/ManifestCheck.lean",
       "line": 41
     },
-    "Emela.ManifestCheck.code_missing": {
+    "Emela.ManifestCheck.code_matches": {
       "path": "Emela/ManifestCheck.lean",
       "line": 46
     },
+    "Emela.ManifestCheck.changed_exactly_on_duplicates": {
+      "path": "Emela/ManifestCheck.lean",
+      "line": 59
+    },
     "Emela.ManifestCheck.any_duplicate": {
       "path": "Emela/ManifestCheck.lean",
-      "line": 54
+      "line": 64
     },
-    "Emela.ManifestCheck.absent_from_tables": {
+    "Emela.ManifestCheck.collision_registered": {
       "path": "Emela/ManifestCheck.lean",
-      "line": 58
+      "line": 68
     },
     "Emela.Matching.eligible": {
       "path": "Emela/Matching.lean",
@@ -4568,6 +5354,26 @@
     "Emela.Matrix.total": {
       "path": "Emela/Matrix.lean",
       "line": 145
+    },
+    "Emela.NamedSupply.switches_iff": {
+      "path": "Emela/NamedSupply.lean",
+      "line": 10
+    },
+    "Emela.NamedSupply.binds_iff": {
+      "path": "Emela/NamedSupply.lean",
+      "line": 15
+    },
+    "Emela.NamedSupply.missing_iff": {
+      "path": "Emela/NamedSupply.lean",
+      "line": 27
+    },
+    "Emela.NamedSupply.empty_opens": {
+      "path": "Emela/NamedSupply.lean",
+      "line": 32
+    },
+    "Emela.NamedSupply.named_is_not_an_implicit_open": {
+      "path": "Emela/NamedSupply.lean",
+      "line": 36
     },
     "Emela.Names.no_lower": {
       "path": "Emela/Names.lean",
@@ -4645,6 +5451,34 @@
       "path": "Emela/Numerals.lean",
       "line": 193
     },
+    "Emela.OrderedPredicates.scan_append": {
+      "path": "Emela/OrderedPredicates.lean",
+      "line": 31
+    },
+    "Emela.OrderedPredicates.tree_order": {
+      "path": "Emela/OrderedPredicates.lean",
+      "line": 41
+    },
+    "Emela.OrderedPredicates.all_visited": {
+      "path": "Emela/OrderedPredicates.lean",
+      "line": 47
+    },
+    "Emela.OrderedPredicates.first_stop": {
+      "path": "Emela/OrderedPredicates.lean",
+      "line": 55
+    },
+    "Emela.OrderedPredicates.any_result": {
+      "path": "Emela/OrderedPredicates.lean",
+      "line": 62
+    },
+    "Emela.OrderedPredicates.all_result": {
+      "path": "Emela/OrderedPredicates.lean",
+      "line": 71
+    },
+    "Emela.OrderedPredicates.set_projection": {
+      "path": "Emela/OrderedPredicates.lean",
+      "line": 80
+    },
     "Emela.Overlay.update_wins": {
       "path": "Emela/Overlay.lean",
       "line": 26
@@ -4696,6 +5530,30 @@
     "Emela.Pipeline.to_syntax": {
       "path": "Emela/Pipeline.lean",
       "line": 119
+    },
+    "Emela.PipelineCache.no_change": {
+      "path": "Emela/PipelineCache.lean",
+      "line": 23
+    },
+    "Emela.PipelineCache.hit": {
+      "path": "Emela/PipelineCache.lean",
+      "line": 41
+    },
+    "Emela.PipelineCache.read_agrees": {
+      "path": "Emela/PipelineCache.lean",
+      "line": 45
+    },
+    "Emela.PipelineCache.preserves": {
+      "path": "Emela/PipelineCache.lean",
+      "line": 50
+    },
+    "Emela.PipelineCache.same_trace": {
+      "path": "Emela/PipelineCache.lean",
+      "line": 74
+    },
+    "Emela.PipelineCache.same_checks": {
+      "path": "Emela/PipelineCache.lean",
+      "line": 83
     },
     "Emela.Positions.measure": {
       "path": "Emela/Positions.lean",
@@ -4861,6 +5719,30 @@
       "path": "Emela/Pratt.lean",
       "line": 286
     },
+    "Emela.PublicSignature.registered": {
+      "path": "Emela/PublicSignature.lean",
+      "line": 23
+    },
+    "Emela.PublicSignature.trigger": {
+      "path": "Emela/PublicSignature.lean",
+      "line": 25
+    },
+    "Emela.PublicSignature.fails_iff": {
+      "path": "Emela/PublicSignature.lean",
+      "line": 31
+    },
+    "Emela.PublicSignature.uses_iff": {
+      "path": "Emela/PublicSignature.lean",
+      "line": 36
+    },
+    "Emela.PublicSignature.fixed": {
+      "path": "Emela/PublicSignature.lean",
+      "line": 45
+    },
+    "Emela.PublicSignature.idempotent": {
+      "path": "Emela/PublicSignature.lean",
+      "line": 49
+    },
     "Emela.Queue.offer_iff": {
       "path": "Emela/Queue.lean",
       "line": 49
@@ -4944,6 +5826,30 @@
     "Emela.Ranges.optimized_sound": {
       "path": "Emela/Ranges.lean",
       "line": 135
+    },
+    "Emela.ReleaseRoots.stopped": {
+      "path": "Emela/ReleaseRoots.lean",
+      "line": 24
+    },
+    "Emela.ReleaseRoots.prefix_only": {
+      "path": "Emela/ReleaseRoots.lean",
+      "line": 30
+    },
+    "Emela.ReleaseRoots.failure_iff": {
+      "path": "Emela/ReleaseRoots.lean",
+      "line": 39
+    },
+    "Emela.ReleaseRoots.hold_iff": {
+      "path": "Emela/ReleaseRoots.lean",
+      "line": 44
+    },
+    "Emela.ReleaseRoots.paired": {
+      "path": "Emela/ReleaseRoots.lean",
+      "line": 51
+    },
+    "Emela.ReleaseRoots.held_has_release": {
+      "path": "Emela/ReleaseRoots.lean",
+      "line": 58
     },
     "Emela.Rounding.error_below_gap": {
       "path": "Emela/Rounding.lean",
@@ -5201,6 +6107,26 @@
       "path": "Emela/Semaphore.lean",
       "line": 81
     },
+    "Emela.Shared.period": {
+      "path": "Emela/Shared.lean",
+      "line": 37
+    },
+    "Emela.Shared.type_limit": {
+      "path": "Emela/Shared.lean",
+      "line": 39
+    },
+    "Emela.Shared.hit": {
+      "path": "Emela/Shared.lean",
+      "line": 42
+    },
+    "Emela.Shared.bounded": {
+      "path": "Emela/Shared.lean",
+      "line": 156
+    },
+    "Emela.Shared.self_comparison": {
+      "path": "Emela/Shared.lean",
+      "line": 200
+    },
     "Emela.ShortCircuit.lowering_correct": {
       "path": "Emela/ShortCircuit.lean",
       "line": 82
@@ -5333,6 +6259,38 @@
       "path": "Emela/StableSort.lean",
       "line": 166
     },
+    "Emela.Structural.shortcut_object": {
+      "path": "Emela/Structural.lean",
+      "line": 33
+    },
+    "Emela.Structural.shortcut_leaf": {
+      "path": "Emela/Structural.lean",
+      "line": 37
+    },
+    "Emela.Structural.inspect_all": {
+      "path": "Emela/Structural.lean",
+      "line": 41
+    },
+    "Emela.Structural.sound_flag": {
+      "path": "Emela/Structural.lean",
+      "line": 74
+    },
+    "Emela.Structural.self_with_flag": {
+      "path": "Emela/Structural.lean",
+      "line": 84
+    },
+    "Emela.Structural.typed_self": {
+      "path": "Emela/Structural.lean",
+      "line": 97
+    },
+    "Emela.Structural.omitted_flag_iff": {
+      "path": "Emela/Structural.lean",
+      "line": 101
+    },
+    "Emela.Structural.nested_witness": {
+      "path": "Emela/Structural.lean",
+      "line": 106
+    },
     "Emela.Supplies.handler_rule": {
       "path": "Emela/Supplies.lean",
       "line": 16
@@ -5356,6 +6314,26 @@
     "Emela.Supplies.process_at_next_version": {
       "path": "Emela/Supplies.lean",
       "line": 56
+    },
+    "Emela.Suspension.step_iff": {
+      "path": "Emela/Suspension.lean",
+      "line": 28
+    },
+    "Emela.Suspension.scan_iff": {
+      "path": "Emela/Suspension.lean",
+      "line": 34
+    },
+    "Emela.Suspension.context_iff": {
+      "path": "Emela/Suspension.lean",
+      "line": 57
+    },
+    "Emela.Suspension.changes_iff": {
+      "path": "Emela/Suspension.lean",
+      "line": 68
+    },
+    "Emela.Suspension.lambda_opaque": {
+      "path": "Emela/Suspension.lean",
+      "line": 75
     },
     "Emela.Tail.all_tail_calls_replaced": {
       "path": "Emela/Tail.lean",
@@ -5635,13 +6613,13 @@
     },
     "diag.bands": {
       "path": "spec/diagnostics.md",
-      "line": 36,
+      "line": 37,
       "title": "Bands",
       "kind": "対象"
     },
     "diag.list": {
       "path": "spec/diagnostics.md",
-      "line": 53,
+      "line": 54,
       "title": "List",
       "kind": "対象"
     },
@@ -5707,8 +6685,14 @@
     },
     "grammar.pattern": {
       "path": "spec/grammar.md",
-      "line": 222,
+      "line": 224,
       "title": "17.6 Patterns",
+      "kind": "対象"
+    },
+    "grammar.markup": {
+      "path": "spec/grammar.md",
+      "line": 243,
+      "title": "17.7 Markup",
       "kind": "対象"
     },
     "history": {
@@ -5719,163 +6703,163 @@
     },
     "fiber": {
       "path": "spec/history.md",
-      "line": 168,
+      "line": 188,
       "title": "Concurrency (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.basic": {
       "path": "spec/history.md",
-      "line": 172,
+      "line": 192,
       "title": "fiber (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.scope": {
       "path": "spec/history.md",
-      "line": 176,
+      "line": 196,
       "title": "Fiber.scope (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.combinators": {
       "path": "spec/history.md",
-      "line": 180,
+      "line": 200,
       "title": "Combinators (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.interrupt": {
       "path": "spec/history.md",
-      "line": 184,
+      "line": 204,
       "title": "Interruption (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.cause": {
       "path": "spec/history.md",
-      "line": 188,
+      "line": 208,
       "title": "Causes of failure (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.parallel": {
       "path": "spec/history.md",
-      "line": 192,
+      "line": 212,
       "title": "Parallelism (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.deferred": {
       "path": "spec/history.md",
-      "line": 196,
+      "line": 216,
       "title": "Deferred (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.semaphore": {
       "path": "spec/history.md",
-      "line": 200,
+      "line": 220,
       "title": "Semaphore (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.queue": {
       "path": "spec/history.md",
-      "line": 204,
+      "line": 224,
       "title": "Queue (renamed)",
       "kind": "履歴・廃止"
     },
     "api.std.fiber": {
       "path": "spec/history.md",
-      "line": 208,
+      "line": 228,
       "title": "Std.Fiber (renamed)",
       "kind": "履歴・廃止"
     },
     "fiber.escape": {
       "path": "spec/history.md",
-      "line": 212,
+      "line": 232,
       "title": "No leaking (retired)",
       "kind": "履歴・廃止"
     },
     "target.c": {
       "path": "spec/history.md",
-      "line": 337,
+      "line": 357,
       "title": "The C target (renamed)",
       "kind": "履歴・廃止"
     },
     "target.c.output": {
       "path": "spec/history.md",
-      "line": 341,
+      "line": 361,
       "title": "C output (renamed)",
       "kind": "履歴・廃止"
     },
     "target.c.cc": {
       "path": "spec/history.md",
-      "line": 345,
+      "line": 365,
       "title": "Invoking the C compiler (renamed)",
       "kind": "履歴・廃止"
     },
     "target.c.run": {
       "path": "spec/history.md",
-      "line": 349,
+      "line": 369,
       "title": "Running on C (renamed)",
       "kind": "履歴・廃止"
     },
     "target.c.unsupported": {
       "path": "spec/history.md",
-      "line": 353,
+      "line": 373,
       "title": "Constructs not supported yet on C (renamed)",
       "kind": "履歴・廃止"
     },
     "target.c.event-loop": {
       "path": "spec/history.md",
-      "line": 357,
+      "line": 377,
       "title": "C event loop (renamed)",
       "kind": "履歴・廃止"
     },
     "target.c.export": {
       "path": "spec/history.md",
-      "line": 361,
+      "line": 381,
       "title": "C exported functions (renamed)",
       "kind": "履歴・廃止"
     },
     "target.c-embedded": {
       "path": "spec/history.md",
-      "line": 378,
+      "line": 398,
       "title": "Embedded C target (retired)",
       "kind": "履歴・廃止"
     },
     "target.c-embedded.output": {
       "path": "spec/history.md",
-      "line": 382,
+      "line": 402,
       "title": "Embedded C output (retired)",
       "kind": "履歴・廃止"
     },
     "target.c-embedded.board": {
       "path": "spec/history.md",
-      "line": 386,
+      "line": 406,
       "title": "Embedded boards (retired)",
       "kind": "履歴・廃止"
     },
     "target.c-embedded.entry": {
       "path": "spec/history.md",
-      "line": 390,
+      "line": 410,
       "title": "Embedded entry (retired)",
       "kind": "履歴・廃止"
     },
     "target.c-embedded.project": {
       "path": "spec/history.md",
-      "line": 394,
+      "line": 414,
       "title": "Embedded project configuration (retired)",
       "kind": "履歴・廃止"
     },
     "target.c-embedded.config": {
       "path": "spec/history.md",
-      "line": 398,
+      "line": 418,
       "title": "Embedded runtime configuration (retired)",
       "kind": "履歴・廃止"
     },
     "cmd.flash": {
       "path": "spec/history.md",
-      "line": 402,
+      "line": 422,
       "title": "Firmware flashing (retired)",
       "kind": "履歴・廃止"
     },
     "history.filled": {
       "path": "spec/history.md",
-      "line": 844,
+      "line": 864,
       "title": "Points filled in during drafting (formerly 18.2)",
       "kind": "履歴・廃止"
     },
@@ -5929,25 +6913,25 @@
     },
     "lex.comment": {
       "path": "spec/language/02-lexical.md",
-      "line": 11,
+      "line": 12,
       "title": "2.2 Comments",
       "kind": "対象"
     },
     "lex.name": {
       "path": "spec/language/02-lexical.md",
-      "line": 17,
+      "line": 18,
       "title": "2.3 Lexical classes of names",
       "kind": "対象"
     },
     "lex.literal": {
       "path": "spec/language/02-lexical.md",
-      "line": 38,
+      "line": 39,
       "title": "2.4 Literals",
       "kind": "対象"
     },
     "lex.continuation": {
       "path": "spec/language/02-lexical.md",
-      "line": 83,
+      "line": 84,
       "title": "2.5 Line continuation rules",
       "kind": "対象"
     },
@@ -6001,37 +6985,37 @@
     },
     "module.import": {
       "path": "spec/language/04-modules.md",
-      "line": 39,
+      "line": 40,
       "title": "4.2 import",
       "kind": "対象"
     },
     "module.pub": {
       "path": "spec/language/04-modules.md",
-      "line": 53,
+      "line": 54,
       "title": "4.3 pub",
       "kind": "対象"
     },
     "module.opaque": {
       "path": "spec/language/04-modules.md",
-      "line": 59,
+      "line": 60,
       "title": "4.4 opaque",
       "kind": "対象"
     },
     "module.pub-signature": {
       "path": "spec/language/04-modules.md",
-      "line": 89,
+      "line": 90,
       "title": "4.5 Type annotations on public functions",
       "kind": "対象"
     },
     "module.resolution": {
       "path": "spec/language/04-modules.md",
-      "line": 93,
+      "line": 101,
       "title": "4.6 Name resolution",
       "kind": "対象"
     },
     "module.pome": {
       "path": "spec/language/04-modules.md",
-      "line": 147,
+      "line": 155,
       "title": "4.7 Pome",
       "kind": "対象"
     },
@@ -6149,6 +7133,12 @@
       "title": "6.10 ensure",
       "kind": "対象"
     },
+    "fn.markup": {
+      "path": "spec/language/06-functions.md",
+      "line": 335,
+      "title": "6.11 Markup",
+      "kind": "対象"
+    },
     "error": {
       "path": "spec/language/07-errors.md",
       "line": 1,
@@ -6217,61 +7207,61 @@
     },
     "effect.handler": {
       "path": "spec/language/08-effects.md",
-      "line": 171,
+      "line": 189,
       "title": "8.4 handler",
       "kind": "対象"
     },
     "effect.layer": {
       "path": "spec/language/08-effects.md",
-      "line": 259,
+      "line": 277,
       "title": "8.5 layer",
       "kind": "対象"
     },
     "effect.escape": {
       "path": "spec/language/08-effects.md",
-      "line": 295,
+      "line": 313,
       "title": "8.6 Capabilities must not leak",
       "kind": "対象"
     },
     "effect.async": {
       "path": "spec/language/08-effects.md",
-      "line": 314,
+      "line": 332,
       "title": "8.7 Async",
       "kind": "対象"
     },
     "effect.state": {
       "path": "spec/language/08-effects.md",
-      "line": 322,
+      "line": 340,
       "title": "8.8 State",
       "kind": "対象"
     },
     "effect.label": {
       "path": "spec/language/08-effects.md",
-      "line": 390,
+      "line": 408,
       "title": "8.9 Labels",
       "kind": "対象"
     },
     "effect.host": {
       "path": "spec/language/08-effects.md",
-      "line": 429,
+      "line": 454,
       "title": "8.10 Host effects",
       "kind": "対象"
     },
     "effect.host-kind": {
       "path": "spec/language/08-effects.md",
-      "line": 444,
+      "line": 469,
       "title": "8.10.1 Host kinds",
       "kind": "対象"
     },
     "effect.host-access": {
       "path": "spec/language/08-effects.md",
-      "line": 453,
+      "line": 478,
       "title": "8.10.2 Access to the host",
       "kind": "対象"
     },
     "effect.external": {
       "path": "spec/language/08-effects.md",
-      "line": 477,
+      "line": 502,
       "title": "8.11 External",
       "kind": "対象"
     },
@@ -6307,13 +7297,13 @@
     },
     "type.effect-bound": {
       "path": "spec/language/09-types.md",
-      "line": 151,
+      "line": 153,
       "title": "9.5 Constraints on effects",
       "kind": "対象"
     },
     "type.not": {
       "path": "spec/language/09-types.md",
-      "line": 180,
+      "line": 182,
       "title": "9.6 What the type system does not have",
       "kind": "対象"
     },
@@ -6577,13 +7567,13 @@
     },
     "lib.http-service": {
       "path": "spec/library/15-stdlib.md",
-      "line": 204,
+      "line": 205,
       "title": "15.3 HTTP services",
       "kind": "対象"
     },
     "lib.api-rules": {
       "path": "spec/library/15-stdlib.md",
-      "line": 243,
+      "line": 244,
       "title": "15.4 API conventions",
       "kind": "対象"
     },
@@ -6851,27 +7841,33 @@
       "title": "Std.Tcp (`std/tcp.emel`, `std/tcp.mjs`, `std/tcp.c`)",
       "kind": "対象"
     },
-    "api.std.file-system": {
+    "api.std.command": {
       "path": "spec/library/api.md",
       "line": 1016,
+      "title": "Std.Command (`std/command.emel`, `std/command.mjs`, `std/command.c`)",
+      "kind": "対象"
+    },
+    "api.std.file-system": {
+      "path": "spec/library/api.md",
+      "line": 1095,
       "title": "Std.FileSystem (`std/file_system.emel`, `std/file_system.mjs`, `std/file_system.c`)",
       "kind": "対象"
     },
     "api.std.path": {
       "path": "spec/library/api.md",
-      "line": 1057,
+      "line": 1136,
       "title": "Std.Path (`std/path.emel`)",
       "kind": "対象"
     },
     "api.std.platform": {
       "path": "spec/library/api.md",
-      "line": 1071,
+      "line": 1150,
       "title": "Std.Platform (`std/platform.emel`)",
       "kind": "対象"
     },
     "api.test-handlers": {
       "path": "spec/library/api.md",
-      "line": 1091,
+      "line": 1170,
       "title": "Examples of test handlers",
       "kind": "対象"
     },
@@ -7063,7 +8059,7 @@
     },
     "target.wasm.unsupported": {
       "path": "spec/targets/wasm.md",
-      "line": 50,
+      "line": 51,
       "title": "16.8.4 Constructs not supported yet",
       "kind": "対象"
     },
@@ -7109,15 +8105,21 @@
       "title": "emela fmt",
       "kind": "対象"
     },
-    "cmd.pome": {
+    "cmd.lint": {
       "path": "spec/tooling/commands.md",
       "line": 259,
+      "title": "emela lint",
+      "kind": "対象"
+    },
+    "cmd.pome": {
+      "path": "spec/tooling/commands.md",
+      "line": 278,
       "title": "emela pome",
       "kind": "対象"
     },
     "cmd.lsp": {
       "path": "spec/tooling/commands.md",
-      "line": 329,
+      "line": 348,
       "title": "emela lsp",
       "kind": "対象"
     },
@@ -7181,6 +8183,12 @@
       "title": "Comments",
       "kind": "対象"
     },
+    "fmt.markup": {
+      "path": "spec/tooling/fmt.md",
+      "line": 100,
+      "title": "Markup",
+      "kind": "対象"
+    },
     "lsp": {
       "path": "spec/tooling/lsp.md",
       "line": 1,
@@ -7225,61 +8233,61 @@
     },
     "lsp.bundled-source": {
       "path": "spec/tooling/lsp.md",
-      "line": 109,
+      "line": 110,
       "title": "Sources of the bundled core and std",
       "kind": "対象"
     },
     "lsp.symbol": {
       "path": "spec/tooling/lsp.md",
-      "line": 120,
+      "line": 121,
       "title": "Symbols",
       "kind": "対象"
     },
     "lsp.structure": {
       "path": "spec/tooling/lsp.md",
-      "line": 144,
+      "line": 145,
       "title": "Folding and selection ranges",
       "kind": "対象"
     },
     "lsp.document-link": {
       "path": "spec/tooling/lsp.md",
-      "line": 154,
+      "line": 155,
       "title": "Document links",
       "kind": "対象"
     },
     "lsp.completion": {
       "path": "spec/tooling/lsp.md",
-      "line": 162,
+      "line": 163,
       "title": "Completion and signature help",
       "kind": "対象"
     },
     "lsp.rename": {
       "path": "spec/tooling/lsp.md",
-      "line": 206,
+      "line": 208,
       "title": "Rename",
       "kind": "対象"
     },
     "lsp.code-action": {
       "path": "spec/tooling/lsp.md",
-      "line": 215,
+      "line": 217,
       "title": "Code actions",
       "kind": "対象"
     },
     "lsp.inlay-hint": {
       "path": "spec/tooling/lsp.md",
-      "line": 250,
+      "line": 259,
       "title": "Inlay hints",
       "kind": "対象"
     },
     "lsp.semantic-tokens": {
       "path": "spec/tooling/lsp.md",
-      "line": 262,
+      "line": 271,
       "title": "semantic tokens",
       "kind": "対象"
     },
     "lsp.doc": {
       "path": "spec/tooling/lsp.md",
-      "line": 270,
+      "line": 279,
       "title": "Showing documentation comments",
       "kind": "対象"
     },
@@ -7381,6 +8389,135 @@
     }
   },
   "checks": {
+    "fusion": {
+      "text": "公式の fusion 61 テスト。パスの順序、効果がある場合の抑制、予算到達後の件数などを確認。解析の呼出し回数は測らない。",
+      "sources": [
+        {
+          "path": "tools/core_checks.py",
+          "line": 9
+        }
+      ]
+    },
+    "unmade": {
+      "text": "公式の reduce::unmade 12 テストを実行。解放なし、通常の解放、一時停止し得る解放で残るスケジューラ関数を検査。",
+      "sources": [
+        {
+          "path": "tools/core_checks.py",
+          "line": 9
+        }
+      ]
+    },
+    "suspension": {
+      "text": "Core の Expr::may_suspend をラムダ、呼出し、Capture、Stop、通常の操作、タプルの組合せ 8,192 件で Lean と照合。型検査前提のない構造判定だけに使う。",
+      "sources": [
+        {
+          "path": "tests/suspension.rs",
+          "line": 19
+        },
+        {
+          "path": "tests/SuspensionOracle.lean",
+          "line": 19
+        },
+        {
+          "path": "tools/core_checks.py",
+          "line": 24
+        }
+      ]
+    },
+    "named-supply": {
+      "text": "Tasks を同名の効果として束縛する場合と新たに開く場合を検査。括弧を取り除く位置で E4108 と E4301 が分かれることをコマンドと JSON の両方で確認。",
+      "sources": [
+        {
+          "path": "tests/named.emel",
+          "line": 7
+        },
+        {
+          "path": "tools/diagnostic_checks.py",
+          "line": 78
+        }
+      ]
+    },
+    "escape-tail": {
+      "text": "emela-core と emela-resolve の公式テストに加え、ガード付きの再帰と入れ子の loop を入力12万まで3ターゲットで確認。",
+      "sources": [
+        {
+          "path": "tests/escape_tail.emel",
+          "line": 9
+        },
+        {
+          "path": "tests/escape_tail.emel",
+          "line": 16
+        },
+        {
+          "path": "tools/targets.py",
+          "line": 561
+        }
+      ]
+    },
+    "public-signature": {
+      "text": "公開関数4件の警告位置と補う注釈、非公開・記入済みの対照例、lint --fix を2回適用した結果を実機で照合。",
+      "sources": [
+        {
+          "path": "tests/annotations.emel",
+          "line": 7
+        },
+        {
+          "path": "tools/diagnostic_checks.py",
+          "line": 43
+        }
+      ]
+    },
+    "shared": {
+      "text": "共有のある二分構造を配列とオブジェクトで表し、JS ランタイムを直接実行。NaN の位置、フラグ、深さと共有の形を変えて結果と展開回数を840件照合。",
+      "sources": [
+        {
+          "path": "tests/shared.mjs",
+          "line": 6
+        },
+        {
+          "path": "tests/SharedOracle.lean",
+          "line": 14
+        },
+        {
+          "path": "tools/targets.py",
+          "line": 549
+        }
+      ]
+    },
+    "structural": {
+      "text": "NaN、正負のゼロ、有限値、正負の無限大を含む 8 通りの自己比較。== と != の 48 組を各ターゲットで Lean と照合。",
+      "sources": [
+        {
+          "path": "tests/structural.emel",
+          "line": 14
+        },
+        {
+          "path": "tests/StructuralOracle.lean",
+          "line": 15
+        },
+        {
+          "path": "tools/targets.py",
+          "line": 527
+        }
+      ]
+    },
+    "ordered": {
+      "text": "Map・Set の any・all で、空入力、決定、失敗、最後まで続く場合の呼出し列と結果を3ターゲットでLeanと照合。",
+      "sources": [
+        {
+          "path": "tests/ordered.emel",
+          "line": 7
+        },
+        {
+          "path": "tests/OrderedOracle.lean",
+          "line": 6
+        },
+        {
+          "path": "tools/targets.py",
+          "line": 585
+        }
+      ]
+    },
     "unify": {
       "text": "公開InferCtxで3変数、整数制約の8通り、1〜3回の結合の全6,552列。成功と失敗の両方で代表、整数制約、次のBool判定を現行版・候補版と照合。",
       "sources": [
@@ -7437,11 +8574,11 @@
       ]
     },
     "match-matrices": {
-      "text": "emela-typesの公開check_matchでタプル、リスト、整数の9,717列の網羅性と各分岐への重複警告を照合。例の上限も確認。",
+      "text": "emela-typesの公開check_matchで9,717列の網羅性と重複警告を照合。例の上限と非公開の4候補が1つの _ になることも確認。",
       "sources": [
         {
           "path": "tests/matches.rs",
-          "line": 61
+          "line": 63
         },
         {
           "path": "tests/MatchOracle.lean",
@@ -7462,12 +8599,12 @@
         },
         {
           "path": "tests/matches.rs",
-          "line": 51
+          "line": 53
         }
       ]
     },
     "byte-cli": {
-      "text": "UInt8で255個・256個の分岐と末尾のワイルドカード有無を実際のCLIで比較。7種類の設定とフラグも検査。",
+      "text": "UInt8で255個・256個の分岐と末尾のワイルドカード有無を実際のCLIで比較。10種類の設定と安定化済み・未登録のフラグも検査。",
       "sources": [
         {
           "path": "tools/targets.py",
@@ -7541,11 +8678,11 @@
       ]
     },
     "public-codes": {
-      "text": "コンパイルした50種類のDiagnosticCodeの表示と警告判定、ドライバの156定数を読出す。依存先4つの部分集合の全256対でManifest::parseとLeanの最初の重複キーを比較。",
+      "text": "コンパイルした50種類のDiagnosticCodeの表示と警告判定、ドライバの158定数を読出す。依存先4つの部分集合の全256対で最初の重複キーと診断番号をLeanと比較。",
       "sources": [
         {
           "path": "tools/diagnostic_checks.py",
-          "line": 12
+          "line": 13
         },
         {
           "path": "tests/diagnostics.rs",
@@ -7557,12 +8694,25 @@
         }
       ]
     },
+    "constant-bindings": {
+      "text": "同じ定数が2回現れる組を含む3つの束縛と有効なmatchで、E3108の4範囲と標準エラー・JSONの一致を確認。",
+      "sources": [
+        {
+          "path": "tools/diagnostic_checks.py",
+          "line": 29
+        },
+        {
+          "path": "tests/bindings.emel",
+          "line": 7
+        }
+      ]
+    },
     "transition-check": {
       "text": "依存重複、ifガード、括弧なしのProcessと各対照例。checkの標準エラーとcompiler checkのrenderedを比較し、JSONのコード、重大度、終了状態を確認。",
       "sources": [
         {
           "path": "tools/diagnostic_checks.py",
-          "line": 28
+          "line": 94
         },
         {
           "path": "tests/duplicate.toml",
@@ -7631,7 +8781,7 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 415
+          "line": 420
         }
       ]
     },
@@ -7644,7 +8794,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 522
+          "line": 601
         }
       ]
     },
@@ -7657,7 +8807,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 522
+          "line": 601
         }
       ]
     },
@@ -7674,7 +8824,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 522
+          "line": 601
         }
       ]
     },
@@ -7717,11 +8867,11 @@
       ]
     },
     "breaks": {
-      "text": "emela-syntaxのlex_withで6,064例の改行とトークン連結結果を比較。ensure有効・無効、全二項演算子、補間、コメント、空行、LF・CRLF、エラー集合を含む。",
+      "text": "emela-syntax の lex_with と Lean の参照規則・位置再利用・再走査で7,580例の改行を照合。トークン連結、ensure 有効・無効、全二項演算子、補間、コメント、空行、LF・CRLF、エラー集合、末尾を含む。",
       "sources": [
         {
           "path": "tests/LayoutOracle.lean",
-          "line": 46
+          "line": 50
         },
         {
           "path": "tests/layout.rs",
@@ -7729,7 +8879,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 176
+          "line": 181
         }
       ]
     },
@@ -7738,7 +8888,7 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 151
+          "line": 156
         },
         {
           "path": "tests/numerals.rs",
@@ -7763,7 +8913,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 188
+          "line": 193
         }
       ]
     },
@@ -7772,7 +8922,7 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 397
+          "line": 402
         }
       ]
     },
@@ -7790,7 +8940,7 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 208
+          "line": 213
         },
         {
           "path": "tests/fold.rs",
@@ -7807,7 +8957,7 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 443
+          "line": 448
         },
         {
           "path": "tests/checked.emel",
@@ -7832,7 +8982,7 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 462
+          "line": 467
         }
       ]
     },
@@ -7841,7 +8991,11 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 237
+          "line": 242
+        },
+        {
+          "path": "tools/targets.py",
+          "line": 26
         },
         {
           "path": "tests/Oracle.lean",
@@ -7858,7 +9012,7 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 486
+          "line": 491
         },
         {
           "path": "tests/index.emel",
@@ -7875,7 +9029,7 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 266
+          "line": 271
         },
         {
           "path": "tests/PipelineOracle.lean",
@@ -7914,11 +9068,11 @@
       "sources": [
         {
           "path": "tools/targets.py",
-          "line": 295
+          "line": 300
         },
         {
           "path": "tools/targets.py",
-          "line": 336
+          "line": 341
         },
         {
           "path": "tests/SearchOracle.lean",
@@ -7939,14 +9093,14 @@
         },
         {
           "path": "tools/targets.py",
-          "line": 364
+          "line": 369
         }
       ]
     }
   },
   "diagnostics": {
     "E1001": {
-      "line": 59,
+      "line": 60,
       "retired": false,
       "note": "",
       "pairs": [
@@ -7962,7 +9116,7 @@
       ]
     },
     "E1002": {
-      "line": 60,
+      "line": 61,
       "retired": false,
       "note": "",
       "pairs": [
@@ -7978,7 +9132,7 @@
       ]
     },
     "E1003": {
-      "line": 61,
+      "line": 62,
       "retired": false,
       "note": "",
       "pairs": [
@@ -7994,7 +9148,7 @@
       ]
     },
     "E1004": {
-      "line": 62,
+      "line": 63,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8010,7 +9164,7 @@
       ]
     },
     "E1005": {
-      "line": 63,
+      "line": 64,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8026,7 +9180,7 @@
       ]
     },
     "E1006": {
-      "line": 64,
+      "line": 65,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8042,7 +9196,7 @@
       ]
     },
     "E1007": {
-      "line": 65,
+      "line": 66,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8058,7 +9212,7 @@
       ]
     },
     "E1008": {
-      "line": 66,
+      "line": 67,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8074,7 +9228,7 @@
       ]
     },
     "E1009": {
-      "line": 67,
+      "line": 68,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8090,7 +9244,7 @@
       ]
     },
     "W1001": {
-      "line": 68,
+      "line": 69,
       "retired": false,
       "note": "予約語への移行",
       "pairs": [
@@ -8107,7 +9261,7 @@
       ]
     },
     "E1101": {
-      "line": 69,
+      "line": 70,
       "retired": false,
       "note": "整形に失敗したファイルの保持",
       "pairs": [
@@ -8130,7 +9284,7 @@
       ]
     },
     "E1102": {
-      "line": 70,
+      "line": 71,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8146,7 +9300,7 @@
       ]
     },
     "E1103": {
-      "line": 71,
+      "line": 72,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8162,7 +9316,7 @@
       ]
     },
     "E1104": {
-      "line": 72,
+      "line": 73,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8178,7 +9332,7 @@
       ]
     },
     "E1105": {
-      "line": 73,
+      "line": 74,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8194,7 +9348,7 @@
       ]
     },
     "E1106": {
-      "line": 74,
+      "line": 75,
       "retired": false,
       "note": "比較演算子の連鎖",
       "pairs": [
@@ -8211,7 +9365,7 @@
       ]
     },
     "E1107": {
-      "line": 75,
+      "line": 76,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8227,7 +9381,7 @@
       ]
     },
     "E1108": {
-      "line": 76,
+      "line": 77,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8243,7 +9397,7 @@
       ]
     },
     "E1109": {
-      "line": 77,
+      "line": 78,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8265,7 +9419,7 @@
       ]
     },
     "E1110": {
-      "line": 78,
+      "line": 79,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8281,7 +9435,7 @@
       ]
     },
     "E1111": {
-      "line": 79,
+      "line": 80,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8303,7 +9457,7 @@
       ]
     },
     "E1112": {
-      "line": 80,
+      "line": 81,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8319,7 +9473,7 @@
       ]
     },
     "E1113": {
-      "line": 81,
+      "line": 82,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8335,7 +9489,7 @@
       ]
     },
     "E1116": {
-      "line": 82,
+      "line": 83,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8351,7 +9505,7 @@
       ]
     },
     "E1201": {
-      "line": 83,
+      "line": 84,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8367,7 +9521,7 @@
       ]
     },
     "E1202": {
-      "line": 84,
+      "line": 85,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8383,7 +9537,7 @@
       ]
     },
     "E1203": {
-      "line": 85,
+      "line": 86,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8399,7 +9553,7 @@
       ]
     },
     "E1204": {
-      "line": 86,
+      "line": 87,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8415,7 +9569,7 @@
       ]
     },
     "E1205": {
-      "line": 87,
+      "line": 88,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8431,7 +9585,7 @@
       ]
     },
     "E1206": {
-      "line": 88,
+      "line": 89,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8447,7 +9601,7 @@
       ]
     },
     "E1207": {
-      "line": 89,
+      "line": 90,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8463,7 +9617,7 @@
       ]
     },
     "E1209": {
-      "line": 90,
+      "line": 91,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8479,7 +9633,7 @@
       ]
     },
     "E1210": {
-      "line": 91,
+      "line": 92,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8495,7 +9649,7 @@
       ]
     },
     "E1211": {
-      "line": 92,
+      "line": 93,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8511,7 +9665,7 @@
       ]
     },
     "E1212": {
-      "line": 93,
+      "line": 94,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8527,7 +9681,7 @@
       ]
     },
     "E1213": {
-      "line": 94,
+      "line": 95,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8549,7 +9703,7 @@
       ]
     },
     "E1214": {
-      "line": 95,
+      "line": 96,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8565,7 +9719,7 @@
       ]
     },
     "E1301": {
-      "line": 96,
+      "line": 97,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8581,7 +9735,7 @@
       ]
     },
     "E1302": {
-      "line": 97,
+      "line": 98,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8597,7 +9751,7 @@
       ]
     },
     "E1303": {
-      "line": 98,
+      "line": 99,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8613,7 +9767,7 @@
       ]
     },
     "E1401": {
-      "line": 99,
+      "line": 100,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8629,7 +9783,7 @@
       ]
     },
     "E1402": {
-      "line": 100,
+      "line": 101,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8645,7 +9799,7 @@
       ]
     },
     "E1403": {
-      "line": 101,
+      "line": 102,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8661,7 +9815,7 @@
       ]
     },
     "E1404": {
-      "line": 102,
+      "line": 103,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8677,7 +9831,7 @@
       ]
     },
     "E1405": {
-      "line": 103,
+      "line": 104,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8693,7 +9847,7 @@
       ]
     },
     "E1406": {
-      "line": 104,
+      "line": 105,
       "retired": false,
       "note": "if ガードのエラーへの移行",
       "pairs": [
@@ -8702,8 +9856,38 @@
       ],
       "bindings": []
     },
+    "E1501": {
+      "line": 106,
+      "retired": false,
+      "note": "markup の字句。2つの診断表に未登録",
+      "pairs": [
+        "markup-stage",
+        "diagnostic-codes"
+      ],
+      "bindings": []
+    },
+    "E1502": {
+      "line": 107,
+      "retired": false,
+      "note": "markup の終了タグ。2つの診断表に未登録",
+      "pairs": [
+        "markup-stage",
+        "diagnostic-codes"
+      ],
+      "bindings": []
+    },
+    "E1503": {
+      "line": 108,
+      "retired": false,
+      "note": "markup の要素名と属性名。2つの診断表に未登録",
+      "pairs": [
+        "markup-stage",
+        "diagnostic-codes"
+      ],
+      "bindings": []
+    },
     "W1401": {
-      "line": 105,
+      "line": 109,
       "retired": false,
       "note": "if ガードの警告",
       "pairs": [
@@ -8720,7 +9904,7 @@
       ]
     },
     "E2001": {
-      "line": 106,
+      "line": 110,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8736,7 +9920,7 @@
       ]
     },
     "E2002": {
-      "line": 107,
+      "line": 111,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8752,7 +9936,7 @@
       ]
     },
     "E2003": {
-      "line": 108,
+      "line": 112,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8768,7 +9952,7 @@
       ]
     },
     "E2004": {
-      "line": 109,
+      "line": 113,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8784,7 +9968,7 @@
       ]
     },
     "E2005": {
-      "line": 110,
+      "line": 114,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8800,7 +9984,7 @@
       ]
     },
     "E2006": {
-      "line": 111,
+      "line": 115,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8816,7 +10000,7 @@
       ]
     },
     "E2007": {
-      "line": 112,
+      "line": 116,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8832,7 +10016,7 @@
       ]
     },
     "E2008": {
-      "line": 113,
+      "line": 117,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8848,7 +10032,7 @@
       ]
     },
     "E2009": {
-      "line": 114,
+      "line": 118,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8864,7 +10048,7 @@
       ]
     },
     "E2010": {
-      "line": 115,
+      "line": 119,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8880,7 +10064,7 @@
       ]
     },
     "E2101": {
-      "line": 116,
+      "line": 120,
       "retired": false,
       "note": "未定義名の診断位置",
       "pairs": [
@@ -8898,7 +10082,7 @@
       ]
     },
     "E2102": {
-      "line": 117,
+      "line": 121,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8914,7 +10098,7 @@
       ]
     },
     "E2103": {
-      "line": 118,
+      "line": 122,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8930,7 +10114,7 @@
       ]
     },
     "E2104": {
-      "line": 119,
+      "line": 123,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8946,7 +10130,7 @@
       ]
     },
     "E2105": {
-      "line": 120,
+      "line": 124,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8962,7 +10146,7 @@
       ]
     },
     "E2106": {
-      "line": 121,
+      "line": 125,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8978,7 +10162,7 @@
       ]
     },
     "E2107": {
-      "line": 122,
+      "line": 126,
       "retired": false,
       "note": "",
       "pairs": [
@@ -8994,7 +10178,7 @@
       ]
     },
     "E2108": {
-      "line": 123,
+      "line": 127,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9010,7 +10194,7 @@
       ]
     },
     "E2109": {
-      "line": 124,
+      "line": 128,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9026,7 +10210,7 @@
       ]
     },
     "E2110": {
-      "line": 125,
+      "line": 129,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9042,7 +10226,7 @@
       ]
     },
     "E2111": {
-      "line": 126,
+      "line": 130,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9058,7 +10242,7 @@
       ]
     },
     "E2112": {
-      "line": 127,
+      "line": 131,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9074,7 +10258,7 @@
       ]
     },
     "E2113": {
-      "line": 128,
+      "line": 132,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9090,7 +10274,7 @@
       ]
     },
     "E2114": {
-      "line": 129,
+      "line": 133,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9106,7 +10290,7 @@
       ]
     },
     "E2115": {
-      "line": 130,
+      "line": 134,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9122,7 +10306,7 @@
       ]
     },
     "W2101": {
-      "line": 131,
+      "line": 135,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9138,7 +10322,7 @@
       ]
     },
     "W2102": {
-      "line": 132,
+      "line": 136,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9154,7 +10338,7 @@
       ]
     },
     "E2201": {
-      "line": 133,
+      "line": 137,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9170,7 +10354,7 @@
       ]
     },
     "E2202": {
-      "line": 134,
+      "line": 138,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9186,7 +10370,7 @@
       ]
     },
     "E2203": {
-      "line": 135,
+      "line": 139,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9202,7 +10386,7 @@
       ]
     },
     "E2204": {
-      "line": 136,
+      "line": 140,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9218,7 +10402,7 @@
       ]
     },
     "E2301": {
-      "line": 137,
+      "line": 141,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9234,7 +10418,7 @@
       ]
     },
     "E2302": {
-      "line": 138,
+      "line": 142,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9250,7 +10434,7 @@
       ]
     },
     "E2303": {
-      "line": 139,
+      "line": 143,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9266,7 +10450,7 @@
       ]
     },
     "E2304": {
-      "line": 140,
+      "line": 144,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9282,7 +10466,7 @@
       ]
     },
     "E2305": {
-      "line": 141,
+      "line": 145,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9298,7 +10482,7 @@
       ]
     },
     "E2306": {
-      "line": 142,
+      "line": 146,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9314,7 +10498,7 @@
       ]
     },
     "E2307": {
-      "line": 143,
+      "line": 147,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9330,7 +10514,7 @@
       ]
     },
     "E2308": {
-      "line": 144,
+      "line": 148,
       "retired": false,
       "note": "通常依存と開発依存で同じ Pome を指定",
       "pairs": [
@@ -9338,10 +10522,17 @@
         "manifest-overlap",
         "diagnostic-codes"
       ],
-      "bindings": []
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::DEPENDENCY_IN_BOTH",
+          "line": 80,
+          "warning": null
+        }
+      ]
     },
     "W2301": {
-      "line": 145,
+      "line": 149,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9351,13 +10542,13 @@
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::OLDER_COMPILER_DEPENDENCY",
-          "line": 80,
+          "line": 82,
           "warning": null
         }
       ]
     },
     "W2302": {
-      "line": 146,
+      "line": 150,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9367,13 +10558,13 @@
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::UNUSED_EXTERNAL_ALLOW",
-          "line": 82,
+          "line": 84,
           "warning": null
         }
       ]
     },
     "W2303": {
-      "line": 147,
+      "line": 151,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9383,31 +10574,32 @@
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::LICENSE_NOT_AN_EXPRESSION",
-          "line": 84,
+          "line": 86,
           "warning": null
         }
       ]
     },
     "W2304": {
-      "line": 148,
+      "line": 152,
       "retired": false,
       "note": "実験機能の名前と安定化",
       "pairs": [
         "feature-flags",
         "unsigned-stage",
+        "markup-stage",
         "diagnostic-codes"
       ],
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::UNKNOWN_EXPERIMENTAL_FEATURE",
-          "line": 87,
+          "line": 89,
           "warning": null
         }
       ]
     },
     "W2305": {
-      "line": 149,
+      "line": 153,
       "retired": false,
       "note": "実験機能の値の型",
       "pairs": [
@@ -9418,13 +10610,13 @@
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::EXPERIMENTAL_NOT_A_BOOLEAN",
-          "line": 89,
+          "line": 91,
           "warning": null
         }
       ]
     },
     "E3001": {
-      "line": 150,
+      "line": 154,
       "retired": false,
       "note": "型の不一致後に残る整数制約",
       "pairs": [
@@ -9437,78 +10629,12 @@
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::TYPE_MISMATCH",
-          "line": 92,
-          "warning": null
-        }
-      ]
-    },
-    "E3002": {
-      "line": 151,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::INFINITE_TYPE",
-          "line": 93,
-          "warning": null
-        }
-      ]
-    },
-    "E3003": {
-      "line": 152,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::NOT_NUMERIC",
           "line": 94,
           "warning": null
         }
       ]
     },
-    "E3004": {
-      "line": 153,
-      "retired": false,
-      "note": "整数リテラルの範囲",
-      "pairs": [
-        "literals",
-        "numerals",
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::INT_LITERAL_OUT_OF_RANGE",
-          "line": 95,
-          "warning": null
-        }
-      ]
-    },
-    "E3005": {
-      "line": 154,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::FIELD_ON_UNKNOWN_TYPE",
-          "line": 96,
-          "warning": null
-        }
-      ]
-    },
-    "E3006": {
+    "E3002": {
       "line": 155,
       "retired": false,
       "note": "",
@@ -9518,13 +10644,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::MISSING_PARAM_TYPE",
-          "line": 97,
+          "name": "code::INFINITE_TYPE",
+          "line": 95,
           "warning": null
         }
       ]
     },
-    "E3007": {
+    "E3003": {
       "line": 156,
       "retired": false,
       "note": "",
@@ -9534,14 +10660,81 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::SET_ARG_MISMATCH",
+          "name": "code::NOT_NUMERIC",
+          "line": 96,
+          "warning": null
+        }
+      ]
+    },
+    "E3004": {
+      "line": 157,
+      "retired": false,
+      "note": "整数リテラルの範囲と最小値の表し方",
+      "pairs": [
+        "literals",
+        "numerals",
+        "int-spelling",
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::INT_LITERAL_OUT_OF_RANGE",
+          "line": 97,
+          "warning": null
+        }
+      ]
+    },
+    "E3005": {
+      "line": 158,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::FIELD_ON_UNKNOWN_TYPE",
           "line": 98,
           "warning": null
         }
       ]
     },
+    "E3006": {
+      "line": 159,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::MISSING_PARAM_TYPE",
+          "line": 99,
+          "warning": null
+        }
+      ]
+    },
+    "E3007": {
+      "line": 160,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::SET_ARG_MISMATCH",
+          "line": 100,
+          "warning": null
+        }
+      ]
+    },
     "E3008": {
-      "line": 157,
+      "line": 161,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9551,13 +10744,13 @@
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::SET_AS_TYPE",
-          "line": 99,
+          "line": 101,
           "warning": null
         }
       ]
     },
     "W3001": {
-      "line": 158,
+      "line": 162,
       "retired": false,
       "note": "main の戻り値",
       "pairs": [
@@ -9568,13 +10761,13 @@
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::MAIN_VALUE_DISCARDED",
-          "line": 101,
+          "line": 103,
           "warning": null
         }
       ]
     },
     "W3002": {
-      "line": 159,
+      "line": 163,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9584,13 +10777,30 @@
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::UNUSED_TYPE_PARAM",
-          "line": 103,
+          "line": 105,
+          "warning": null
+        }
+      ]
+    },
+    "W3003": {
+      "line": 164,
+      "retired": false,
+      "note": "公開関数の型と効果の省略",
+      "pairs": [
+        "public-signature",
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::OMITTED_ANNOTATIONS",
+          "line": 108,
           "warning": null
         }
       ]
     },
     "E3101": {
-      "line": 160,
+      "line": 165,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9600,13 +10810,13 @@
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::WRONG_COUNT",
-          "line": 108,
+          "line": 113,
           "warning": null
         }
       ]
     },
     "E3102": {
-      "line": 161,
+      "line": 166,
       "retired": false,
       "note": "UInt8 を列挙したパターンの網羅性",
       "pairs": [
@@ -9618,92 +10828,12 @@
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::NON_EXHAUSTIVE_MATCH",
-          "line": 109,
-          "warning": null
-        }
-      ]
-    },
-    "E3103": {
-      "line": 162,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::UNKNOWN_LABEL",
-          "line": 110,
-          "warning": null
-        }
-      ]
-    },
-    "E3104": {
-      "line": 163,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::DUPLICATE_ARG",
-          "line": 111,
-          "warning": null
-        }
-      ]
-    },
-    "E3105": {
-      "line": 164,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::MISSING_PATTERN_FIELDS",
-          "line": 112,
-          "warning": null
-        }
-      ]
-    },
-    "E3106": {
-      "line": 165,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::NO_FIELD",
-          "line": 113,
-          "warning": null
-        }
-      ]
-    },
-    "E3107": {
-      "line": 166,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::NO_FIELDS",
           "line": 114,
           "warning": null
         }
       ]
     },
-    "E3108": {
+    "E3103": {
       "line": 167,
       "retired": false,
       "note": "",
@@ -9713,13 +10843,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::REFUTABLE_BINDING",
+          "name": "code::UNKNOWN_LABEL",
           "line": 115,
           "warning": null
         }
       ]
     },
-    "E3109": {
+    "E3104": {
       "line": 168,
       "retired": false,
       "note": "",
@@ -9729,13 +10859,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::FN_NAMED_LIKE_FIELD",
+          "name": "code::DUPLICATE_ARG",
           "line": 116,
           "warning": null
         }
       ]
     },
-    "E3110": {
+    "E3105": {
       "line": 169,
       "retired": false,
       "note": "",
@@ -9745,13 +10875,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::AMBIGUOUS_METHOD",
+          "name": "code::MISSING_PATTERN_FIELDS",
           "line": 117,
           "warning": null
         }
       ]
     },
-    "E3111": {
+    "E3106": {
       "line": 170,
       "retired": false,
       "note": "",
@@ -9761,13 +10891,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::LOOP_CALL_NOT_TAIL",
-          "line": 119,
+          "name": "code::NO_FIELD",
+          "line": 118,
           "warning": null
         }
       ]
     },
-    "E3112": {
+    "E3107": {
       "line": 171,
       "retired": false,
       "note": "",
@@ -9777,14 +10907,95 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::LOOP_AS_VALUE",
+          "name": "code::NO_FIELDS",
+          "line": 119,
+          "warning": null
+        }
+      ]
+    },
+    "E3108": {
+      "line": 172,
+      "retired": false,
+      "note": "束縛の中の定数と、失敗し得るパターン全体の診断位置",
+      "pairs": [
+        "binding-const",
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::REFUTABLE_BINDING",
+          "line": 120,
+          "warning": null
+        }
+      ]
+    },
+    "E3109": {
+      "line": 173,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::FN_NAMED_LIKE_FIELD",
           "line": 121,
           "warning": null
         }
       ]
     },
+    "E3110": {
+      "line": 174,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::AMBIGUOUS_METHOD",
+          "line": 122,
+          "warning": null
+        }
+      ]
+    },
+    "E3111": {
+      "line": 175,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::LOOP_CALL_NOT_TAIL",
+          "line": 124,
+          "warning": null
+        }
+      ]
+    },
+    "E3112": {
+      "line": 176,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::LOOP_AS_VALUE",
+          "line": 126,
+          "warning": null
+        }
+      ]
+    },
     "E3113": {
-      "line": 172,
+      "line": 177,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9794,13 +11005,13 @@
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::BREAK_OUTSIDE_FOR",
-          "line": 123,
+          "line": 128,
           "warning": null
         }
       ]
     },
     "W3101": {
-      "line": 173,
+      "line": 178,
       "retired": false,
       "note": "UInt8 の末尾のワイルドカードと冗長性",
       "pairs": [
@@ -9812,13 +11023,13 @@
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::UNREACHABLE_MATCH_ARM",
-          "line": 124,
+          "line": 129,
           "warning": null
         }
       ]
     },
     "E3201": {
-      "line": 174,
+      "line": 179,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9828,13 +11039,13 @@
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::UNDECLARED_ERRORS",
-          "line": 129,
+          "line": 134,
           "warning": null
         }
       ]
     },
     "E3202": {
-      "line": 175,
+      "line": 180,
       "retired": false,
       "note": "",
       "pairs": [
@@ -9844,78 +11055,12 @@
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::NOT_AN_ERROR",
-          "line": 130,
+          "line": 135,
           "warning": null
         }
       ]
     },
     "E3203": {
-      "line": 176,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::INVALID_ESCAPE_ARM",
-          "line": 131,
-          "warning": null
-        }
-      ]
-    },
-    "E3204": {
-      "line": 177,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::DIVERT_OPERAND",
-          "line": 134,
-          "warning": null
-        }
-      ]
-    },
-    "E3205": {
-      "line": 178,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::REJOIN_NOTHING",
-          "line": 136,
-          "warning": null
-        }
-      ]
-    },
-    "E3206": {
-      "line": 179,
-      "retired": true,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": []
-    },
-    "E3207": {
-      "line": 180,
-      "retired": true,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": []
-    },
-    "W3201": {
       "line": 181,
       "retired": false,
       "note": "",
@@ -9925,13 +11070,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::UNRAISED_ERROR",
-          "line": 139,
+          "name": "code::INVALID_ESCAPE_ARM",
+          "line": 136,
           "warning": null
         }
       ]
     },
-    "W3203": {
+    "E3204": {
       "line": 182,
       "retired": false,
       "note": "",
@@ -9941,13 +11086,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::PUBLIC_ABSENCE",
-          "line": 141,
+          "name": "code::DIVERT_OPERAND",
+          "line": 139,
           "warning": null
         }
       ]
     },
-    "E3301": {
+    "E3205": {
       "line": 183,
       "retired": false,
       "note": "",
@@ -9957,45 +11102,31 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::INCOMPLETE_IMPL",
-          "line": 144,
+          "name": "code::REJOIN_NOTHING",
+          "line": 141,
           "warning": null
         }
       ]
     },
-    "E3302": {
+    "E3206": {
       "line": 184,
-      "retired": false,
+      "retired": true,
       "note": "",
       "pairs": [
         "diagnostic-codes"
       ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::NOT_IMPLEMENTED",
-          "line": 145,
-          "warning": null
-        }
-      ]
+      "bindings": []
     },
-    "E3303": {
+    "E3207": {
       "line": 185,
-      "retired": false,
+      "retired": true,
       "note": "",
       "pairs": [
         "diagnostic-codes"
       ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::IMPL_HEAD",
-          "line": 147,
-          "warning": null
-        }
-      ]
+      "bindings": []
     },
-    "E3304": {
+    "W3201": {
       "line": 186,
       "retired": false,
       "note": "",
@@ -10005,13 +11136,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::SUPERTRAIT_CYCLE",
-          "line": 148,
+          "name": "code::UNRAISED_ERROR",
+          "line": 144,
           "warning": null
         }
       ]
     },
-    "E3305": {
+    "W3203": {
       "line": 187,
       "retired": false,
       "note": "",
@@ -10021,13 +11152,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::DUPLICATE_IMPL",
-          "line": 149,
+          "name": "code::PUBLIC_ABSENCE",
+          "line": 146,
           "warning": null
         }
       ]
     },
-    "E3306": {
+    "E3301": {
       "line": 188,
       "retired": false,
       "note": "",
@@ -10037,13 +11168,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::ORPHAN_IMPL",
-          "line": 150,
+          "name": "code::INCOMPLETE_IMPL",
+          "line": 149,
           "warning": null
         }
       ]
     },
-    "E3307": {
+    "E3302": {
       "line": 189,
       "retired": false,
       "note": "",
@@ -10053,13 +11184,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::AMBIGUOUS_SELF",
-          "line": 151,
+          "name": "code::NOT_IMPLEMENTED",
+          "line": 150,
           "warning": null
         }
       ]
     },
-    "E3308": {
+    "E3303": {
       "line": 190,
       "retired": false,
       "note": "",
@@ -10069,13 +11200,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::OPAQUE_DERIVE",
+          "name": "code::IMPL_HEAD",
           "line": 152,
           "warning": null
         }
       ]
     },
-    "E3309": {
+    "E3304": {
       "line": 191,
       "retired": false,
       "note": "",
@@ -10085,13 +11216,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::DUPLICATE_KEY",
+          "name": "code::SUPERTRAIT_CYCLE",
           "line": 153,
           "warning": null
         }
       ]
     },
-    "E3310": {
+    "E3305": {
       "line": 192,
       "retired": false,
       "note": "",
@@ -10101,13 +11232,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::MISPLACED_KEY_TAG",
+          "name": "code::DUPLICATE_IMPL",
           "line": 154,
           "warning": null
         }
       ]
     },
-    "E3311": {
+    "E3306": {
       "line": 193,
       "retired": false,
       "note": "",
@@ -10117,13 +11248,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::OBJECT_KEY_FORM",
+          "name": "code::ORPHAN_IMPL",
           "line": 155,
           "warning": null
         }
       ]
     },
-    "E3312": {
+    "E3307": {
       "line": 194,
       "retired": false,
       "note": "",
@@ -10133,13 +11264,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::AUTO_TRAIT_IMPL",
+          "name": "code::AMBIGUOUS_SELF",
           "line": 156,
           "warning": null
         }
       ]
     },
-    "W3301": {
+    "E3308": {
       "line": 195,
       "retired": false,
       "note": "",
@@ -10149,13 +11280,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::UNUSED_DERIVE",
+          "name": "code::OPAQUE_DERIVE",
           "line": 157,
           "warning": null
         }
       ]
     },
-    "E4001": {
+    "E3309": {
       "line": 196,
       "retired": false,
       "note": "",
@@ -10165,13 +11296,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::MISSING_HANDLER_OPS",
-          "line": 160,
+          "name": "code::DUPLICATE_KEY",
+          "line": 158,
           "warning": null
         }
       ]
     },
-    "E4002": {
+    "E3310": {
       "line": 197,
       "retired": false,
       "note": "",
@@ -10181,13 +11312,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::DUPLICATE_HANDLER_OP",
-          "line": 161,
+          "name": "code::MISPLACED_KEY_TAG",
+          "line": 159,
           "warning": null
         }
       ]
     },
-    "E4003": {
+    "E3311": {
       "line": 198,
       "retired": false,
       "note": "",
@@ -10197,22 +11328,29 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::UNIMPLEMENTABLE_BY_HANDLER",
-          "line": 164,
+          "name": "code::OBJECT_KEY_FORM",
+          "line": 160,
           "warning": null
         }
       ]
     },
-    "E4004": {
+    "E3312": {
       "line": 199,
-      "retired": true,
+      "retired": false,
       "note": "",
       "pairs": [
         "diagnostic-codes"
       ],
-      "bindings": []
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::AUTO_TRAIT_IMPL",
+          "line": 161,
+          "warning": null
+        }
+      ]
     },
-    "E4005": {
+    "W3301": {
       "line": 200,
       "retired": false,
       "note": "",
@@ -10222,13 +11360,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::HANDLER_CTOR_OUTSIDE_INIT",
-          "line": 165,
+          "name": "code::UNUSED_DERIVE",
+          "line": 162,
           "warning": null
         }
       ]
     },
-    "E4006": {
+    "E4001": {
       "line": 201,
       "retired": false,
       "note": "",
@@ -10238,13 +11376,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::MISSING_INIT",
-          "line": 166,
+          "name": "code::MISSING_HANDLER_OPS",
+          "line": 165,
           "warning": null
         }
       ]
     },
-    "E4007": {
+    "E4002": {
       "line": 202,
       "retired": false,
       "note": "",
@@ -10254,13 +11392,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::RELEASE_FAILS",
-          "line": 167,
+          "name": "code::DUPLICATE_HANDLER_OP",
+          "line": 166,
           "warning": null
         }
       ]
     },
-    "E4008": {
+    "E4003": {
       "line": 203,
       "retired": false,
       "note": "",
@@ -10270,29 +11408,22 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::MISSING_EFFECT_TYPE_ARGS",
-          "line": 168,
-          "warning": null
-        }
-      ]
-    },
-    "E4009": {
-      "line": 204,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::EFFECT_PARAM_NOT_TYPE",
+          "name": "code::UNIMPLEMENTABLE_BY_HANDLER",
           "line": 169,
           "warning": null
         }
       ]
     },
-    "E4010": {
+    "E4004": {
+      "line": 204,
+      "retired": true,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": []
+    },
+    "E4005": {
       "line": 205,
       "retired": false,
       "note": "",
@@ -10302,13 +11433,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::EFFECT_WITHOUT_OPS",
+          "name": "code::HANDLER_CTOR_OUTSIDE_INIT",
           "line": 170,
           "warning": null
         }
       ]
     },
-    "E4011": {
+    "E4006": {
       "line": 206,
       "retired": false,
       "note": "",
@@ -10318,13 +11449,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::INNER_HANDLER_MISMATCH",
+          "name": "code::MISSING_INIT",
           "line": 171,
           "warning": null
         }
       ]
     },
-    "E4012": {
+    "E4007": {
       "line": 207,
       "retired": false,
       "note": "",
@@ -10334,13 +11465,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::REPEATED_IN_HANDLER_HEAD",
-          "line": 174,
+          "name": "code::RELEASE_FAILS",
+          "line": 172,
           "warning": null
         }
       ]
     },
-    "E4013": {
+    "E4008": {
       "line": 208,
       "retired": false,
       "note": "",
@@ -10350,13 +11481,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::UNUSED_HANDLER_PARAM",
-          "line": 175,
+          "name": "code::MISSING_EFFECT_TYPE_ARGS",
+          "line": 173,
           "warning": null
         }
       ]
     },
-    "E4014": {
+    "E4009": {
       "line": 209,
       "retired": false,
       "note": "",
@@ -10366,13 +11497,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::HANDLER_NAME_AS_VALUE",
-          "line": 178,
+          "name": "code::EFFECT_PARAM_NOT_TYPE",
+          "line": 174,
           "warning": null
         }
       ]
     },
-    "E4015": {
+    "E4010": {
       "line": 210,
       "retired": false,
       "note": "",
@@ -10382,13 +11513,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::HANDLER_NAME_PATTERN",
-          "line": 181,
+          "name": "code::EFFECT_WITHOUT_OPS",
+          "line": 175,
           "warning": null
         }
       ]
     },
-    "E4016": {
+    "E4011": {
       "line": 211,
       "retired": false,
       "note": "",
@@ -10398,13 +11529,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::RELEASE_YIELDS",
-          "line": 183,
+          "name": "code::INNER_HANDLER_MISMATCH",
+          "line": 176,
           "warning": null
         }
       ]
     },
-    "E4017": {
+    "E4012": {
       "line": 212,
       "retired": false,
       "note": "",
@@ -10414,13 +11545,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::SUSPEND_IMPL",
-          "line": 186,
+          "name": "code::REPEATED_IN_HANDLER_HEAD",
+          "line": 179,
           "warning": null
         }
       ]
     },
-    "W4001": {
+    "E4013": {
       "line": 213,
       "retired": false,
       "note": "",
@@ -10430,13 +11561,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::DEPRECATED_HANDLER_NAME_AS_VALUE",
-          "line": 188,
+          "name": "code::UNUSED_HANDLER_PARAM",
+          "line": 180,
           "warning": null
         }
       ]
     },
-    "W4002": {
+    "E4014": {
       "line": 214,
       "retired": false,
       "note": "",
@@ -10446,13 +11577,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::DEPRECATED_HANDLER_NAME_PATTERN",
-          "line": 190,
+          "name": "code::HANDLER_NAME_AS_VALUE",
+          "line": 183,
           "warning": null
         }
       ]
     },
-    "E4101": {
+    "E4015": {
       "line": 215,
       "retired": false,
       "note": "",
@@ -10462,13 +11593,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::HANDLER_CYCLE",
-          "line": 193,
+          "name": "code::HANDLER_NAME_PATTERN",
+          "line": 186,
           "warning": null
         }
       ]
     },
-    "E4102": {
+    "E4016": {
       "line": 216,
       "retired": false,
       "note": "",
@@ -10478,13 +11609,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::DUPLICATE_LAYER_EFFECT",
-          "line": 194,
+          "name": "code::RELEASE_YIELDS",
+          "line": 188,
           "warning": null
         }
       ]
     },
-    "E4103": {
+    "E4017": {
       "line": 217,
       "retired": false,
       "note": "",
@@ -10494,13 +11625,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::LAYER_CYCLE",
-          "line": 195,
+          "name": "code::SUSPEND_IMPL",
+          "line": 191,
           "warning": null
         }
       ]
     },
-    "E4104": {
+    "W4001": {
       "line": 218,
       "retired": false,
       "note": "",
@@ -10510,13 +11641,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::INIT_ARGS_MISMATCH",
-          "line": 197,
+          "name": "code::DEPRECATED_HANDLER_NAME_AS_VALUE",
+          "line": 193,
           "warning": null
         }
       ]
     },
-    "E4105": {
+    "W4002": {
       "line": 219,
       "retired": false,
       "note": "",
@@ -10526,13 +11657,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::MEMBER_ITEM_FORM",
-          "line": 198,
+          "name": "code::DEPRECATED_HANDLER_NAME_PATTERN",
+          "line": 195,
           "warning": null
         }
       ]
     },
-    "E4106": {
+    "E4101": {
       "line": 220,
       "retired": false,
       "note": "",
@@ -10542,13 +11673,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::MEMBER_OUTSIDE_INIT",
-          "line": 199,
+          "name": "code::HANDLER_CYCLE",
+          "line": 198,
           "warning": null
         }
       ]
     },
-    "E4107": {
+    "E4102": {
       "line": 221,
       "retired": false,
       "note": "",
@@ -10558,14 +11689,94 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::HANDLER_ARGS_UNKNOWN",
+          "name": "code::DUPLICATE_LAYER_EFFECT",
+          "line": 199,
+          "warning": null
+        }
+      ]
+    },
+    "E4103": {
+      "line": 222,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::LAYER_CYCLE",
           "line": 200,
           "warning": null
         }
       ]
     },
+    "E4104": {
+      "line": 223,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::INIT_ARGS_MISMATCH",
+          "line": 202,
+          "warning": null
+        }
+      ]
+    },
+    "E4105": {
+      "line": 224,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::MEMBER_ITEM_FORM",
+          "line": 203,
+          "warning": null
+        }
+      ]
+    },
+    "E4106": {
+      "line": 225,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::MEMBER_OUTSIDE_INIT",
+          "line": 204,
+          "warning": null
+        }
+      ]
+    },
+    "E4107": {
+      "line": 226,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::HANDLER_ARGS_UNKNOWN",
+          "line": 205,
+          "warning": null
+        }
+      ]
+    },
     "E4108": {
-      "line": 222,
+      "line": 227,
       "retired": false,
       "note": "Process の丸括弧の省略",
       "pairs": [
@@ -10577,13 +11788,13 @@
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::ITEM_WITHOUT_PARENS",
-          "line": 203,
+          "line": 208,
           "warning": null
         }
       ]
     },
     "W4101": {
-      "line": 223,
+      "line": 228,
       "retired": false,
       "note": "丸括弧の省略に対する警告の移行",
       "pairs": [
@@ -10594,86 +11805,6 @@
       "bindings": []
     },
     "E4201": {
-      "line": 224,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::LABEL_BASE",
-          "line": 206,
-          "warning": null
-        }
-      ]
-    },
-    "E4202": {
-      "line": 225,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::NOT_A_LABEL",
-          "line": 207,
-          "warning": null
-        }
-      ]
-    },
-    "E4203": {
-      "line": 226,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::LABEL_MISMATCH",
-          "line": 208,
-          "warning": null
-        }
-      ]
-    },
-    "E4204": {
-      "line": 227,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::LABEL_PROVIDED_TWICE",
-          "line": 209,
-          "warning": null
-        }
-      ]
-    },
-    "W4201": {
-      "line": 228,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::UNUSED_LABEL_PROVIDER",
-          "line": 210,
-          "warning": null
-        }
-      ]
-    },
-    "E4301": {
       "line": 229,
       "retired": false,
       "note": "",
@@ -10683,29 +11814,29 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::UNDECLARED_EFFECTS",
-          "line": 215,
+          "name": "code::LABEL_BASE",
+          "line": 211,
           "warning": null
         }
       ]
     },
-    "E4302": {
+    "E4202": {
       "line": 230,
-      "retired": false,
-      "note": "",
+      "retired": true,
+      "note": "仕様では廃止。ドライバの定数が残る",
       "pairs": [
         "diagnostic-codes"
       ],
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::NOT_IMMEDIATE",
-          "line": 216,
+          "name": "code::NOT_A_LABEL",
+          "line": 212,
           "warning": null
         }
       ]
     },
-    "E4303": {
+    "E4203": {
       "line": 231,
       "retired": false,
       "note": "",
@@ -10715,13 +11846,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::SUSPENDING_FN_OP",
-          "line": 217,
+          "name": "code::LABEL_MISMATCH",
+          "line": 213,
           "warning": null
         }
       ]
     },
-    "E4304": {
+    "E4204": {
       "line": 232,
       "retired": false,
       "note": "",
@@ -10731,22 +11862,29 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::SET_CONSTRAINT_ON_NON_EFFECT",
-          "line": 218,
+          "name": "code::LABEL_PROVIDED_TWICE",
+          "line": 214,
           "warning": null
         }
       ]
     },
-    "E4305": {
+    "W4201": {
       "line": 233,
-      "retired": true,
+      "retired": false,
       "note": "",
       "pairs": [
         "diagnostic-codes"
       ],
-      "bindings": []
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::UNUSED_LABEL_PROVIDER",
+          "line": 215,
+          "warning": null
+        }
+      ]
     },
-    "E4401": {
+    "E4301": {
       "line": 234,
       "retired": false,
       "note": "",
@@ -10756,13 +11894,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::UNKNOWN_OPERATION",
-          "line": 221,
+          "name": "code::UNDECLARED_EFFECTS",
+          "line": 220,
           "warning": null
         }
       ]
     },
-    "E4402": {
+    "E4302": {
       "line": 235,
       "retired": false,
       "note": "",
@@ -10772,13 +11910,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::USE_HOST_EFFECT",
-          "line": 222,
+          "name": "code::NOT_IMMEDIATE",
+          "line": 221,
           "warning": null
         }
       ]
     },
-    "E4403": {
+    "E4303": {
       "line": 236,
       "retired": false,
       "note": "",
@@ -10788,13 +11926,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::MISSING_CAPABILITY_EFFECTS",
-          "line": 223,
+          "name": "code::SUSPENDING_FN_OP",
+          "line": 222,
           "warning": null
         }
       ]
     },
-    "E4404": {
+    "E4304": {
       "line": 237,
       "retired": false,
       "note": "",
@@ -10804,29 +11942,22 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::EFFECT_ALIAS_MISUSE",
-          "line": 224,
+          "name": "code::SET_CONSTRAINT_ON_NON_EFFECT",
+          "line": 223,
           "warning": null
         }
       ]
     },
-    "E4405": {
+    "E4305": {
       "line": 238,
-      "retired": false,
+      "retired": true,
       "note": "",
       "pairs": [
         "diagnostic-codes"
       ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::CAPABILITY_LEAK",
-          "line": 225,
-          "warning": null
-        }
-      ]
+      "bindings": []
     },
-    "E4406": {
+    "E4401": {
       "line": 239,
       "retired": false,
       "note": "",
@@ -10836,13 +11967,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::CAPABILITY_IN_OP_RESULT",
+          "name": "code::UNKNOWN_OPERATION",
           "line": 226,
           "warning": null
         }
       ]
     },
-    "E4407": {
+    "E4402": {
       "line": 240,
       "retired": false,
       "note": "",
@@ -10852,13 +11983,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::BOUND_TYPE_OUTSIDE_HANDLER",
+          "name": "code::USE_HOST_EFFECT",
           "line": 227,
           "warning": null
         }
       ]
     },
-    "E4408": {
+    "E4403": {
       "line": 241,
       "retired": false,
       "note": "",
@@ -10868,13 +11999,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::CAPABILITY_ON_SET",
+          "name": "code::MISSING_CAPABILITY_EFFECTS",
           "line": 228,
           "warning": null
         }
       ]
     },
-    "E4409": {
+    "E4404": {
       "line": 242,
       "retired": false,
       "note": "",
@@ -10884,13 +12015,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::JOIN_THROUGH_CAPABILITY",
-          "line": 230,
+          "name": "code::EFFECT_ALIAS_MISUSE",
+          "line": 229,
           "warning": null
         }
       ]
     },
-    "W4401": {
+    "E4405": {
       "line": 243,
       "retired": false,
       "note": "",
@@ -10900,13 +12031,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::DEPRECATED_USE",
-          "line": 232,
+          "name": "code::CAPABILITY_LEAK",
+          "line": 230,
           "warning": null
         }
       ]
     },
-    "E5001": {
+    "E4406": {
       "line": 244,
       "retired": false,
       "note": "",
@@ -10916,13 +12047,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::MISSING_EXTERNAL_TARGET",
-          "line": 235,
+          "name": "code::CAPABILITY_IN_OP_RESULT",
+          "line": 231,
           "warning": null
         }
       ]
     },
-    "E5002": {
+    "E4407": {
       "line": 245,
       "retired": false,
       "note": "",
@@ -10932,13 +12063,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::EXTERNAL_USES",
-          "line": 236,
+          "name": "code::BOUND_TYPE_OUTSIDE_HANDLER",
+          "line": 232,
           "warning": null
         }
       ]
     },
-    "E5003": {
+    "E4408": {
       "line": 246,
       "retired": false,
       "note": "",
@@ -10948,13 +12079,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::CALLBACK_EFFECT",
-          "line": 237,
+          "name": "code::CAPABILITY_ON_SET",
+          "line": 233,
           "warning": null
         }
       ]
     },
-    "E5004": {
+    "E4409": {
       "line": 247,
       "retired": false,
       "note": "",
@@ -10964,14 +12095,94 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::JOIN_THROUGH_CAPABILITY",
+          "line": 235,
+          "warning": null
+        }
+      ]
+    },
+    "W4401": {
+      "line": 248,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::DEPRECATED_USE",
+          "line": 237,
+          "warning": null
+        }
+      ]
+    },
+    "E5001": {
+      "line": 249,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::MISSING_EXTERNAL_TARGET",
+          "line": 240,
+          "warning": null
+        }
+      ]
+    },
+    "E5002": {
+      "line": 250,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::EXTERNAL_USES",
+          "line": 241,
+          "warning": null
+        }
+      ]
+    },
+    "E5003": {
+      "line": 251,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::CALLBACK_EFFECT",
+          "line": 242,
+          "warning": null
+        }
+      ]
+    },
+    "E5004": {
+      "line": 252,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::BORROWED_POSITION",
-          "line": 238,
+          "line": 243,
           "warning": null
         }
       ]
     },
     "E5005": {
-      "line": 248,
+      "line": 253,
       "retired": false,
       "note": "",
       "pairs": [
@@ -10987,86 +12198,6 @@
       ]
     },
     "W5001": {
-      "line": 249,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::EXTERNAL_USES_NOTHING",
-          "line": 241,
-          "warning": null
-        }
-      ]
-    },
-    "W5002": {
-      "line": 250,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::BORROWED_ON_PURE",
-          "line": 243,
-          "warning": null
-        }
-      ]
-    },
-    "E5101": {
-      "line": 251,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::NOT_BOUNDARY_EXPORT",
-          "line": 246,
-          "warning": null
-        }
-      ]
-    },
-    "E5102": {
-      "line": 252,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::EXPORT_OUTSIDE_ENTRY",
-          "line": 247,
-          "warning": null
-        }
-      ]
-    },
-    "E5103": {
-      "line": 253,
-      "retired": false,
-      "note": "",
-      "pairs": [
-        "diagnostic-codes"
-      ],
-      "bindings": [
-        {
-          "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::DUPLICATE_EXPORT",
-          "line": 248,
-          "warning": null
-        }
-      ]
-    },
-    "E5104": {
       "line": 254,
       "retired": false,
       "note": "",
@@ -11076,13 +12207,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::NOT_ENTRY_ADAPTER",
-          "line": 249,
+          "name": "code::EXTERNAL_USES_NOTHING",
+          "line": 246,
           "warning": null
         }
       ]
     },
-    "E5105": {
+    "W5002": {
       "line": 255,
       "retired": false,
       "note": "",
@@ -11092,13 +12223,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::ENTRY_MISMATCH",
-          "line": 250,
+          "name": "code::BORROWED_ON_PURE",
+          "line": 248,
           "warning": null
         }
       ]
     },
-    "E5201": {
+    "E5101": {
       "line": 256,
       "retired": false,
       "note": "",
@@ -11108,13 +12239,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::CALLBACK_EXTERNAL",
-          "line": 253,
+          "name": "code::NOT_BOUNDARY_EXPORT",
+          "line": 251,
           "warning": null
         }
       ]
     },
-    "E5202": {
+    "E5102": {
       "line": 257,
       "retired": false,
       "note": "",
@@ -11124,13 +12255,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::SUSPENDING_EXPORT",
-          "line": 254,
+          "name": "code::EXPORT_OUTSIDE_ENTRY",
+          "line": 252,
           "warning": null
         }
       ]
     },
-    "E5203": {
+    "E5103": {
       "line": 258,
       "retired": false,
       "note": "",
@@ -11140,13 +12271,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::HTTP_SERVICE_ON_C",
-          "line": 255,
+          "name": "code::DUPLICATE_EXPORT",
+          "line": 253,
           "warning": null
         }
       ]
     },
-    "E5204": {
+    "E5104": {
       "line": 259,
       "retired": false,
       "note": "",
@@ -11156,13 +12287,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::BOUNDARY_TYPE_ON_C",
-          "line": 256,
+          "name": "code::NOT_ENTRY_ADAPTER",
+          "line": 254,
           "warning": null
         }
       ]
     },
-    "E9001": {
+    "E5105": {
       "line": 260,
       "retired": false,
       "note": "",
@@ -11172,13 +12303,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::PATH_NOT_FOUND",
-          "line": 259,
+          "name": "code::ENTRY_MISMATCH",
+          "line": 255,
           "warning": null
         }
       ]
     },
-    "E9002": {
+    "E5201": {
       "line": 261,
       "retired": false,
       "note": "",
@@ -11188,13 +12319,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::CANNOT_READ",
-          "line": 260,
+          "name": "code::CALLBACK_EXTERNAL",
+          "line": 258,
           "warning": null
         }
       ]
     },
-    "E9003": {
+    "E5202": {
       "line": 262,
       "retired": false,
       "note": "",
@@ -11204,22 +12335,29 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::CANNOT_WRITE_OUTPUT",
-          "line": 261,
+          "name": "code::SUSPENDING_EXPORT",
+          "line": 259,
           "warning": null
         }
       ]
     },
-    "W9001": {
+    "E5203": {
       "line": 263,
       "retired": false,
-      "note": "公開時の版の引上げ幅。公開操作は未検査",
+      "note": "",
       "pairs": [
         "diagnostic-codes"
       ],
-      "bindings": []
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::HTTP_SERVICE_ON_C",
+          "line": 260,
+          "warning": null
+        }
+      ]
     },
-    "E9101": {
+    "E5204": {
       "line": 264,
       "retired": false,
       "note": "",
@@ -11229,13 +12367,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::TOOL_UNAVAILABLE",
-          "line": 266,
+          "name": "code::BOUNDARY_TYPE_ON_C",
+          "line": 261,
           "warning": null
         }
       ]
     },
-    "E9102": {
+    "E9001": {
       "line": 265,
       "retired": false,
       "note": "",
@@ -11245,13 +12383,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::INVALID_JS_OUTPUT",
-          "line": 267,
+          "name": "code::PATH_NOT_FOUND",
+          "line": 264,
           "warning": null
         }
       ]
     },
-    "E9103": {
+    "E9002": {
       "line": 266,
       "retired": false,
       "note": "",
@@ -11261,13 +12399,13 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::CC_FAILED",
-          "line": 268,
+          "name": "code::CANNOT_READ",
+          "line": 265,
           "warning": null
         }
       ]
     },
-    "E9104": {
+    "E9003": {
       "line": 267,
       "retired": false,
       "note": "",
@@ -11277,14 +12415,87 @@
       "bindings": [
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
-          "name": "code::PROFILER_FAILED",
+          "name": "code::CANNOT_WRITE_OUTPUT",
+          "line": 266,
+          "warning": null
+        }
+      ]
+    },
+    "W9001": {
+      "line": 268,
+      "retired": false,
+      "note": "公開時の版の引上げ幅。公開操作は未検査",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": []
+    },
+    "E9101": {
+      "line": 269,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::TOOL_UNAVAILABLE",
           "line": 271,
           "warning": null
         }
       ]
     },
+    "E9102": {
+      "line": 270,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::INVALID_JS_OUTPUT",
+          "line": 272,
+          "warning": null
+        }
+      ]
+    },
+    "E9103": {
+      "line": 271,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::CC_FAILED",
+          "line": 273,
+          "warning": null
+        }
+      ]
+    },
+    "E9104": {
+      "line": 272,
+      "retired": false,
+      "note": "",
+      "pairs": [
+        "diagnostic-codes"
+      ],
+      "bindings": [
+        {
+          "path": "crates/emela-driver/src/diagnostic/code.rs",
+          "name": "code::PROFILER_FAILED",
+          "line": 276,
+          "warning": null
+        }
+      ]
+    },
     "W9101": {
-      "line": 268,
+      "line": 273,
       "retired": false,
       "note": "",
       "pairs": [
@@ -11294,7 +12505,7 @@
         {
           "path": "crates/emela-driver/src/diagnostic/code.rs",
           "name": "code::NODE_ENV_DEPRECATED",
-          "line": 273,
+          "line": 278,
           "warning": null
         }
       ]

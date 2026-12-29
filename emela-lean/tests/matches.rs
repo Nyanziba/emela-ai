@@ -12,10 +12,11 @@ impl CtorTable for Table {
             "byte" => TyShape::Opaque,
             "list" => TyShape::List("tag"),
             "tuple" => TyShape::Tuple(vec!["tag", "tag"]),
-            "large" | "tag" | "finite" => {
+            "large" | "tag" | "finite" | "hidden" => {
                 let n = match *ty {
                     "large" => 80,
                     "finite" => 256,
+                    "hidden" => 5,
                     _ => 2,
                 };
                 TyShape::Enum(
@@ -23,6 +24,7 @@ impl CtorTable for Table {
                         .map(|i| VariantShape {
                             name: format!("V{i}").into(),
                             fields: vec![],
+                            hidden: *ty == "hidden" && i > 0,
                         })
                         .collect(),
                 )
@@ -66,6 +68,10 @@ fn main() {
     };
     let missing = check_match(&Table, &"large", &[one]).missing;
     assert_eq!(missing.len(), 64);
+    let seen = Arm { pat: Pat::variant(0, vec![]), guarded: false };
+    let hidden = check_match(&Table, &"hidden", &[seen]);
+    assert!(!hidden.is_exhaustive());
+    assert_eq!(hidden.missing.iter().map(ToString::to_string).collect::<Vec<_>>(), ["_"]);
     for line in io::stdin().lock().lines() {
         let line = line.unwrap();
         let mut data = line.split_whitespace();

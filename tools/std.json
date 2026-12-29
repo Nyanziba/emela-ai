@@ -108,6 +108,46 @@
     "note": "配列の要素数を返す。末尾の有効な添字は長さから1を引いた値。",
     "example": "Array.size(Array.from_list([4, 5])) == 2"
   },
+  "Std.Map.any": {
+    "when_available": true,
+    "tags": [
+      "いずれか",
+      "辞書",
+      "短絡"
+    ],
+    "note": "キー順で判定し、最初の True で終了。空なら False。",
+    "example": "Map.any(Map.from_list([(2, 4), (1, 5)]), |k, v| v == 5)"
+  },
+  "Std.Map.all": {
+    "when_available": true,
+    "tags": [
+      "すべて",
+      "辞書",
+      "短絡"
+    ],
+    "note": "キー順で判定し、最初の False で終了。空なら True。",
+    "example": "Map.all(Map.from_list([(2, 4), (1, 5)]), |k, v| k < v)"
+  },
+  "Std.Set.any": {
+    "when_available": true,
+    "tags": [
+      "いずれか",
+      "集合",
+      "短絡"
+    ],
+    "note": "昇順で判定し、最初の True で終了。空なら False。",
+    "example": "Set.any(Set.from_list([2, 1, 2]), |x| x == 1)"
+  },
+  "Std.Set.all": {
+    "when_available": true,
+    "tags": [
+      "すべて",
+      "集合",
+      "短絡"
+    ],
+    "note": "昇順で判定し、最初の False で終了。空なら True。",
+    "example": "Set.all(Set.from_list([2, 1, 2]), |x| x > 0)"
+  },
   "Std.Map.empty": {
     "call": "m: Map.Map[String, Int] = Map.empty()  # omit [K, V]; infer from type annotation"
   },

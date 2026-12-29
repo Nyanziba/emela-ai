@@ -7,6 +7,7 @@ from pathlib import Path
 
 import catalog
 import evidence
+import verify
 
 LINKS = {
     "api.list": ("library/api.md", 29),
@@ -63,15 +64,61 @@ def location(source):
     return f"../{name}#L{line}"
 
 
+def full_run(project, run, cases):
+    """Three backend names alone do not establish a full comparison."""
+    if not isinstance(run, dict) or run.get("fresh") is not True:
+        return False
+    targets = run.get("targets")
+    tests = run.get("tests")
+    if (
+        not isinstance(targets, list)
+        or len(targets) != len(evidence.BACKENDS)
+        or not all(t in targets for t in evidence.BACKENDS)
+        or not isinstance(tests, dict)
+        or set(tests) != set(evidence.BACKENDS)
+        or any(type(n) is not int or n <= 0 for n in tests.values())
+    ):
+        return False
+    return recorded_faults(project, run.get("counterexamples"), cases)
+
+
+def recorded_faults(project, faults, cases):
+    """Check the reported differences against the bundled mutation list."""
+    if not isinstance(faults, dict) or faults.keys() != cases.keys():
+        return False
+    found = []
+    for name, rows in faults.items():
+        if not isinstance(rows, list) or not rows:
+            return False
+        for row in rows:
+            if (
+                not isinstance(row, dict)
+                or row.get("target") != "js"
+                or not all(
+                    isinstance(row.get(k), str)
+                    for k in ("input", "before", "after", "expected", "actual")
+                )
+                or not row["input"]
+                or row["expected"] == row["actual"]
+                or row["before"] == row["after"]
+            ):
+                return False
+            found.append((name, row["before"], row["after"]))
+    if project.root == verify.CONSUMER:
+        return len(found) == 1 and found[0][0] == "read_row"
+    return sorted(found) == sorted(verify.FAULTS[project.root.name])
+
+
 def verified(p):
     state = catalog.read_json(p.verification / "results.json")
     if not evidence.bound(p) or evidence.snapshot(p) != state["fingerprint"]:
         raise ValueError(f"{p.module} changed. Recheck before exporting.")
-    full = [
-        v
-        for v, r in state["runs"].items()
-        if set(r["targets"]) == set(evidence.BACKENDS) and r.get("counterexamples") and r["fresh"]
-    ]
+    cases = evidence.contract(p)["cases"]
+    if state.get("cases") != cases:
+        raise ValueError(f"{p.module}: incomplete case coverage")
+    if not isinstance(state.get("runs"), dict) or not state["runs"]:
+        raise ValueError(f"{p.module}: missing verification runs")
+    full = [v for v, run in state["runs"].items() if full_run(p, run, cases)]
     if not full:
         raise ValueError(f"{p.module}: run ./check --fresh --mutations --record first")
     return state, full
@@ -123,9 +170,7 @@ def render(main=False, spec=None):
     versions = sorted(set(app_versions).intersection(*(row["versions"] for row in rows)))
     if not versions:
         raise ValueError("No compiler version checked across the libraries and the example")
-    if not any(
-        v.endswith("+" + pins["emela"][:7]) or v == pins.get("release") for v in versions
-    ):
+    if not any(v.endswith("+" + pins["emela"][:7]) for v in versions):
         raise ValueError("Check all packages with the pinned compiler first")
     lines = [
         "# 仕様・Emela・Lean の対応表",

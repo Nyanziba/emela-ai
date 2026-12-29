@@ -1,0 +1,343 @@
+{
+  "format": 1,
+  "assessment_inputs": "76c8b0c2c5d393b4cd8dea394fd0ab0db1176558be2322a069a5daff1934a949",
+  "release": {
+    "tag": "v0.29.3",
+    "id": 498202103,
+    "published_at": "2026-12-26T08:57:47Z",
+    "tag_object": "50af17021ffb8faf01d9088d24497ab50f3f7ec4",
+    "emela": "6368ef09328cc3ebc7cb4a86939706775e00f9fc"
+  },
+  "sources": {
+    "emela": "6368ef09328cc3ebc7cb4a86939706775e00f9fc",
+    "spec": "9411eb3d968012375812430106fe83279205a3a9"
+  },
+  "compiler": "emela 0.29.3+6368ef0",
+  "mirrored_files": 31,
+  "library_spec": "6242b6cafc397cc1192b4ceb1358adcc04acf474",
+  "changed_library_sections": [],
+  "models": {
+    "Data": {
+      "inputs": "92f55035af6a43bb6fc7902aed573c6d3dd6a654a9fb88882fc08ca59c303974",
+      "theorems": 89,
+      "cases": 28104,
+      "tests": {
+        "js": 44,
+        "native": 44,
+        "wasm": 44
+      },
+      "mutations": 26
+    },
+    "Grid": {
+      "inputs": "0eee9bb41b337918e72e8dcf8cbeffbb9a21cfd0c0864f86f4fa3060db6bdf24",
+      "theorems": 27,
+      "cases": 34766,
+      "tests": {
+        "js": 5,
+        "native": 5,
+        "wasm": 5
+      },
+      "mutations": 7
+    },
+    "Examples": {
+      "inputs": "35544ea73d995a51dcbd93d043571d5b43ec195245678d257894848b365fbe85",
+      "theorems": 25,
+      "cases": 6080,
+      "tests": {
+        "js": 9,
+        "native": 9,
+        "wasm": 9
+      },
+      "mutations": 1
+    }
+  },
+  "targets": [
+    "js",
+    "native",
+    "wasm"
+  ],
+  "observed": {
+    "map_set": [],
+    "duplicate_dependency": null,
+    "binding_const": {
+      "code": "E3108",
+      "const_starts": [],
+      "pattern_start": [
+        8,
+        3
+      ]
+    },
+    "structural_self": {
+      "cases_per_target": 48,
+      "different_from_spec_model": {
+        "js": [
+          "NaN/tuple",
+          "NaN/list",
+          "NaN/option",
+          "NaN/derived",
+          "NaN/generic-option",
+          "NaN/generic-derived"
+        ],
+        "wasm": [],
+        "native": []
+      }
+    }
+  },
+  "certificate_manifest": "6bf0e2eb300f39633c7387ffe5bb5babce100968024e5679ab08b4ad02ca33a4",
+  "companion": null,
+  "assessment": {
+    "tasks": 12,
+    "examples": 47,
+    "split_plan": {
+      "eligible": [
+        "cut_points",
+        "cut_reverse_args",
+        "cut_count",
+        "frames_count",
+        "ranges_for_list"
+      ],
+      "passed": [
+        "cut_reverse_args",
+        "cut_count",
+        "frames_count",
+        "ranges_for_list"
+      ],
+      "failed": [],
+      "ambiguous": {
+        "cut_points": [
+          "Data.split_at_cuts(n, points)",
+          "Data.chunk_ranges(n, List.length(points))"
+        ]
+      },
+      "no_match": []
+    },
+    "task_digest": "1c1c966afd5f1522de942cafbf5eef750a02fae8a4d273e80088e50e54d11ef5",
+    "answers": [
+      {
+        "file": "bench/updates/installed-aa404b0-typed.json",
+        "sha256": "0c076e44da51e709064bebeaa44ae955331b318a4e7e90fb765812b53b446849",
+        "generated_with": "emela 0.29.2+aa404b0",
+        "model": {
+          "name": "qwen2.5-coder:3b",
+          "digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+          "quantization": "Q4_K_M",
+          "ollama": "0.15.6"
+        },
+        "constraint": "typed",
+        "metrics": {
+          "plan": {
+            "n": 12,
+            "direct": 0,
+            "first": 8,
+            "passed": 8,
+            "retries": 0,
+            "input": 1516,
+            "output": 189,
+            "total": 1705,
+            "per_success": 213.1,
+            "last": {
+              "hidden": 1,
+              "example": 3,
+              "pass": 8
+            },
+            "calls": 12
+          },
+          "example-plan": {
+            "n": 12,
+            "direct": 4,
+            "first": 10,
+            "passed": 10,
+            "retries": 0,
+            "input": 1034,
+            "output": 130,
+            "total": 1164,
+            "per_success": 116.4,
+            "last": {
+              "hidden": 1,
+              "pass": 10,
+              "example": 1
+            },
+            "calls": 8
+          }
+        }
+      },
+      {
+        "file": "bench/updates/main-8021dc2e73d1-small.json",
+        "sha256": "6f6042b1ab523a2d6dbbb24c53b829d7d6429aa574de818dcecff5696cebb5c2",
+        "generated_with": "emela 0.29.3+8021dc2",
+        "model": {
+          "name": "qwen2.5-coder:0.5b",
+          "digest": "4ff64a7f502a08b7616edb8ca0a79eb1853fc363d842b7df4b46915d11a3fb09",
+          "quantization": "Q4_K_M",
+          "ollama": "0.15.6"
+        },
+        "constraint": "typed",
+        "metrics": {
+          "plan": {
+            "n": 12,
+            "direct": 0,
+            "first": 5,
+            "passed": 5,
+            "retries": 0,
+            "input": 1516,
+            "output": 275,
+            "total": 1791,
+            "per_success": 358.2,
+            "last": {
+              "hidden": 1,
+              "example": 6,
+              "pass": 5
+            },
+            "calls": 12
+          },
+          "example-plan": {
+            "n": 12,
+            "direct": 4,
+            "first": 8,
+            "passed": 8,
+            "retries": 0,
+            "input": 1034,
+            "output": 170,
+            "total": 1204,
+            "per_success": 150.5,
+            "last": {
+              "hidden": 1,
+              "pass": 8,
+              "example": 3
+            },
+            "calls": 8
+          }
+        }
+      },
+      {
+        "file": "bench/updates/main-8021dc2e73d1-typed.json",
+        "sha256": "a655b2bf30a36b026c5f94b78f1baf825f7ba8943a4e521ff0d4940463842796",
+        "generated_with": "emela 0.29.3+8021dc2",
+        "model": {
+          "name": "qwen2.5-coder:3b",
+          "digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+          "quantization": "Q4_K_M",
+          "ollama": "0.15.6"
+        },
+        "constraint": "typed",
+        "metrics": {
+          "brief": {
+            "n": 12,
+            "direct": 0,
+            "first": 9,
+            "passed": 9,
+            "retries": 0,
+            "input": 5203,
+            "output": 207,
+            "total": 5410,
+            "per_success": 601.1,
+            "last": {
+              "hidden": 1,
+              "pass": 9,
+              "example": 2
+            },
+            "calls": 12
+          },
+          "plan": {
+            "n": 12,
+            "direct": 0,
+            "first": 8,
+            "passed": 8,
+            "retries": 0,
+            "input": 1516,
+            "output": 189,
+            "total": 1705,
+            "per_success": 213.1,
+            "last": {
+              "hidden": 1,
+              "example": 3,
+              "pass": 8
+            },
+            "calls": 12
+          },
+          "example-plan": {
+            "n": 12,
+            "direct": 4,
+            "first": 10,
+            "passed": 10,
+            "retries": 0,
+            "input": 1034,
+            "output": 130,
+            "total": 1164,
+            "per_success": 116.4,
+            "last": {
+              "hidden": 1,
+              "pass": 10,
+              "example": 1
+            },
+            "calls": 8
+          }
+        }
+      },
+      {
+        "file": "bench/updates/main-8021dc2e73d1.json",
+        "sha256": "ea955613eb056eb0f700a5d259f2eff3aacd97d1d2c62dc93448e627637a6029",
+        "generated_with": "emela 0.29.3+8021dc2",
+        "model": {
+          "name": "qwen2.5-coder:3b",
+          "digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+          "quantization": "Q4_K_M",
+          "ollama": "0.15.6"
+        },
+        "constraint": "vocabulary",
+        "metrics": {
+          "brief": {
+            "n": 12,
+            "direct": 0,
+            "first": 3,
+            "passed": 3,
+            "retries": 0,
+            "input": 5203,
+            "output": 357,
+            "total": 5560,
+            "per_success": 1853.3,
+            "last": {
+              "compile": 3,
+              "pass": 3,
+              "format": 5,
+              "example": 1
+            }
+          },
+          "hint": {
+            "n": 12,
+            "direct": 0,
+            "first": 2,
+            "passed": 2,
+            "retries": 0,
+            "input": 4913,
+            "output": 320,
+            "total": 5233,
+            "per_success": 2616.5,
+            "last": {
+              "compile": 6,
+              "pass": 2,
+              "example": 1,
+              "format": 3
+            }
+          },
+          "usage": {
+            "n": 12,
+            "direct": 0,
+            "first": 1,
+            "passed": 1,
+            "retries": 0,
+            "input": 11373,
+            "output": 251,
+            "total": 11624,
+            "per_success": 11624.0,
+            "last": {
+              "pass": 1,
+              "compile": 6,
+              "format": 5
+            }
+          }
+        }
+      }
+    ]
+  }
+}

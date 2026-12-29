@@ -1,0 +1,48 @@
+import Std.Console.{Console, SystemConsole}
+import Std.Map
+import Std.Set
+
+error Stopped
+
+fn probe(key: Int, every: Bool, stop: Int, fault: Int) -> Bool fails Stopped uses { Console } {
+  console <- Console
+  console.print_line("visit #{key}")
+  if key == fault { fail Stopped }
+  if key == stop { !every } else { every }
+}
+
+fn trial(kind: Int, empty: Bool, stop: Int, fault: Int) -> Bool fails Stopped uses { Console } {
+  every = kind == 1 || kind == 3
+  if kind < 2 {
+    entries = if empty { [] } else { [(3, 30), (1, 10), (2, 20)] }
+    m = Map.from_list(entries)
+    f = |k, v| {
+      assert v == k * 10
+      probe(k, every, stop, fault)
+    }
+    if every { Map.all(m, f) } else { Map.any(m, f) }
+  } else {
+    s = Set.from_list(if empty { [] } else { [3, 1, 1, 2] })
+    f = |k| probe(k, every, stop, fault)
+    if every { Set.all(s, f) } else { Set.any(s, f) }
+  }
+}
+
+fn main() {
+  with SystemConsole {
+    console <- Console
+    List.each(List.range(0, 4), |kind| {
+      List.each([True, False], |empty| {
+        List.each(List.range(0, 5), |stop| {
+          List.each(List.range(0, 5), |fault| {
+            answer = {
+              result = trial(kind, empty, stop, fault)
+              if result { "true" } else { "false" }
+            } escape { Stopped -> "failure" }
+            console.print_line("result #{answer}")
+          })
+        })
+      })
+    })
+  }
+}

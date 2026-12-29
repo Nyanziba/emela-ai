@@ -79,18 +79,27 @@ def main():
     mode.add_argument("--render", action="store_true", help="regenerate declarations and ledger, then verify")
     mode.add_argument("--preview-main", action="store_true", help="make an isolated review copy for current heads")
     mode.add_argument("--bundle", action="store_true", help="run --full --main --export and package verified files")
+    mode.add_argument("--bundle-pinned", action="store_true",
+                      help="package the reviewed snapshot even if the live main branches move")
     mode.add_argument("--replay", action="store_true", help="offline check of bundled files and exported proofs")
+    mode.add_argument("--check-files", action="store_true", help="check bundle inputs and hashes offline")
     parser.add_argument("--main", action="store_true", help="require official main heads to match the pins")
     parser.add_argument("--full", action="store_true", help="build Emela, check official index, test JS/WASM/native")
     parser.add_argument("--export", action="store_true", help="export and replay all registered proofs")
     args = parser.parse_args()
-    if args.replay:
+    if args.replay or args.check_files:
         if args.main or args.full or args.export:
-            parser.error("use --replay on its own")
-        replay_bundle()
+            parser.error("use --replay or --check-files on its own")
+        if args.check_files:
+            bundle.verify_files()
+        else:
+            replay_bundle()
         return
-    if args.bundle:
-        args.main = args.full = args.export = True
+    if args.bundle or args.bundle_pinned:
+        if args.bundle_pinned and args.main:
+            parser.error("use --bundle to require the current main branches")
+        args.main = args.bundle
+        args.full = args.export = True
         before = bundle.digests(bundle.project_files())
     if args.proofs_only and (args.main or args.full):
         parser.error("--proofs-only is independent of upstream and the Emela runtime")
@@ -104,12 +113,14 @@ def main():
         if args.main:
             sources.compare_main()
         catalog.check_catalog(args.render)
-    compressed = proofs(args.export, args.bundle, args.render, args.proofs_only)
+    compressed = proofs(args.export, args.bundle or args.bundle_pinned, args.render, args.proofs_only)
     if args.full:
         import targets
         compiler = sources.build()
         sources.official_index(compiler)
         targets.verify()
+        import core_checks
+        core_checks.verify()
         import source_checks
         source_checks.verify()
         import position_checks
@@ -123,8 +134,8 @@ def main():
         catalog.check_catalog()
         if args.main:
             sources.compare_main()
-        if args.bundle:
-            bundle.seal(before, compressed, compiler)
+        if args.bundle or args.bundle_pinned:
+            bundle.seal(before, compressed, compiler, main=args.main)
     if args.proofs_only:
         print("Lean verification passed. Upstream sources were not checked.")
     else:

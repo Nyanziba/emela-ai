@@ -8,12 +8,36 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import catalog
+import changes
 import extract
 import sources
 from pairs import CLAIMS
 
 
 class Guardrails(unittest.TestCase):
+    def test_changes_preserve_deletions_and_unpaired_work(self):
+        removed, new = "crates/a/src/old.rs", "crates/a/src/new.rs"
+        old = {"sections": {"gone": "a", "changed": "a"}, "implementation": {removed: "a"}}
+        current = {"sections": {"added": "b", "changed": "b", "note": "b"},
+                   "implementation": {new: "b", "crates/a/tests/item.rs": "b"}}
+        sections = {key: {"kind": "参考" if key == "note" else "対象"}
+                    for key in current["sections"]}
+        pairs = [{"id": "A", "sections": ["gone"], "implementation": [{"path": removed}]}]
+        groups = {"A": {"reaches": []}, "B": {"reaches": ["A"]}, "C": {"reaches": []}}
+        report = changes.differences(old, current, pairs, groups, sections)
+        self.assertEqual(report["direct"], {"A": {"sections": ["gone"], "files": [removed]}})
+        self.assertEqual(report["dependent"], {"B": ["A"]})
+        self.assertEqual(report["unpaired_changed_sources"], [new])
+        self.assertEqual(report["unpaired_changed_sections"], ["added", "changed"])
+        self.assertEqual(report["removed_files"], [removed])
+        self.assertEqual(report["removed_sections"], ["gone"])
+
+    def test_inspection_rejects_stale_proof_graph(self):
+        pins = sources.pins()
+        with patch.object(changes.dependencies, "hashes", return_value={}):
+            with self.assertRaisesRegex(ValueError, "stale proof graph"):
+                changes.inspect(pins["emela"], pins["spec"], extract.ROOT / ".scratch")
+
     def test_missing_link_is_an_error(self):
         proofs, _ = catalog.theorem_sources()
         sections = catalog.sections()
@@ -48,6 +72,22 @@ class Guardrails(unittest.TestCase):
         with patch.object(sources, "heads", return_value=new):
             with self.assertRaisesRegex(ValueError, "main moved"):
                 sources.compare_main()
+
+    def test_cached_lookahead_rejects_unmodeled_slices(self):
+        import layout
+        source = (extract.EMELA / layout.BREAKS).read_text()
+        for old, new in [
+            ("let mut next = 0;", "let mut next = 1;"),
+            ("tokens[i + 1..]", "tokens[i..]"),
+            ("&tokens[next..]", "&tokens[next + 1..]"),
+            ("is_skipped(t.kind)", "t.kind.is_trivia()"),
+            ("if next <= i", "if next >= i"),
+            ("starts_postfix_match(line)", "starts_postfix_match(&tokens[i..])"),
+        ]:
+            with self.subTest(old=old):
+                self.assertIn(old, source)
+                with self.assertRaises(ValueError):
+                    layout.position(source.replace(old, new))
 
     def test_unknown_rust_fails_closed(self):
         text = (extract.EMELA / extract.FOLD).read_text()
@@ -211,12 +251,20 @@ class Guardrails(unittest.TestCase):
         rows = data["diagnostics"]
         groups = {p["id"] for p in data["pairs"]}
         self.assertEqual(rows, codes.index(groups))
-        self.assertEqual(len(rows), 210)
-        self.assertEqual(sum(bool(r["bindings"]) for r in rows.values()), 202)
-        self.assertEqual(sum(len(r["bindings"]) for r in rows.values()), 206)
+        self.assertEqual(len(rows), 214)
+        self.assertEqual(sum(bool(r["bindings"]) for r in rows.values()), 204)
+        self.assertEqual(sum(len(r["bindings"]) for r in rows.values()), 208)
         self.assertEqual({k for k,r in rows.items() if not r["bindings"] and not r["retired"]},
-                         {"E1406", "W4101", "E2308", "W9001"})
+                         {"E1406", "E1501", "E1502", "E1503", "W4101", "W9001"})
+        for code in ("E1501", "E1502", "E1503"):
+            self.assertIn("markup-stage", rows[code]["pairs"])
+        self.assertEqual(rows["W3003"]["bindings"][0]["name"], "code::OMITTED_ANNOTATIONS")
+        self.assertIn("public-signature", rows["W3003"]["pairs"])
+        self.assertEqual({k for k,r in rows.items() if r["bindings"] and r["retired"]}, {"E4202"})
+        self.assertEqual(rows["E2308"]["bindings"][0]["name"], "code::DEPENDENCY_IN_BOTH")
         self.assertIn("manifest-code", rows["E2308"]["pairs"])
+        self.assertIn("binding-const", rows["E3108"]["pairs"])
+        self.assertEqual(rows["E3108"]["bindings"][0]["name"], "code::REFUTABLE_BINDING")
         appendix = (extract.SPEC / codes.SPEC_FILE).read_text().splitlines()
         rust = {p: (extract.EMELA / p).read_text().splitlines() for p in [codes.SYNTAX, codes.CODES]}
         for code, row in rows.items():
@@ -287,7 +335,7 @@ class Guardrails(unittest.TestCase):
             self.assertEqual(set(refs), {rev})
             self.assertGreater(len(refs), 1)
         cited = list(sources.LINE_LINK.finditer(findings))
-        self.assertEqual(len(cited), findings.count("/blob/"))
+        self.assertEqual(len(cited), len(re.findall(r"https://github\.com/emela-lang/[^/]+/blob/", findings)))
         for link in cited:
             repo, _, name, lo, hi = link.groups()
             lines = (sources.REPOS[repo] / name).read_text().splitlines()
@@ -332,6 +380,39 @@ class Guardrails(unittest.TestCase):
                 else:
                     self.assertIn("## " + anchor, file.read_text().splitlines(), (page, url))
 
+    def test_name_resolution_checks_both_handler_lookups(self):
+        import checker
+        exprs = (extract.EMELA / checker.ITEMS).read_text()
+        types = (extract.EMELA / checker.TYPE_NS).read_text()
+        rule = checker.twin_handler(exprs, types)
+        self.assertNotEqual(rule, checker.twin_handler(
+            exprs.replace("s.arg_list().is_some()", "s.arg_list().is_none()"), types))
+        for item, lookup in [
+            (exprs.replace("Expected::BoundItem", "Expected::WithItem"), types),
+            (exprs, types.replace("twin_handler(def)", "other(def)")),
+            (exprs.replace("res = Res::Def(handler);", "res = Res::Def(effect);"), types),
+        ]:
+            with self.assertRaises(ValueError):
+                checker.twin_handler(item, lookup)
+
+    def test_shared_object_walk_rejects_unmodeled_runtime_and_emitter_changes(self):
+        import emitters
+        for source, before, after in [
+            ("runtime.mjs", "seen?.has(x)", "seen?.has(y)"),
+            ("runtime.mjs", "++walked", "walked++"),
+            ("runtime.mjs", "stack.push(x[k], y[k])", "stack.push(y[k], y[k])"),
+            ("emit/equality.rs", "Type::Float | Type::Any", "Type::Float"),
+            ("emit/equality.rs", "seen.insert(t)", "seen.contains(&t)"),
+        ]:
+            def read(name):
+                content = (extract.EMELA / name).read_text()
+                if name == emitters.JS + source:
+                    self.assertIn(before, content)
+                    return content.replace(before, after)
+                return content
+            with self.subTest(source=source, before=before), self.assertRaises(ValueError):
+                emitters.structural(read)
+
     def test_mutations_in_compiler_rules_break_specific_theorems(self):
         import checker
         import checked
@@ -352,6 +433,22 @@ class Guardrails(unittest.TestCase):
         breaks = (extract.EMELA / layout.BREAKS).read_text()
         infer = (extract.EMELA / inference.INFER).read_text()
         runtime = (extract.EMELA / checked.JS).read_text()
+        def shortcut(source):
+            import emitters
+            return emitters.structural(lambda path: source if path == checked.JS
+                                        else (extract.EMELA / path).read_text())
+
+        def release_hold(source):
+            return checker.holds(source, (extract.EMELA / checker.JS_RELEASE).read_text(),
+                                 (extract.EMELA / checker.LIR_RELEASE).read_text())
+
+        def release_roots(source):
+            return checker.release_roots((extract.EMELA / checker.IR).read_text(), source)
+
+        def fusion_cache(source):
+            return checker.fusion_cache(source, (extract.EMELA / checker.OPTIMIZER).read_text(),
+                                        (extract.EMELA / checker.FUSION_LIST).read_text())
+
         def byte_cap(source):
             guard = checked.javascript(source, (extract.EMELA / checked.JS_CALL).read_text(), "UInt8", True)
             return ".js, .uint8, .add => " + guard
@@ -364,6 +461,20 @@ class Guardrails(unittest.TestCase):
             return extract.arrays(read, extract.SPEC)[0]
 
         mutations = [
+            ("binding-priority", checker.binding_sites, (extract.EMELA / extract.TYPES).read_text(),
+             "if !result.missing.is_empty()", "if result.missing.is_empty()",
+             "Checker", "BindingCheck", "whole_iff", "location_iff"),
+            ("fusion-cache", fusion_cache, (extract.EMELA / checker.FUSION_SWEEP).read_text(),
+             "if done.applied > 0 {", "if done.applied == 0 {",
+             "Checker", "PipelineCache", "preserves", "same_trace"),
+            ("release-roots", release_roots, (extract.EMELA / checker.UNMADE).read_text(),
+             "if r.body.may_suspend()", "if !r.body.may_suspend()",
+             "Checker", "ReleaseRoots", "hold_iff", "paired"),
+            ("release-lambda", release_hold, (extract.EMELA / checker.IR).read_text(),
+             "Expr::Lambda { .. } => false,", "Expr::Lambda { .. } => true,",
+             "Checker", "Suspension", "step_iff", "scan_iff"),
+            ("float-shortcut", shortcut, runtime, "!floats || typeof", "floats || typeof",
+             "Extracted", "Structural", "shortcut_object", "shortcut_leaf"),
             ("midpoint", midpoint, (extract.EMELA / array_file).read_text(),
              "(low + high) / 2", "(low + high) / 3",
              "Extracted", "Search", "midpoint_small", "lower_bound"),
@@ -378,6 +489,10 @@ class Guardrails(unittest.TestCase):
              "DigitRules", "Numerals", "alphabet", "radix_exact"),
             ("continuation", layout.transitions, breaks, "(ErrorSet::AfterItem, DOT)",
              "(ErrorSet::BeforeItem, DOT)", "LayoutRules", "Layout", "phase_correct", "item_finishes"),
+            ("cache-boundary", layout.position, breaks, "if next <= i", "if next < i",
+             "LayoutRules", "LayoutCache", "refresh", "hold"),
+            ("cache-offset", layout.position, breaks, "next = i + 1 +", "next = i + 0 +",
+             "LayoutRules", "LayoutCache", "refresh", "hold"),
             ("constraint", inference.state_changes, infer, " || self.is_int_var(*y)", " && self.is_int_var(*y)",
              "InferenceRules", "IntegerVars", "record_iff", "committed"),
             ("guard", intervals.translate_guard, guards, "op: BinOp::Lt,", "op: BinOp::Le,",
@@ -400,6 +515,9 @@ class Guardrails(unittest.TestCase):
                 model = model[start:model.index("theorem " + stop)].rstrip()
                 if model.endswith("-/"):
                     model = model[:model.rindex("/--")]
+                if mod == "ReleaseRoots":
+                    uses = (root / "Suspension.lean").read_text()
+                    model = uses[uses.index("namespace Emela.Suspension"):] + "\n" + model
                 if mod == "Bounds":
                     # A witness for the same parsed condition avoids importing
                     # the unmutated generated definitions through Ranges.
@@ -421,7 +539,11 @@ class Guardrails(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0, proof)
                 self.assertNotIn("Unknown identifier", diagnostic)
                 self.assertNotIn("unknown module", diagnostic.lower())
-                self.assertRegex(diagnostic, "unsolved goals|omega could not prove|[Tt]ype mismatch")
+                if key == "float-shortcut":
+                    self.assertIn("eqShortcut true false true", diagnostic)
+                    self.assertIn("is not definitionally equal", diagnostic)
+                else:
+                    self.assertRegex(diagnostic, "unsolved goals|omega could not prove|[Tt]ype mismatch")
 
     def test_report_has_checkable_pair_references(self):
         import json

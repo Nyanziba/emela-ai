@@ -70,7 +70,7 @@ def specWarning : List String :=
   ["continue", "ensure", "finally", "instead", "nil", "null", "typeof"]
 
 def specContext : List String :=
-  ["by", "default", "derive", "fails", "init", "of", "pure", "release", "uses"]
+  ["by", "derive", "fails", "init", "of", "pure", "release", "uses"]
 
 inductive Op where
   | PIPE_GT | PIPE2 | AMP2 | EQ2 | NEQ | LT | LTEQ | GT | GTEQ | PLUS | MINUS | STAR | SLASH | PERCENT
@@ -292,6 +292,16 @@ def emitted : Backend → Bool → Arith → Arith
   | .js, true, .div => .div
   | .js, true, .rem => .rem
 
+def eqMemoPeriod : Nat := 8
+
+def eqOverTypeLimit (count : Nat) : Bool := decide (1000 < count)
+
+def eqSkip (identical floats object remembered : Bool) : Bool :=
+  identical && (!floats || !object || remembered)
+
+def eqShortcut (identical floats object : Bool) : Bool :=
+  eqSkip identical floats object false
+
 def needsParens (isBuilt hasInit hasFields hasRelease : Bool) := isBuilt || hasInit || hasFields || hasRelease
 
 def driverParens : Bool × String := (true, "E4108")
@@ -300,6 +310,11 @@ def packageMinor : Nat := 29
 
 def specParens (minor : Nat) : Bool × String :=
   if minor < 30 then (false, "W4101") else (true, "E4108")
+
+def tailInArms {α : Type} (check : α → Bool) (arms : List α) : Bool :=
+  arms.any check
+
+def rewriteArms {α β : Type} (rewrite : α → β) (arms : List α) := arms.map rewrite
 
 def tailArms {τ : Type} (op : Logic) (rhs : τ) (literal : Bool → τ) : τ × τ :=
   if op = .both then (rhs, literal false) else (literal true, rhs)

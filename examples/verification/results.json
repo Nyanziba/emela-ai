@@ -1,5 +1,5 @@
 {
-  "fingerprint": "36a9720a4c9ccfa2d359fd7b877e3dc9ced0e68b3577464b32cb9403042eca03",
+  "fingerprint": "35544ea73d995a51dcbd93d043571d5b43ec195245678d257894848b365fbe85",
   "runs": {
     "emela 0.29.2+aa404b0": {
       "targets": [
@@ -8,9 +8,109 @@
         "wasm"
       ],
       "tests": {
-        "js": 7,
-        "native": 7,
-        "wasm": 7
+        "js": 9,
+        "native": 9,
+        "wasm": 9
+      },
+      "fresh": true,
+      "counterexamples": {
+        "read_row": [
+          {
+            "target": "js",
+            "input": "read_row 1 2 0 2",
+            "expected": "[0,1]",
+            "actual": "[0]",
+            "before": "Grid.row_range(rows, cols, row)",
+            "after": "Grid.row_range(cols, rows, row)"
+          }
+        ]
+      }
+    },
+    "emela 0.29.3+85a1898": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 9,
+        "native": 9,
+        "wasm": 9
+      },
+      "fresh": true,
+      "counterexamples": {
+        "read_row": [
+          {
+            "target": "js",
+            "input": "read_row 1 2 0 2",
+            "expected": "[0,1]",
+            "actual": "[0]",
+            "before": "Grid.row_range(rows, cols, row)",
+            "after": "Grid.row_range(cols, rows, row)"
+          }
+        ]
+      }
+    },
+    "emela 0.29.3+4cbafa0": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 9,
+        "native": 9,
+        "wasm": 9
+      },
+      "fresh": true,
+      "counterexamples": {
+        "read_row": [
+          {
+            "target": "js",
+            "input": "read_row 1 2 0 2",
+            "expected": "[0,1]",
+            "actual": "[0]",
+            "before": "Grid.row_range(rows, cols, row)",
+            "after": "Grid.row_range(cols, rows, row)"
+          }
+        ]
+      }
+    },
+    "emela 0.29.3+8021dc2": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 9,
+        "native": 9,
+        "wasm": 9
+      },
+      "fresh": true,
+      "counterexamples": {
+        "read_row": [
+          {
+            "target": "js",
+            "input": "read_row 1 2 0 2",
+            "expected": "[0,1]",
+            "actual": "[0]",
+            "before": "Grid.row_range(rows, cols, row)",
+            "after": "Grid.row_range(cols, rows, row)"
+          }
+        ]
+      }
+    },
+    "emela 0.29.3+6368ef0": {
+      "targets": [
+        "js",
+        "native",
+        "wasm"
+      ],
+      "tests": {
+        "js": 9,
+        "native": 9,
+        "wasm": 9
       },
       "fresh": true,
       "counterexamples": {
@@ -30,6 +130,13 @@
   "theorems": {
     "ExampleProof.after_decode": "verification/ExampleProof.lean:45",
     "ExampleProof.axes_matter": "verification/ExampleProof.lean:139",
+    "ExampleProof.calls_saved": "verification/ExampleProof.lean:283",
+    "ExampleProof.choose_abstains": "verification/ExampleProof.lean:274",
+    "ExampleProof.choose_iff": "verification/ExampleProof.lean:259",
+    "ExampleProof.choose_intended": "verification/ExampleProof.lean:267",
+    "ExampleProof.cut_example_ambiguous": "verification/ExampleProof.lean:234",
+    "ExampleProof.cut_probe_distinguishes": "verification/ExampleProof.lean:242",
+    "ExampleProof.cuts_need_positions": "verification/ExampleProof.lean:220",
     "ExampleProof.encoded_batches": "verification/ExampleProof.lean:124",
     "ExampleProof.encoded_row": "verification/ExampleProof.lean:102",
     "ExampleProof.first_bad_line": "verification/ExampleProof.lean:112",

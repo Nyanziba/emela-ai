@@ -150,6 +150,12 @@ def new_span(before, after, first, last):
 
 def repin_findings(page, old_root, new_root, old, new):
     """Change a draft only if all cited excerpts can be tracked without guessing."""
+    return repin_paths(page, {name: old_root / name for name in old},
+                       {name: new_root / name for name in new}, old, new)
+
+
+def repin_paths(page, previous, current, old, new):
+    """Resolve citations even when the private checkouts live in different caches."""
     text = page.read_text()
     problems = []
 
@@ -159,9 +165,10 @@ def repin_findings(page, old_root, new_root, old, new):
         if rev != old[repo] or path.is_absolute() or ".." in path.parts:
             problems.append(match[0])
             return match[0]
-        files = [root / repo / path for root in (old_root, new_root)]
+        roots = [previous[repo], current[repo]]
+        files = [root / path for root in roots]
         if not all(f.is_file() and f.resolve().is_relative_to(root.resolve())
-                   for f, root in zip(files, (old_root / repo, new_root / repo))):
+                   for f, root in zip(files, roots)):
             problems.append(match[0])
             return match[0]
         before, after = (file.read_text().splitlines() for file in files)

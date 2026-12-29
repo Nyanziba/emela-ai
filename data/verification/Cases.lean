@@ -135,6 +135,10 @@ def main : IO Unit := do
   for n in [1073741823, 1073741824, 1073741825, 1500000000, maxInt - 1, maxInt] do
     for w in [0, 536870912, 1073741823, 1073741824, 1073741825, 1500000000, maxInt - 1, maxInt] do
       emit s!"chunk_ranges {n} {w}" (chunkRanges n w)
+  for n in [-2147483648, -1, 0, 1, 2, 3, 5, maxInt] do
+    for k in List.range 4 do
+      for cuts in sequences [-2147483648, -1, 0, 1, 2, 4, maxInt - 1, maxInt] k do
+        emit s!"split_at_cuts {n} {(toJson cuts).compress}" (splitAtCuts n cuts)
   for n in (List.range 11).map Int.ofNat do
     for w in ((List.range 6).map (· + 1)).map Int.ofNat do
       match chunkRanges n w with

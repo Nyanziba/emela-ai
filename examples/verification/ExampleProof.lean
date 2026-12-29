@@ -216,4 +216,75 @@ theorem probe_distinguishes :
     machinePosition 2 3 3 = .ok (1, 0) ∧ machinePosition 3 2 1 = .ok (0, 1) :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
+-- Even two legal one-element lists need different partitions for any such n.
+theorem cuts_need_positions (n : Int) (large : 3 ≤ n)
+    (f : Nat → Except Problem (List Span)) :
+    ¬ ∀ xs : List Int, splitAtCuts n xs = f xs.length := by
+  intro same
+  obtain ⟨spans, one, _⟩ := cuts_total n [1] (by omega)
+  have two : splitAtCuts n [2] = .ok spans := by
+    rw [same [2], ← one, same [1]]
+    rfl
+  have hit : 1 ∈ spans.map Prod.snd :=
+    (cuts_endpoints n 1 [1] spans one (by omega)).mpr (by simp)
+  have impossible := (cuts_endpoints n 1 [2] spans two (by omega)).mp hit
+  simp at impossible
+
+-- An example can pass for both position-based and fixed-width partitioning.
+theorem cut_example_ambiguous :
+    splitAtCuts 9 [6, 3, 6] = .ok [(0, 3), (3, 6), (6, 9)] ∧
+    chunkRanges 9 ([6, 3, 6] : List Int).length = .ok [(0, 3), (3, 6), (6, 9)] := by
+  refine ⟨?_, rfl⟩
+  rw [splitAtCuts, sortedCuts, List.mergeSort]
+  simp [badCutLength, splitCutsLoop, cutTail, cutInterior]
+
+-- One small input separates three interval calls and their three count alternatives.
+theorem cut_probe_distinguishes :
+    splitAtCuts 3 [2] = .ok [(0, 2), (2, 3)] ∧
+    chunkRanges 3 ([2] : List Int).length = .ok [(0, 1), (1, 2), (2, 3)] ∧
+    chunkRanges ([2] : List Int).length 3 = .ok [(0, 1)] ∧
+    chunks ([2] : List Int) 3 = .ok [[2]] ∧
+    windows ([2] : List Int) 3 = .ok [] := by
+  refine ⟨?_, rfl, rfl, ?_, rfl⟩
+  · rw [splitAtCuts, sortedCuts, List.mergeSort_singleton]
+    rfl
+  · simp [chunks, chunksRev, badSize]
+
+-- The candidate family is finite. The predicate only sees the supplied example.
+def chooseUnique (candidates : List α) (passes : α → Bool) : Option α :=
+  match candidates.filter passes with
+  | [x] => some x
+  | _ => none
+
+theorem choose_iff (xs : List α) (passes : α → Bool) (x : α) :
+    chooseUnique xs passes = some x ↔ xs.filter passes = [x] := by
+  unfold chooseUnique
+  cases xs.filter passes with
+  | nil => simp
+  | cons y ys => cases ys <;> simp
+
+-- No examples can establish that the intended expression is in the family.
+theorem choose_intended {xs : List α} {passes : α → Bool} {x wanted : α}
+    (chosen : chooseUnique xs passes = some x)
+    (inFamily : wanted ∈ xs) (fits : passes wanted = true) : x = wanted := by
+  have kept := List.mem_filter.mpr ⟨inFamily, fits⟩
+  rw [(choose_iff _ _ _).mp chosen] at kept
+  exact (List.mem_singleton.mp kept).symm
+
+theorem choose_abstains {xs : List α} {passes : α → Bool} {x y : α}
+    (different : x ≠ y) (hx : x ∈ xs) (hy : y ∈ xs)
+    (px : passes x = true) (py : passes y = true) : chooseUnique xs passes = none := by
+  cases h : chooseUnique xs passes with
+  | none => rfl
+  | some z =>
+    exact False.elim (different ((choose_intended h hx px).symm.trans (choose_intended h hy py)))
+
+-- For one generation attempt per unresolved task, every unique choice saves one call.
+theorem calls_saved (decisions : List (Option α)) :
+    (decisions.filter Option.isNone).length + (decisions.filter Option.isSome).length =
+      decisions.length := by
+  induction decisions with
+  | nil => rfl
+  | cons x xs ih => cases x <;> simp <;> omega
+
 end ExampleProof

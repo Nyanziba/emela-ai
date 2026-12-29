@@ -44,12 +44,12 @@ theorem stage (c : Nat) (h : c ∈ official) :
   simp only [decide_eq_true_eq] at part
   omega
 
-def absent : List Nat := [1406, 2308, 3206, 3207, 4004, 4305, 14101, 19001]
+def absent : List Nat := [1406, 1501, 1502, 1503, 3206, 3207, 4004, 4305, 14101, 19001]
 
 def reused : List Nat := [1101, 1109, 1111, 1213]
 
 theorem cardinalities :
-    official.length = 210 ∧ registry.length = 202 ∧ bindings.length = 206 ∧
+    official.length = 214 ∧ registry.length = 204 ∧ bindings.length = 208 ∧
       (bindings.filter (·.2.isSome)).length = 50 := by decide
 
 def put (c : Nat) : List Nat → List Nat
@@ -115,9 +115,20 @@ theorem difference (n : Nat) : (n ∈ official ∧ n ∉ registry) ↔ n ∈ abs
   · exact fun h => ⟨.inr h, fun mem => different n mem n h rfl⟩
 
 theorem retired_codes (n : Nat) (gone : n ∈ retired) :
-    n ∈ official ∧ ¬ ∃ w, (n,w) ∈ bindings := by
-  have ok : retired.all (fun code => absent.contains code) = true := by decide
+    n ∈ official ∧ ((∃ w, (n,w) ∈ bindings) ↔ n = 4202) := by
+  rw [← entry_iff]
+  simp [retired] at gone
+  rcases gone with rfl | rfl | rfl | rfl | rfl <;> decide
+
+theorem retired_still_bound : 4202 ∈ retired ∧ (4202, none) ∈ bindings := by decide
+
+theorem lint_registered : 13003 ∈ official ∧ 13003 ∈ registry ∧ (13003, none) ∈ bindings := by
+  decide
+
+theorem markup_codes (n : Nat) (lo : 1501 ≤ n) (hi : n ≤ 1503) :
+    n ∈ official ∧ ¬ ∃ w, (n, w) ∈ bindings := by
   rw [← entry_iff, difference]
-  simpa using List.all_eq_true.mp ok n gone
+  simp [absent]
+  omega
 
 end Emela.DiagnosticCodes

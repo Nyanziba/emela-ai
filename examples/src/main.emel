@@ -81,3 +81,22 @@ fn probe_avoids_the_last_cell() {
   assert Grid.position(2, 3, i) == (1, 0)
   assert Grid.position(3, 2, j) == (0, 1)
 }
+
+@test
+fn a_fixed_width_can_match_the_wrong_example() {
+  cuts = [6, 3, 6]
+  assert Data.split_at_cuts(9, cuts) == Data.chunk_ranges(9, List.length(cuts))
+  assert Data.split_at_cuts(3, [1]) != Data.split_at_cuts(3, [2])
+}
+
+@test
+fn cut_probe_separates_intervals_and_counts() {
+  marks = [2]
+  intervals = Data.split_at_cuts(3, marks)
+  assert intervals == [(0, 2), (2, 3)]
+  assert Data.chunk_ranges(3, List.length(marks)) == [(0, 1), (1, 2), (2, 3)]
+  assert Data.chunk_ranges(List.length(marks), 3) == [(0, 1)]
+  assert List.length(intervals) == 2
+  assert List.length(Data.chunks(marks, 3)) == 1
+  assert List.length(Data.windows(marks, 3)) == 0
+}

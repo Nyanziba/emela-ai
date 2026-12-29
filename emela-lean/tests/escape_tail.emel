@@ -1,0 +1,34 @@
+import Std.Console.{Console, SystemConsole}
+
+error Again(at: Int)
+
+fn next(i: Int, acc: Int) -> Int fails Again {
+  if i == 0 { acc } else { fail Again(at: i) }
+}
+
+fn count(i: Int, acc: Int) -> Int {
+  next(i, acc) escape {
+    Again(at:) where at > 5 -> count(at - 2, acc + 2)
+    Again(at:) -> count(at - 1, acc + 1)
+  }
+}
+
+fn nested(n: Int) -> Int {
+  loop retry(i: n, acc: 0) {
+    next(i, acc) escape {
+      Again(at:) -> next(at, acc) escape {
+        _ -> retry(at - 1, acc + 1)
+      }
+    }
+  }
+}
+
+fn main() {
+  with c = SystemConsole {
+    c.print_line(Int.to_string(count(0, 3)))
+    c.print_line(Int.to_string(count(5, 0)))
+    c.print_line(Int.to_string(count(6, 0)))
+    c.print_line(Int.to_string(count(120000, 1)))
+    c.print_line(Int.to_string(nested(120000)))
+  }
+}

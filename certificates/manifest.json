@@ -1,7 +1,7 @@
 {
   "models": {
     "DataProof": {
-      "inputs": "b44727775489027c40feba67fe5d480d227f9a611727bc58e925f26f936d93d2",
+      "inputs": "92f55035af6a43bb6fc7902aed573c6d3dd6a654a9fb88882fc08ca59c303974",
       "theorems": [
         "DataProof.blank_line",
         "DataProof.check_ranges_accepts",
@@ -28,6 +28,12 @@
         "DataProof.count_run_exact",
         "DataProof.counts_exact",
         "DataProof.counts_run_exact",
+        "DataProof.cuts_checked",
+        "DataProof.cuts_cover_once",
+        "DataProof.cuts_endpoints",
+        "DataProof.cuts_negative",
+        "DataProof.cuts_reassemble",
+        "DataProof.cuts_total",
         "DataProof.decode_run_agrees",
         "DataProof.emit_split",
         "DataProof.empty_file",
@@ -89,7 +95,7 @@
       ]
     },
     "GridProof": {
-      "inputs": "b0e6f12e4aab5c44950a3c4744f9ec79f375af739a509da0a20fbda588924e09",
+      "inputs": "0eee9bb41b337918e72e8dcf8cbeffbb9a21cfd0c0864f86f4fa3060db6bdf24",
       "theorems": [
         "GridProof.checked_cell",
         "GridProof.get_accepts",
@@ -121,10 +127,17 @@
       ]
     },
     "ExampleProof": {
-      "inputs": "36a9720a4c9ccfa2d359fd7b877e3dc9ced0e68b3577464b32cb9403042eca03",
+      "inputs": "35544ea73d995a51dcbd93d043571d5b43ec195245678d257894848b365fbe85",
       "theorems": [
         "ExampleProof.after_decode",
         "ExampleProof.axes_matter",
+        "ExampleProof.calls_saved",
+        "ExampleProof.choose_abstains",
+        "ExampleProof.choose_iff",
+        "ExampleProof.choose_intended",
+        "ExampleProof.cut_example_ambiguous",
+        "ExampleProof.cut_probe_distinguishes",
+        "ExampleProof.cuts_need_positions",
         "ExampleProof.encoded_batches",
         "ExampleProof.encoded_row",
         "ExampleProof.first_bad_line",
@@ -150,6 +163,6 @@
     "Quot.sound",
     "propext"
   ],
-  "bytes": 15845809,
-  "sha256": "75a20af5a36064249a0498849807de604e3232165d147701d3e40c7b2ee3e487"
+  "bytes": 23954574,
+  "sha256": "a034dfeaffb556b42f7951ee7a4f38b4ea97f9e538a5185904369dc61a9ed58e"
 }

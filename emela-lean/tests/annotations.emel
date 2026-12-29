@@ -1,0 +1,33 @@
+effect Trace {
+  fn note() -> ()
+}
+
+error Outside
+
+pub fn checked_index(x: Int) {
+  t <- Trace
+  t.note()
+  if x < 0 { fail Outside } else { x }
+}
+
+pub fn current() -> Int {
+  t <- Trace
+  t.note()
+  0
+}
+
+pub fn emit() uses { Trace } {
+  t <- Trace
+  t.note()
+}
+
+pub fn limit() { 8 }
+
+pub fn ready() -> Bool { True }
+
+fn private_limit() { limit() }
+
+fn main() {
+  _ = private_limit()
+  ()
+}

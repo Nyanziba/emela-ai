@@ -10,10 +10,12 @@
 | [names](#names) | モデル | 字句解析と名前解決が型名を同じ条件で判定 |
 | [source](#source) | 抽出＋モデル | 添字式の文字列を一意に分割し、UTF-8の各区間から元の文字を復元する |
 | [continuation](#continuation) | 抽出＋モデル | 継続する改行の判定、括弧の優先順位、エラー集合の続きとコメントの扱い |
+| [continuation-cache](#continuation-cache) | 抽出＋モデル | 空行やコメントをまたいで次のトークンの位置を再利用しても、範囲内に収まり改行の判定を保つ |
 | [keywords](#keywords) | 抽出 | 予約語・文脈キーワード・将来予約される語の区別 |
 | [precedence](#precedence) | 抽出 | 二項演算子の結合順と比較の連鎖禁止 |
 | [pratt](#pratt) | 抽出＋モデル | すべての二項演算列の解析、比較の連鎖、構文木の一意性 |
 | [numerals](#numerals) | 抽出＋モデル | 10進・16進・2進の整数表記から値と5つの型の範囲判定まで |
+| [int-spelling](#int-spelling) | 抽出＋モデル | Int の値を例に書くとき、最小値だけを減算で表すと全範囲を正確に復元できる |
 | [literals](#literals) | 抽出 | 整数リテラルの5型の境界と符号反転の順序 |
 | [integer-constraints](#integer-constraints) | 抽出＋モデル | 型変数をまとめた後の整数リテラル制約と、型照合の失敗で元の制約に戻る条件 |
 | [integer-rollback](#integer-rollback) | 反例 | 型照合の取り消し後に整数制約だけが残り、後続のBoolとの照合に失敗する |
@@ -22,6 +24,8 @@
 | [rows](#rows) | モデル | エラー集合と必要な効果の健全性、ガード付きescape |
 | [supply-form](#supply-form) | 抽出＋モデル | ハンドラを開くときに丸括弧が必要となる条件 |
 | [match-guards](#match-guards) | 抽出＋モデル | ガード付きの分岐を除いた網羅性、先に覆われた分岐の警告、例の上限 |
+| [hidden-examples](#hidden-examples) | 抽出＋モデル | 外部の不透明型の欠けたコンストラクタを隠し、重複を除いても未網羅の判定を保つ |
+| [binding-const](#binding-const) | 抽出＋モデル | 束縛の定数を出現ごとに E3108 で示し、失敗し得るパターンでは全体に一度だけ出す |
 | [match-matrix](#match-matrix) | モデル | 任意個の列挙型の組に対するパターン行列の特殊化と網羅性 |
 | [match-lists](#match-lists) | 抽出＋モデル | リストの長さの全域を有限個の代表で判定できる条件 |
 | [match-literals](#match-literals) | 抽出＋モデル | リテラルとその他の値の分割は未記載の値があるときに完全 |
@@ -29,15 +33,22 @@
 | [finite-match](#finite-match) | 修正候補 | 全値を作らずに有限型の1列の網羅性と重複を正しく判定 |
 | [feature-flags](#feature-flags) | 抽出＋モデル | 実験機能を有効にする設定とフラグ、W2304・W2305の条件 |
 | [unsigned-stage](#unsigned-stage) | 版による差 | 仕様の実験機能表にあるunsigned-intが実装では既に常時有効 |
+| [markup-stage](#markup-stage) | 版による差 | 仕様の実験機能で実装のスイッチにないものは安定化済みの unsigned-int と未登録の markup |
+| [named-supply](#named-supply) | 抽出＋モデル | 組み込み効果と同名のハンドラを括弧と文脈で区別し、E4108 が出る場合を特定 |
 | [process-parens](#process-parens) | 版による差 | 言語版をパッケージ版とそろえた場合の警告とエラーのずれ |
 | [bool-lowering](#bool-lowering) | 抽出＋モデル | 短絡式の分岐変換が結果・状態・呼出順を保存 |
+| [escape-tail](#escape-tail) | 抽出＋モデル | escape の各枝で末尾自己呼出しを検出し、分岐後の値・ジャンプ・状態・履歴を保存 |
 | [tail](#tail) | 抽出＋モデル | 末尾自己呼出しをループに変えた後の値、失敗、状態、呼出順 |
 | [signed](#signed) | 抽出＋モデル | Int・Int64の四則演算・剰余・大小比較 |
 | [unsigned](#unsigned) | 抽出＋モデル | UInt8・UInt・UInt64の計算とマスク |
 | [backend-words](#backend-words) | 抽出＋モデル | 符号付き算術の演算選択とゼロ検査、最小値の除算、ターゲット間の一致 |
+| [structural-self](#structural-self) | 抽出＋モデル | NaN を含み得る同一オブジェクトを比較するとき、内部の NaN を見落とさない |
+| [shared-self](#shared-self) | 抽出＋モデル | 共有がある自己比較でも NaN を検出し、展開回数はオブジェクト総数の8倍以下 |
 | [rounding](#rounding) | モデル | JSで整数除算の丸めが商の整数部分を変えない条件 |
 | [pipeline](#pipeline) | 抽出＋モデル | 二項算術式の構文解析から定数畳み込みと各ターゲットの演算までの値・読出順・最初の失敗 |
 | [constant-folding](#constant-folding) | モデル | 定数畳み込みが観測を保ち、式を増やさず、2回目で変わらない |
+| [release-suspension](#release-suspension) | 抽出＋モデル | 解放処理の一時停止の印を拾う条件と、部分式を差し替えたときに判定が変わる条件 |
+| [release-roots](#release-roots) | 抽出＋モデル | 解放処理に由来するスケジューラ関数の選択と、初期化が止まる位置 |
 | [unwind](#unwind) | モデル | 初期化済みのハンドラだけを逆順に解放し、最初の欠陥を保つ |
 | [exit](#exit) | 抽出 | ExitCodeの全入力の範囲判定とホストへの受け渡し |
 | [main](#main) | モデル | mainの正常終了と未処理のエラー・欠陥を区別 |
@@ -45,6 +56,7 @@
 | [intervals](#intervals) | 抽出＋モデル | 区間の結合・共通部分と、最適化前後の整数式の値の範囲 |
 | [iterations](#iterations) | 抽出＋モデル | 符号付きカウンタの正確な反復回数と、終了時の値を含む区間 |
 | [array-fusion](#array-fusion) | 抽出＋モデル | Array.getの2分岐を条件式と直接読出しに変換しても結果が一致 |
+| [pipeline-cache](#pipeline-cache) | 抽出＋モデル | 融合の各段階で効果解析を再利用しても、再計算した場合と同じ変換列と検査結果になる条件 |
 | [eliminate](#eliminate) | 抽出＋モデル | 条件が成立するときだけ配列の範囲検査を省き、効果と失敗を保つ |
 | [index-expression](#index-expression) | 抽出＋モデル | 整数トークン列から配列参照の分岐までの一意性・評価順・失敗の保存 |
 | [text-expression](#text-expression) | 抽出＋モデル | 文字列から一意な構文木、最適化とArray.getの分岐結果まで |
@@ -60,6 +72,7 @@
 | [search-targets](#search-targets) | 抽出＋モデル | 未整列でも全ターゲットで同じ探索結果になり、比較回数は対数で抑えられる |
 | [missed-match](#missed-match) | 反例 | 末尾だけにある検索値を見落とす場合 |
 | [binary-alternative](#binary-alternative) | 修正候補 | 桁あふれを避けた二分探索で最初の一致を返す |
+| [ordered-predicates](#ordered-predicates) | 抽出＋モデル | Map と Set の any・all は中順の最初の決定または失敗で止まる |
 | [lists](#lists) | モデル | Listの畳み込み、順序、分割、添字、長さ |
 | [stable-sort](#stable-sort) | 抽出＋モデル | Listの安定ソートの停止、整列、要素と同順位の順序の保存 |
 | [option](#option) | 抽出 | Optionの6関数と合成則、失敗時の値 |
@@ -70,9 +83,10 @@
 | [semaphore](#semaphore) | モデル | 許可数の保存、先着順、追い越し禁止 |
 | [targets](#targets) | 抽出＋モデル | ターゲット名と外部言語名の対応、CLIフラグの優先順位 |
 | [format](#format) | モデル | 整形後の検査と、CLI・エディタ・プレイグラウンドの結果 |
+| [public-signature](#public-signature) | 抽出＋モデル | 公開関数で W3003 が生じる条件と補う注釈、補完後に再適用しても変わらないこと |
 | [diagnostic-codes](#diagnostic-codes) | 抽出＋モデル | 診断番号の範囲と重複、廃止番号、公式一覧と2つの公開コード表の差分 |
 | [manifest-overlap](#manifest-overlap) | 抽出＋モデル | 通常依存とテスト依存に共通のPomeがあるときだけ重複として拒否する |
-| [manifest-code](#manifest-code) | 反例 | Pomeの依存先を二重に書くと拒否されるが診断にE2308が付かない |
+| [manifest-code](#manifest-code) | 抽出＋モデル | 通常依存とテスト依存の重複をE2308で拒否し、共通のキーがある場合に限って旧版と結果が変わる |
 | [diagnostic-transition](#diagnostic-transition) | 版による差 | ガードのifと引数のないProcessの診断は異なる改訂段階に対応する |
 | [diagnostic-location](#diagnostic-location) | 抽出＋モデル | UTF-8の同じ位置をコマンドの診断とエディタの範囲に変換 |
 | [editor-position](#editor-position) | 抽出＋モデル | UTF-16列から元のバイト位置への往復と桁あふれの条件 |
@@ -87,14 +101,14 @@
 
 ### 仕様
 
-- [`[lex.name]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L17)　2.3 Lexical classes of names
-- [`[module.name]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/04-modules.md#L5)　4.1 Module names
+- [`[lex.name]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L18)　2.3 Lexical classes of names
+- [`[module.name]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/04-modules.md#L5)　4.1 Module names
 
 ### 実装
 
-- [`crates/emela-syntax/src/lexer/name.rs:10`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer/name.rs#L10)
-- [`crates/emela-resolve/src/naming.rs:67`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-resolve/src/naming.rs#L67)
-- [`crates/emela-resolve/src/naming.rs:35`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-resolve/src/naming.rs#L35)
+- [`crates/emela-syntax/src/lexer/name.rs:10`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer/name.rs#L10)
+- [`crates/emela-resolve/src/naming.rs:67`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-resolve/src/naming.rs#L67)
+- [`crates/emela-resolve/src/naming.rs:35`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-resolve/src/naming.rs#L35)
 
 ### 定理
 
@@ -118,20 +132,20 @@
 
 ### 仕様
 
-- [`[lex.source]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L5)　2.1 Source files
-- [`[lex.comment]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L11)　2.2 Comments
-- [`[lex.continuation]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L83)　2.5 Line continuation rules
-- [`[grammar.lex]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/grammar.md#L11)　17.2 Lexical grammar
-- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[lex.source]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L5)　2.1 Source files
+- [`[lex.comment]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L12)　2.2 Comments
+- [`[lex.continuation]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L84)　2.5 Line continuation rules
+- [`[grammar.lex]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/grammar.md#L11)　17.2 Lexical grammar
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
 
 ### 実装
 
-- [`crates/emela-syntax/src/lexer.rs:31`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer.rs#L31)
-- [`crates/emela-syntax/src/lexer.rs:301`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer.rs#L301)
-- [`crates/emela-syntax/src/lexer.rs:403`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer.rs#L403)
-- [`crates/emela-syntax/src/lexer.rs:406`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer.rs#L406)
-- [`crates/emela-syntax/src/lexer.rs:259`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer.rs#L259)
-- [`crates/emela-syntax/src/lexer/continuation.rs:7`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer/continuation.rs#L7)
+- [`crates/emela-syntax/src/lexer.rs:31`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer.rs#L31)
+- [`crates/emela-syntax/src/lexer.rs:304`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer.rs#L304)
+- [`crates/emela-syntax/src/lexer.rs:406`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer.rs#L406)
+- [`crates/emela-syntax/src/lexer.rs:409`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer.rs#L409)
+- [`crates/emela-syntax/src/lexer.rs:259`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer.rs#L259)
+- [`crates/emela-syntax/src/lexer/continuation.rs:7`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer/continuation.rs#L7)
 
 ### 定理
 
@@ -166,21 +180,21 @@
 
 ### 仕様
 
-- [`[lex.continuation]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L83)　2.5 Line continuation rules
-- [`[grammar.type]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/grammar.md#L125)　17.4 Types
-- [`[grammar.notation]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/grammar.md#L5)　17.1 Notation
-- [`[lex.comment]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L11)　2.2 Comments
+- [`[lex.continuation]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L84)　2.5 Line continuation rules
+- [`[grammar.type]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/grammar.md#L125)　17.4 Types
+- [`[grammar.notation]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/grammar.md#L5)　17.1 Notation
+- [`[lex.comment]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L12)　2.2 Comments
 
 ### 実装
 
-- [`crates/emela-syntax/src/lexer/continuation.rs:7`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer/continuation.rs#L7)
-- [`crates/emela-syntax/src/lexer/continuation.rs:63`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer/continuation.rs#L63)
-- [`crates/emela-syntax/src/lexer/continuation.rs:136`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer/continuation.rs#L136)
-- [`crates/emela-syntax/src/lexer/continuation.rs:113`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer/continuation.rs#L113)
-- [`crates/emela-syntax/src/lexer/continuation.rs:86`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer/continuation.rs#L86)
-- [`crates/emela-syntax/src/lexer/continuation.rs:98`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer/continuation.rs#L98)
-- [`crates/emela-syntax/src/syntax_kind.rs:470`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/syntax_kind.rs#L470)
-- [`crates/emela-syntax/src/lexer.rs:65`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer.rs#L65)
+- [`crates/emela-syntax/src/lexer/continuation.rs:7`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer/continuation.rs#L7)
+- [`crates/emela-syntax/src/lexer/continuation.rs:71`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer/continuation.rs#L71)
+- [`crates/emela-syntax/src/lexer/continuation.rs:128`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer/continuation.rs#L128)
+- [`crates/emela-syntax/src/lexer/continuation.rs:118`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer/continuation.rs#L118)
+- [`crates/emela-syntax/src/lexer/continuation.rs:99`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer/continuation.rs#L99)
+- [`crates/emela-syntax/src/lexer/continuation.rs:109`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer/continuation.rs#L109)
+- [`crates/emela-syntax/src/syntax_kind.rs:473`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/syntax_kind.rs#L473)
+- [`crates/emela-syntax/src/lexer.rs:65`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer.rs#L65)
 
 ### 定理
 
@@ -206,7 +220,45 @@
 ### 実装との照合
 
 - 空白、改行、コメント、名前、演算子、Unicode文字の11文字から長さ0〜4の全列と添字式125件。emela_syntax::lexの拒否、トークン種類とバイト長を照合。 [`tools/source_checks.py`](../tools/source_checks.py#L22) · [`tests/SourceOracle.lean`](../tests/SourceOracle.lean#L4) · [`tests/source.rs`](../tests/source.rs#L7)
-- emela-syntaxのlex_withで6,064例の改行とトークン連結結果を比較。ensure有効・無効、全二項演算子、補間、コメント、空行、LF・CRLF、エラー集合を含む。 [`tests/LayoutOracle.lean`](../tests/LayoutOracle.lean#L46) · [`tests/layout.rs`](../tests/layout.rs#L5) · [`tools/targets.py`](../tools/targets.py#L176)
+- emela-syntax の lex_with と Lean の参照規則・位置再利用・再走査で7,580例の改行を照合。トークン連結、ensure 有効・無効、全二項演算子、補間、コメント、空行、LF・CRLF、エラー集合、末尾を含む。 [`tests/LayoutOracle.lean`](../tests/LayoutOracle.lean#L50) · [`tests/layout.rs`](../tests/layout.rs#L5) · [`tools/targets.py`](../tools/targets.py#L181)
+
+## continuation-cache
+
+**空行やコメントをまたいで次のトークンの位置を再利用しても、範囲内に収まり改行の判定を保つ**　抽出＋モデル
+
+任意の有限トークン列。末尾は空のスライス。位置を更新する take_while が読み飛ばすトークンの総数は列の長さ以下。位置の計算は自然数でモデル化。括弧の先読みを含む総実行時間や Rust 全体のメモリ安全性は対象外。
+
+### 仕様
+
+- [`[lex.continuation]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L84)　2.5 Line continuation rules
+- [`[lex.comment]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L12)　2.2 Comments
+- [`[lex.source]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L5)　2.1 Source files
+
+### 実装
+
+- [`crates/emela-syntax/src/lexer/continuation.rs:7`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer/continuation.rs#L7)
+- [`crates/emela-syntax/src/lexer/continuation.rs:86`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer/continuation.rs#L86)
+- [`crates/emela-syntax/src/lexer/continuation.rs:91`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer/continuation.rs#L91)
+- [`crates/emela-syntax/src/lexer/continuation.rs:35`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer/continuation.rs#L35)
+
+### 定理
+
+- [`Emela.LayoutCache.refresh`](../Emela/LayoutCache.lean#L9)
+- [`Emela.LayoutCache.hold`](../Emela/LayoutCache.lean#L14)
+- [`Emela.LayoutCache.skip_one`](../Emela/LayoutCache.lean#L30)
+- [`Emela.LayoutCache.keep`](../Emela/LayoutCache.lean#L34)
+- [`Emela.LayoutCache.reuse`](../Emela/LayoutCache.lean#L40)
+- [`Emela.LayoutCache.bounds`](../Emela/LayoutCache.lean#L51)
+- [`Emela.LayoutCache.suffix`](../Emela/LayoutCache.lean#L61)
+- [`Emela.LayoutCache.after_skip`](../Emela/LayoutCache.lean#L78)
+- [`Emela.LayoutCache.agrees`](../Emela/LayoutCache.lean#L100)
+- [`Emela.LayoutCache.newlines`](../Emela/LayoutCache.lean#L115)
+- [`Emela.LayoutCache.remaining`](../Emela/LayoutCache.lean#L131)
+- [`Emela.LayoutCache.skipped_bound`](../Emela/LayoutCache.lean#L158)
+
+### 実装との照合
+
+- emela-syntax の lex_with と Lean の参照規則・位置再利用・再走査で7,580例の改行を照合。トークン連結、ensure 有効・無効、全二項演算子、補間、コメント、空行、LF・CRLF、エラー集合、末尾を含む。 [`tests/LayoutOracle.lean`](../tests/LayoutOracle.lean#L50) · [`tests/layout.rs`](../tests/layout.rs#L5) · [`tools/targets.py`](../tools/targets.py#L181)
 
 ## keywords
 
@@ -216,14 +268,14 @@
 
 ### 仕様
 
-- [`[kw.reserved]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/03-keywords.md#L5)　3.1 Reserved words
-- [`[kw.contextual]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/03-keywords.md#L19)　3.2 Contextual keywords
-- [`[kw.future]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/03-keywords.md#L33)　3.3 Reserved for the future
+- [`[kw.reserved]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/03-keywords.md#L5)　3.1 Reserved words
+- [`[kw.contextual]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/03-keywords.md#L19)　3.2 Contextual keywords
+- [`[kw.future]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/03-keywords.md#L33)　3.3 Reserved for the future
 
 ### 実装
 
-- [`crates/emela-syntax/src/lexer/name.rs:35`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer/name.rs#L35)
-- [`crates/emela-syntax/src/validation.rs:39`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/validation.rs#L39)
+- [`crates/emela-syntax/src/lexer/name.rs:35`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer/name.rs#L35)
+- [`crates/emela-syntax/src/validation.rs:43`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/validation.rs#L43)
 
 ### 定理
 
@@ -233,7 +285,7 @@
 
 ### 実装との照合
 
-- 診断番号とコマンドの成否を固定コンパイラで確認。E4108は現行の挙動を検出する例。 [`tools/targets.py`](../tools/targets.py#L397)
+- 診断番号とコマンドの成否を固定コンパイラで確認。E4108は現行の挙動を検出する例。 [`tools/targets.py`](../tools/targets.py#L402)
 
 ## precedence
 
@@ -243,12 +295,12 @@
 
 ### 仕様
 
-- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
 
 ### 実装
 
-- [`crates/emela-syntax/src/parser/grammar/expressions.rs:512`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/parser/grammar/expressions.rs#L512)
-- [`crates/emela-syntax/src/parser/grammar/expressions.rs:525`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/parser/grammar/expressions.rs#L525)
+- [`crates/emela-syntax/src/parser/grammar/expressions.rs:512`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/parser/grammar/expressions.rs#L512)
+- [`crates/emela-syntax/src/parser/grammar/expressions.rs:525`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/parser/grammar/expressions.rs#L525)
 
 ### 定理
 
@@ -260,8 +312,8 @@
 
 ### 実装との照合
 
-- Rustのemela-syntaxで14演算子の1〜4個の列を全列挙。41,370件の木と比較連鎖の有無を照合。 [`tests/parse.rs`](../tests/parse.rs#L20) · [`tests/PrattOracle.lean`](../tests/PrattOracle.lean#L8) · [`tools/targets.py`](../tools/targets.py#L188)
-- 診断番号とコマンドの成否を固定コンパイラで確認。E4108は現行の挙動を検出する例。 [`tools/targets.py`](../tools/targets.py#L397)
+- Rustのemela-syntaxで14演算子の1〜4個の列を全列挙。41,370件の木と比較連鎖の有無を照合。 [`tests/parse.rs`](../tests/parse.rs#L20) · [`tests/PrattOracle.lean`](../tests/PrattOracle.lean#L8) · [`tools/targets.py`](../tools/targets.py#L193)
+- 診断番号とコマンドの成否を固定コンパイラで確認。E4108は現行の挙動を検出する例。 [`tools/targets.py`](../tools/targets.py#L402)
 
 ## pratt
 
@@ -271,14 +323,14 @@
 
 ### 仕様
 
-- [`[grammar.expr]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/grammar.md#L150)　17.5 Expressions
-- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[grammar.expr]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/grammar.md#L150)　17.5 Expressions
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
 
 ### 実装
 
-- [`crates/emela-syntax/src/parser/grammar/expressions.rs:525`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/parser/grammar/expressions.rs#L525)
-- [`crates/emela-syntax/src/parser/grammar/expressions.rs:512`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/parser/grammar/expressions.rs#L512)
-- [`crates/emela-syntax/src/lib.rs:102`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lib.rs#L102)
+- [`crates/emela-syntax/src/parser/grammar/expressions.rs:525`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/parser/grammar/expressions.rs#L525)
+- [`crates/emela-syntax/src/parser/grammar/expressions.rs:512`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/parser/grammar/expressions.rs#L512)
+- [`crates/emela-syntax/src/lib.rs:102`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lib.rs#L102)
 
 ### 定理
 
@@ -303,8 +355,8 @@
 
 ### 実装との照合
 
-- Rustのemela-syntaxで14演算子の1〜4個の列を全列挙。41,370件の木と比較連鎖の有無を照合。 [`tests/parse.rs`](../tests/parse.rs#L20) · [`tests/PrattOracle.lean`](../tests/PrattOracle.lean#L8) · [`tools/targets.py`](../tools/targets.py#L188)
-- IntとInt64で3演算子の組合せ250件。3ターゲットで値と2つの読出しの順番を比較。 [`tools/targets.py`](../tools/targets.py#L266) · [`tests/PipelineOracle.lean`](../tests/PipelineOracle.lean#L11)
+- Rustのemela-syntaxで14演算子の1〜4個の列を全列挙。41,370件の木と比較連鎖の有無を照合。 [`tests/parse.rs`](../tests/parse.rs#L20) · [`tests/PrattOracle.lean`](../tests/PrattOracle.lean#L8) · [`tools/targets.py`](../tools/targets.py#L193)
+- IntとInt64で3演算子の組合せ250件。3ターゲットで値と2つの読出しの順番を比較。 [`tools/targets.py`](../tools/targets.py#L271) · [`tests/PipelineOracle.lean`](../tests/PipelineOracle.lean#L11)
 
 ## numerals
 
@@ -314,19 +366,19 @@
 
 ### 仕様
 
-- [`[grammar.lex]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/grammar.md#L11)　17.2 Lexical grammar
-- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L38)　2.4 Literals
-- [`[grammar.pattern]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/grammar.md#L222)　17.6 Patterns
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[grammar.lex]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/grammar.md#L11)　17.2 Lexical grammar
+- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L39)　2.4 Literals
+- [`[grammar.pattern]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/grammar.md#L224)　17.6 Patterns
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
 
 ### 実装
 
-- [`crates/emela-syntax/src/lexer.rs:301`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer.rs#L301)
-- [`crates/emela-syntax/src/lexer.rs:411`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer.rs#L411)
-- [`crates/emela-resolve/src/hir.rs:309`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-resolve/src/hir.rs#L309)
-- [`crates/emela-resolve/src/resolve/lower/exprs.rs:114`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-resolve/src/resolve/lower/exprs.rs#L114)
-- [`crates/emela-resolve/src/resolve/lower/exprs.rs:1669`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-resolve/src/resolve/lower/exprs.rs#L1669)
-- [`crates/emela-types/src/body.rs:2011`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/body.rs#L2011)
+- [`crates/emela-syntax/src/lexer.rs:304`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer.rs#L304)
+- [`crates/emela-syntax/src/lexer.rs:414`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer.rs#L414)
+- [`crates/emela-resolve/src/hir.rs:310`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-resolve/src/hir.rs#L310)
+- [`crates/emela-resolve/src/resolve/lower/exprs.rs:114`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-resolve/src/resolve/lower/exprs.rs#L114)
+- [`crates/emela-resolve/src/resolve/lower/exprs.rs:1709`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-resolve/src/resolve/lower/exprs.rs#L1709)
+- [`crates/emela-types/src/body.rs:2001`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/body.rs#L2001)
 
 ### 定理
 
@@ -345,8 +397,38 @@
 
 ### 実装との照合
 
-- 候補の字句分類、HIRの値、5型の範囲判定を両符号で照合。12文字から長さ1〜4の全列と各基数の境界値。整数型のタグを縮小し、int_literal_fitsは原文を使う。 [`tools/targets.py`](../tools/targets.py#L151) · [`tests/numerals.rs`](../tests/numerals.rs#L19) · [`tests/NumeralOracle.lean`](../tests/NumeralOracle.lean#L11)
-- 2進・10進・16進混在の添字に対する32例を3ターゲットで実行。2演算子の25通り、配列・添字・各分岐の失敗と零除算。評価順と終了値、両出力を照合。boundsの有効化はLean側だけ。 [`tools/targets.py`](../tools/targets.py#L486) · [`tests/index.emel`](../tests/index.emel#L5) · [`tests/IndexOracle.lean`](../tests/IndexOracle.lean#L13)
+- 候補の字句分類、HIRの値、5型の範囲判定を両符号で照合。12文字から長さ1〜4の全列と各基数の境界値。整数型のタグを縮小し、int_literal_fitsは原文を使う。 [`tools/targets.py`](../tools/targets.py#L156) · [`tests/numerals.rs`](../tests/numerals.rs#L19) · [`tests/NumeralOracle.lean`](../tests/NumeralOracle.lean#L11)
+- 2進・10進・16進混在の添字に対する32例を3ターゲットで実行。2演算子の25通り、配列・添字・各分岐の失敗と零除算。評価順と終了値、両出力を照合。boundsの有効化はLean側だけ。 [`tools/targets.py`](../tools/targets.py#L491) · [`tests/index.emel`](../tests/index.emel#L5) · [`tests/IndexOracle.lean`](../tests/IndexOracle.lean#L13)
+
+## int-spelling
+
+**Int の値を例に書くとき、最小値だけを減算で表すと全範囲を正確に復元できる**　抽出＋モデル
+
+十進の数字を復号した後の値について、負号の前に絶対値を検査。最小値に限り -2147483647 から 1 を引く。文字列生成や構文解析全体は対象外。
+
+### 仕様
+
+- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L39)　2.4 Literals
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
+
+### 実装
+
+- [`crates/emela-types/src/body.rs:2001`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/body.rs#L2001)
+- [`crates/emela-core/src/opt/reduce/fold.rs:152`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/fold.rs#L152)
+
+### 定理
+
+- [`Emela.IntSpelling.direct_iff`](../Emela/IntSpelling.lean#L12)
+- [`Emela.IntSpelling.exception_iff`](../Emela/IntSpelling.lean#L17)
+- [`Emela.IntSpelling.minimum`](../Emela/IntSpelling.lean#L31)
+- [`Emela.IntSpelling.exact_range`](../Emela/IntSpelling.lean#L36)
+
+### 実装との照合
+
+- 診断番号とコマンドの成否を固定コンパイラで確認。E4108は現行の挙動を検出する例。 [`tools/targets.py`](../tools/targets.py#L402)
+- 3ターゲットで整数5型の309組を計算。0で割る組は行内で印に置き換え、Intの除算と剰余の欠陥は別プロセスで実行。 [`tools/targets.py`](../tools/targets.py#L242) · [`tools/targets.py`](../tools/targets.py#L26) · [`tests/Oracle.lean`](../tests/Oracle.lean#L26) · [`tests/main.emel`](../tests/main.emel#L83)
 
 ## literals
 
@@ -356,12 +438,12 @@
 
 ### 仕様
 
-- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L38)　2.4 Literals
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L39)　2.4 Literals
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
 
 ### 実装
 
-- [`crates/emela-types/src/body.rs:2011`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/body.rs#L2011)
+- [`crates/emela-types/src/body.rs:2001`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/body.rs#L2001)
 
 ### 定理
 
@@ -372,8 +454,8 @@
 
 ### 実装との照合
 
-- 候補の字句分類、HIRの値、5型の範囲判定を両符号で照合。12文字から長さ1〜4の全列と各基数の境界値。整数型のタグを縮小し、int_literal_fitsは原文を使う。 [`tools/targets.py`](../tools/targets.py#L151) · [`tests/numerals.rs`](../tests/numerals.rs#L19) · [`tests/NumeralOracle.lean`](../tests/NumeralOracle.lean#L11)
-- 診断番号とコマンドの成否を固定コンパイラで確認。E4108は現行の挙動を検出する例。 [`tools/targets.py`](../tools/targets.py#L397)
+- 候補の字句分類、HIRの値、5型の範囲判定を両符号で照合。12文字から長さ1〜4の全列と各基数の境界値。整数型のタグを縮小し、int_literal_fitsは原文を使う。 [`tools/targets.py`](../tools/targets.py#L156) · [`tests/numerals.rs`](../tests/numerals.rs#L19) · [`tests/NumeralOracle.lean`](../tests/NumeralOracle.lean#L11)
+- 診断番号とコマンドの成否を固定コンパイラで確認。E4108は現行の挙動を検出する例。 [`tools/targets.py`](../tools/targets.py#L402)
 
 ## integer-constraints
 
@@ -383,17 +465,17 @@
 
 ### 仕様
 
-- [`[type.inference]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/09-types.md#L59)　9.3 Annotations and inference in declarations
-- [`[type.rules]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/09-types.md#L89)　9.4 Typing rules
-- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L38)　2.4 Literals
-- [`[data.basic]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/05-data.md#L15)　5.2 Basic types
+- [`[type.inference]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/09-types.md#L59)　9.3 Annotations and inference in declarations
+- [`[type.rules]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/09-types.md#L89)　9.4 Typing rules
+- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L39)　2.4 Literals
+- [`[data.basic]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/05-data.md#L15)　5.2 Basic types
 
 ### 実装
 
-- [`crates/emela-types/src/infer.rs:418`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/infer.rs#L418)
-- [`crates/emela-types/src/infer.rs:425`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/infer.rs#L425)
-- [`crates/emela-types/src/infer.rs:797`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/infer.rs#L797)
-- [`crates/emela-types/src/ty.rs:105`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/ty.rs#L105)
+- [`crates/emela-types/src/infer.rs:435`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/infer.rs#L435)
+- [`crates/emela-types/src/infer.rs:442`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/infer.rs#L442)
+- [`crates/emela-types/src/infer.rs:897`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/infer.rs#L897)
+- [`crates/emela-types/src/ty.rs:105`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/ty.rs#L105)
 
 ### 定理
 
@@ -417,22 +499,22 @@
 
 ### 仕様
 
-- [`[type.inference]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/09-types.md#L59)　9.3 Annotations and inference in declarations
-- [`[type.rules]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/09-types.md#L89)　9.4 Typing rules
-- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L38)　2.4 Literals
-- [`[fn.if]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L78)　6.4 if
-- [`[data.tuple]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/05-data.md#L85)　5.5 Tuples
-- [`[diag.list]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/diagnostics.md#L53)　List
+- [`[type.inference]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/09-types.md#L59)　9.3 Annotations and inference in declarations
+- [`[type.rules]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/09-types.md#L89)　9.4 Typing rules
+- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L39)　2.4 Literals
+- [`[fn.if]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L78)　6.4 if
+- [`[data.tuple]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/05-data.md#L85)　5.5 Tuples
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
 
 ### 実装
 
-- [`crates/emela-types/src/infer.rs:628`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/infer.rs#L628)
-- [`crates/emela-types/src/infer.rs:816`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/infer.rs#L816)
-- [`crates/emela-types/src/infer.rs:984`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/infer.rs#L984)
-- [`crates/emela-types/src/infer.rs:749`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/infer.rs#L749)
-- [`crates/emela-types/src/ty.rs:128`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/ty.rs#L128)
-- [`crates/emela-types/src/body.rs:1484`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/body.rs#L1484)
-- [`crates/emela-types/src/body.rs:1865`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/body.rs#L1865)
+- [`crates/emela-types/src/infer.rs:706`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/infer.rs#L706)
+- [`crates/emela-types/src/infer.rs:916`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/infer.rs#L916)
+- [`crates/emela-types/src/infer.rs:1084`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/infer.rs#L1084)
+- [`crates/emela-types/src/infer.rs:829`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/infer.rs#L829)
+- [`crates/emela-types/src/ty.rs:128`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/ty.rs#L128)
+- [`crates/emela-types/src/body.rs:1461`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/body.rs#L1461)
+- [`crates/emela-types/src/body.rs:1857`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/body.rs#L1857)
 
 ### 定理
 
@@ -453,17 +535,17 @@
 
 ### 仕様
 
-- [`[type.inference]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/09-types.md#L59)　9.3 Annotations and inference in declarations
-- [`[type.rules]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/09-types.md#L89)　9.4 Typing rules
-- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L38)　2.4 Literals
-- [`[data.basic]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/05-data.md#L15)　5.2 Basic types
+- [`[type.inference]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/09-types.md#L59)　9.3 Annotations and inference in declarations
+- [`[type.rules]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/09-types.md#L89)　9.4 Typing rules
+- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L39)　2.4 Literals
+- [`[data.basic]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/05-data.md#L15)　5.2 Basic types
 
 ### 実装
 
-- [`crates/emela-types/src/infer.rs:425`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/infer.rs#L425)
-- [`crates/emela-types/src/infer.rs:816`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/infer.rs#L816)
-- [`crates/emela-types/src/infer.rs:540`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/infer.rs#L540)
-- [`crates/emela-types/src/infer.rs:586`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/infer.rs#L586)
+- [`crates/emela-types/src/infer.rs:442`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/infer.rs#L442)
+- [`crates/emela-types/src/infer.rs:916`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/infer.rs#L916)
+- [`crates/emela-types/src/infer.rs:618`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/infer.rs#L618)
+- [`crates/emela-types/src/infer.rs:664`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/infer.rs#L664)
 
 ### 定理
 
@@ -483,17 +565,17 @@
 
 ### 仕様
 
-- [`[type.inference]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/09-types.md#L59)　9.3 Annotations and inference in declarations
-- [`[type.rules]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/09-types.md#L89)　9.4 Typing rules
-- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L38)　2.4 Literals
-- [`[data.tuple]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/05-data.md#L85)　5.5 Tuples
+- [`[type.inference]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/09-types.md#L59)　9.3 Annotations and inference in declarations
+- [`[type.rules]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/09-types.md#L89)　9.4 Typing rules
+- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L39)　2.4 Literals
+- [`[data.tuple]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/05-data.md#L85)　5.5 Tuples
 
 ### 実装
 
-- [`crates/emela-types/src/infer.rs:797`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/infer.rs#L797)
-- [`crates/emela-types/src/infer.rs:984`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/infer.rs#L984)
-- [`crates/emela-types/src/infer.rs:434`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/infer.rs#L434)
-- [`crates/emela-types/src/ty.rs:128`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/ty.rs#L128)
+- [`crates/emela-types/src/infer.rs:897`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/infer.rs#L897)
+- [`crates/emela-types/src/infer.rs:1084`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/infer.rs#L1084)
+- [`crates/emela-types/src/infer.rs:454`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/infer.rs#L454)
+- [`crates/emela-types/src/ty.rs:128`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/ty.rs#L128)
 
 ### 定理
 
@@ -520,18 +602,18 @@ Bool式、タグ単位のハンドラ、ガード、名前による供給を扱�
 
 ### 仕様
 
-- [`[type.rules]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/09-types.md#L89)　9.4 Typing rules
-- [`[error.escape]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/07-errors.md#L43)　7.3 escape
-- [`[error.fail]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/07-errors.md#L20)　7.2 fail
-- [`[error.defect]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/07-errors.md#L148)　7.5 defect
-- [`[effect.with]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/08-effects.md#L109)　8.3 with
+- [`[type.rules]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/09-types.md#L89)　9.4 Typing rules
+- [`[error.escape]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/07-errors.md#L43)　7.3 escape
+- [`[error.fail]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/07-errors.md#L20)　7.2 fail
+- [`[error.defect]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/07-errors.md#L148)　7.5 defect
+- [`[effect.with]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/08-effects.md#L109)　8.3 with
 
 ### 実装
 
-- [`crates/emela-types/src/body/errors.rs:276`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/body/errors.rs#L276)
-- [`crates/emela-types/src/body/errors.rs:1692`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/body/errors.rs#L1692)
-- [`crates/emela-types/src/body/effects.rs:319`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/body/effects.rs#L319)
-- [`crates/emela-lir/src/from_core/pat.rs:106`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lir/src/from_core/pat.rs#L106)
+- [`crates/emela-types/src/body/errors.rs:278`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/body/errors.rs#L278)
+- [`crates/emela-types/src/body/errors.rs:1833`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/body/errors.rs#L1833)
+- [`crates/emela-types/src/body/effects.rs:319`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/body/effects.rs#L319)
+- [`crates/emela-lir/src/from_core/pat.rs:106`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lir/src/from_core/pat.rs#L106)
 
 ### 定理
 
@@ -544,7 +626,7 @@ Bool式、タグ単位のハンドラ、ガード、名前による供給を扱�
 
 ### 実装との照合
 
-- 2重のハンドラを開き内側で失敗。3ターゲットで逆順の解放とガードを通過した後の捕捉を確認。 [`tests/library.emel`](../tests/library.emel#L26) · [`tools/targets.py`](../tools/targets.py#L522)
+- 2重のハンドラを開き内側で失敗。3ターゲットで逆順の解放とガードを通過した後の捕捉を確認。 [`tests/library.emel`](../tests/library.emel#L26) · [`tools/targets.py`](../tools/targets.py#L601)
 
 ## supply-form
 
@@ -554,14 +636,14 @@ Bool式、タグ単位のハンドラ、ガード、名前による供給を扱�
 
 ### 仕様
 
-- [`[effect.with]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/08-effects.md#L109)　8.3 with
-- [`[effect.layer]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/08-effects.md#L259)　8.5 layer
-- [`[effect.handler]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/08-effects.md#L171)　8.4 handler
+- [`[effect.with]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/08-effects.md#L109)　8.3 with
+- [`[effect.layer]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/08-effects.md#L277)　8.5 layer
+- [`[effect.handler]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/08-effects.md#L189)　8.4 handler
 
 ### 実装
 
-- [`crates/emela-types/src/decl/layer.rs:345`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/decl/layer.rs#L345)
-- [`crates/emela-types/src/body/with.rs:490`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/body/with.rs#L490)
+- [`crates/emela-types/src/decl/layer.rs:349`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/decl/layer.rs#L349)
+- [`crates/emela-types/src/body/with.rs:527`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/body/with.rs#L527)
 
 ### 定理
 
@@ -571,7 +653,7 @@ Bool式、タグ単位のハンドラ、ガード、名前による供給を扱�
 
 ### 実装との照合
 
-- 2重のハンドラを開き内側で失敗。3ターゲットで逆順の解放とガードを通過した後の捕捉を確認。 [`tests/library.emel`](../tests/library.emel#L26) · [`tools/targets.py`](../tools/targets.py#L522)
+- 2重のハンドラを開き内側で失敗。3ターゲットで逆順の解放とガードを通過した後の捕捉を確認。 [`tests/library.emel`](../tests/library.emel#L26) · [`tools/targets.py`](../tools/targets.py#L601)
 
 ## match-guards
 
@@ -581,15 +663,15 @@ Bool式、タグ単位のハンドラ、ガード、名前による供給を扱�
 
 ### 仕様
 
-- [`[fn.match]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L100)　6.5 match and patterns
-- [`[diag.list]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/diagnostics.md#L53)　List
+- [`[fn.match]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L100)　6.5 match and patterns
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
 
 ### 実装
 
-- [`crates/emela-types/src/exhaustiveness.rs:213`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L213)
-- [`crates/emela-types/src/exhaustiveness.rs:223`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L223)
-- [`crates/emela-types/src/exhaustiveness.rs:149`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L149)
-- [`crates/emela-types/src/exhaustiveness.rs:332`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L332)
+- [`crates/emela-types/src/exhaustiveness.rs:216`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L216)
+- [`crates/emela-types/src/exhaustiveness.rs:226`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L226)
+- [`crates/emela-types/src/exhaustiveness.rs:152`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L152)
+- [`crates/emela-types/src/exhaustiveness.rs:338`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L338)
 
 ### 定理
 
@@ -606,7 +688,74 @@ Bool式、タグ単位のハンドラ、ガード、名前による供給を扱�
 
 ### 実装との照合
 
-- emela-typesの公開check_matchでタプル、リスト、整数の9,717列の網羅性と各分岐への重複警告を照合。例の上限も確認。 [`tests/matches.rs`](../tests/matches.rs#L61) · [`tests/MatchOracle.lean`](../tests/MatchOracle.lean#L36) · [`tools/targets.py`](../tools/targets.py#L89)
+- emela-typesの公開check_matchで9,717列の網羅性と重複警告を照合。例の上限と非公開の4候補が1つの _ になることも確認。 [`tests/matches.rs`](../tests/matches.rs#L63) · [`tests/MatchOracle.lean`](../tests/MatchOracle.lean#L36) · [`tools/targets.py`](../tools/targets.py#L89)
+
+## hidden-examples
+
+**外部の不透明型の欠けたコンストラクタを隠し、重複を除いても未網羅の判定を保つ**　抽出＋モデル
+
+1列の引数なしのタグを表示する段階をモデル化。上限適用後の例を順に処理する。網羅性探索自体や入れ子の表示は対象外。
+
+### 仕様
+
+- [`[fn.match]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L100)　6.5 match and patterns
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
+
+### 実装
+
+- [`crates/emela-types/src/exhaustiveness.rs:457`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L457)
+- [`crates/emela-types/src/exhaustiveness.rs:234`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L234)
+- [`crates/emela-types/src/exhaustiveness/coverage.rs:117`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness/coverage.rs#L117)
+
+### 定理
+
+- [`Emela.HiddenExamples.membership`](../Emela/HiddenExamples.lean#L11)
+- [`Emela.HiddenExamples.dedup`](../Emela/HiddenExamples.lean#L22)
+- [`Emela.HiddenExamples.no_repeats`](../Emela/HiddenExamples.lean#L35)
+- [`Emela.HiddenExamples.visible_iff`](../Emela/HiddenExamples.lean#L38)
+- [`Emela.HiddenExamples.wildcard_iff`](../Emela/HiddenExamples.lean#L48)
+- [`Emela.HiddenExamples.preserves_empty`](../Emela/HiddenExamples.lean#L59)
+- [`Emela.HiddenExamples.bounded`](../Emela/HiddenExamples.lean#L68)
+
+### 実装との照合
+
+- emela-typesの公開check_matchで9,717列の網羅性と重複警告を照合。例の上限と非公開の4候補が1つの _ になることも確認。 [`tests/matches.rs`](../tests/matches.rs#L63) · [`tests/MatchOracle.lean`](../tests/MatchOracle.lean#L36) · [`tools/targets.py`](../tools/targets.py#L89)
+
+## binding-const
+
+**束縛の定数を出現ごとに E3108 で示し、失敗し得るパターンでは全体に一度だけ出す**　抽出＋モデル
+
+型エラーの有無、網羅性の結果、名前解決済みの定数の出現位置列を入力とする。以前との違いは型と網羅性が通った定数を含む束縛に限る。位置列の収集や型判定自体は対象外。
+
+### 仕様
+
+- [`[data.const]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/05-data.md#L91)　5.6 const
+- [`[fn.block]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L51)　6.3 Blocks and bindings
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
+
+### 実装
+
+- [`crates/emela-types/src/body.rs:891`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/body.rs#L891)
+- [`crates/emela-types/src/body.rs:909`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/body.rs#L909)
+- [`crates/emela-types/src/check.rs:498`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/check.rs#L498)
+- [`crates/emela-types/src/check.rs:505`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/check.rs#L505)
+- [`crates/emela-types/src/diagnostic.rs:179`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/diagnostic.rs#L179)
+- [`crates/emela-driver/src/diagnostic/types.rs:436`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/diagnostic/types.rs#L436)
+- [`crates/emela-driver/src/diagnostic/code.rs:120`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/diagnostic/code.rs#L120)
+
+### 定理
+
+- [`Emela.BindingCheck.whole_iff`](../Emela/BindingCheck.lean#L10)
+- [`Emela.BindingCheck.location_iff`](../Emela/BindingCheck.lean#L14)
+- [`Emela.BindingCheck.no_secondary_errors`](../Emela/BindingCheck.lean#L19)
+- [`Emela.BindingCheck.accepted_iff`](../Emela/BindingCheck.lean#L22)
+- [`Emela.BindingCheck.all_occurrences`](../Emela/BindingCheck.lean#L26)
+- [`Emela.BindingCheck.changed_iff`](../Emela/BindingCheck.lean#L38)
+- [`Emela.BindingCheck.registered`](../Emela/BindingCheck.lean#L43)
+
+### 実装との照合
+
+- 同じ定数が2回現れる組を含む3つの束縛と有効なmatchで、E3108の4範囲と標準エラー・JSONの一致を確認。 [`tools/diagnostic_checks.py`](../tools/diagnostic_checks.py#L29) · [`tests/bindings.emel`](../tests/bindings.emel#L7)
 
 ## match-matrix
 
@@ -616,16 +765,16 @@ Bool式、タグ単位のハンドラ、ガード、名前による供給を扱�
 
 ### 仕様
 
-- [`[data.enum]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/05-data.md#L63)　5.4 enum
-- [`[data.tuple]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/05-data.md#L85)　5.5 Tuples
-- [`[fn.match]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L100)　6.5 match and patterns
+- [`[data.enum]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/05-data.md#L63)　5.4 enum
+- [`[data.tuple]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/05-data.md#L85)　5.5 Tuples
+- [`[fn.match]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L100)　6.5 match and patterns
 
 ### 実装
 
-- [`crates/emela-types/src/exhaustiveness.rs:262`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L262)
-- [`crates/emela-types/src/exhaustiveness.rs:421`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L421)
-- [`crates/emela-types/src/exhaustiveness.rs:338`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L338)
-- [`crates/emela-types/src/exhaustiveness.rs:379`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L379)
+- [`crates/emela-types/src/exhaustiveness.rs:268`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L268)
+- [`crates/emela-types/src/exhaustiveness.rs:427`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L427)
+- [`crates/emela-types/src/exhaustiveness.rs:344`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L344)
+- [`crates/emela-types/src/exhaustiveness.rs:385`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L385)
 
 ### 定理
 
@@ -638,7 +787,7 @@ Bool式、タグ単位のハンドラ、ガード、名前による供給を扱�
 
 ### 実装との照合
 
-- emela-typesの公開check_matchでタプル、リスト、整数の9,717列の網羅性と各分岐への重複警告を照合。例の上限も確認。 [`tests/matches.rs`](../tests/matches.rs#L61) · [`tests/MatchOracle.lean`](../tests/MatchOracle.lean#L36) · [`tools/targets.py`](../tools/targets.py#L89)
+- emela-typesの公開check_matchで9,717列の網羅性と重複警告を照合。例の上限と非公開の4候補が1つの _ になることも確認。 [`tests/matches.rs`](../tests/matches.rs#L63) · [`tests/MatchOracle.lean`](../tests/MatchOracle.lean#L36) · [`tools/targets.py`](../tools/targets.py#L89)
 
 ## match-lists
 
@@ -648,14 +797,14 @@ Bool式、タグ単位のハンドラ、ガード、名前による供給を扱�
 
 ### 仕様
 
-- [`[fn.match]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L100)　6.5 match and patterns
-- [`[api.list]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L29)　List (`core/list.emel`)
+- [`[fn.match]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L100)　6.5 match and patterns
+- [`[api.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L29)　List (`core/list.emel`)
 
 ### 実装
 
-- [`crates/emela-types/src/exhaustiveness.rs:338`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L338)
-- [`crates/emela-types/src/exhaustiveness.rs:379`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L379)
-- [`crates/emela-types/src/exhaustiveness.rs:349`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L349)
+- [`crates/emela-types/src/exhaustiveness.rs:344`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L344)
+- [`crates/emela-types/src/exhaustiveness.rs:385`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L385)
+- [`crates/emela-types/src/exhaustiveness.rs:355`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L355)
 
 ### 定理
 
@@ -667,7 +816,7 @@ Bool式、タグ単位のハンドラ、ガード、名前による供給を扱�
 
 ### 実装との照合
 
-- emela-typesの公開check_matchでタプル、リスト、整数の9,717列の網羅性と各分岐への重複警告を照合。例の上限も確認。 [`tests/matches.rs`](../tests/matches.rs#L61) · [`tests/MatchOracle.lean`](../tests/MatchOracle.lean#L36) · [`tools/targets.py`](../tools/targets.py#L89)
+- emela-typesの公開check_matchで9,717列の網羅性と重複警告を照合。例の上限と非公開の4候補が1つの _ になることも確認。 [`tests/matches.rs`](../tests/matches.rs#L63) · [`tests/MatchOracle.lean`](../tests/MatchOracle.lean#L36) · [`tools/targets.py`](../tools/targets.py#L89)
 
 ## match-literals
 
@@ -677,14 +826,14 @@ Bool式、タグ単位のハンドラ、ガード、名前による供給を扱�
 
 ### 仕様
 
-- [`[fn.match]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L100)　6.5 match and patterns
-- [`[data.basic]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/05-data.md#L15)　5.2 Basic types
+- [`[fn.match]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L100)　6.5 match and patterns
+- [`[data.basic]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/05-data.md#L15)　5.2 Basic types
 
 ### 実装
 
-- [`crates/emela-types/src/exhaustiveness.rs:361`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L361)
-- [`crates/emela-types/src/exhaustiveness.rs:379`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L379)
-- [`crates/emela-types/src/exhaustiveness/coverage.rs:40`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness/coverage.rs#L40)
+- [`crates/emela-types/src/exhaustiveness.rs:367`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L367)
+- [`crates/emela-types/src/exhaustiveness.rs:385`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L385)
+- [`crates/emela-types/src/exhaustiveness/coverage.rs:42`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness/coverage.rs#L42)
 
 ### 定理
 
@@ -696,7 +845,7 @@ Bool式、タグ単位のハンドラ、ガード、名前による供給を扱�
 
 ### 実装との照合
 
-- emela-typesの公開check_matchでタプル、リスト、整数の9,717列の網羅性と各分岐への重複警告を照合。例の上限も確認。 [`tests/matches.rs`](../tests/matches.rs#L61) · [`tests/MatchOracle.lean`](../tests/MatchOracle.lean#L36) · [`tools/targets.py`](../tools/targets.py#L89)
+- emela-typesの公開check_matchで9,717列の網羅性と重複警告を照合。例の上限と非公開の4候補が1つの _ になることも確認。 [`tests/matches.rs`](../tests/matches.rs#L63) · [`tests/MatchOracle.lean`](../tests/MatchOracle.lean#L36) · [`tools/targets.py`](../tools/targets.py#L89)
 
 ## byte-match
 
@@ -706,15 +855,15 @@ Bool式、タグ単位のハンドラ、ガード、名前による供給を扱�
 
 ### 仕様
 
-- [`[fn.match]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L100)　6.5 match and patterns
-- [`[data.basic]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/05-data.md#L15)　5.2 Basic types
-- [`[diag.list]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/diagnostics.md#L53)　List
+- [`[fn.match]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L100)　6.5 match and patterns
+- [`[data.basic]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/05-data.md#L15)　5.2 Basic types
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
 
 ### 実装
 
-- [`crates/emela-types/src/exhaustiveness.rs:361`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L361)
-- [`crates/emela-types/src/exhaustiveness.rs:372`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L372)
-- [`crates/emela-types/src/exhaustiveness/coverage.rs:40`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness/coverage.rs#L40)
+- [`crates/emela-types/src/exhaustiveness.rs:367`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L367)
+- [`crates/emela-types/src/exhaustiveness.rs:378`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L378)
+- [`crates/emela-types/src/exhaustiveness/coverage.rs:42`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness/coverage.rs#L42)
 
 ### 定理
 
@@ -725,8 +874,8 @@ Bool式、タグ単位のハンドラ、ガード、名前による供給を扱�
 
 ### 実装との照合
 
-- emela-typesの公開check_matchでタプル、リスト、整数の9,717列の網羅性と各分岐への重複警告を照合。例の上限も確認。 [`tests/matches.rs`](../tests/matches.rs#L61) · [`tests/MatchOracle.lean`](../tests/MatchOracle.lean#L36) · [`tools/targets.py`](../tools/targets.py#L89)
-- UInt8で255個・256個の分岐と末尾のワイルドカード有無を実際のCLIで比較。7種類の設定とフラグも検査。 [`tools/targets.py`](../tools/targets.py#L103) · [`tools/targets.py`](../tools/targets.py#L111)
+- emela-typesの公開check_matchで9,717列の網羅性と重複警告を照合。例の上限と非公開の4候補が1つの _ になることも確認。 [`tests/matches.rs`](../tests/matches.rs#L63) · [`tests/MatchOracle.lean`](../tests/MatchOracle.lean#L36) · [`tools/targets.py`](../tools/targets.py#L89)
+- UInt8で255個・256個の分岐と末尾のワイルドカード有無を実際のCLIで比較。10種類の設定と安定化済み・未登録のフラグも検査。 [`tools/targets.py`](../tools/targets.py#L103) · [`tools/targets.py`](../tools/targets.py#L111)
 
 ## finite-match
 
@@ -736,14 +885,14 @@ Fin nの等値パターンとワイルドカード。記載済みの相異なる
 
 ### 仕様
 
-- [`[fn.match]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L100)　6.5 match and patterns
-- [`[data.basic]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/05-data.md#L15)　5.2 Basic types
-- [`[diag.list]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/diagnostics.md#L53)　List
+- [`[fn.match]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L100)　6.5 match and patterns
+- [`[data.basic]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/05-data.md#L15)　5.2 Basic types
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
 
 ### 実装
 
-- [`crates/emela-types/src/exhaustiveness.rs:361`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L361)
-- [`crates/emela-types/src/exhaustiveness.rs:372`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/exhaustiveness.rs#L372)
+- [`crates/emela-types/src/exhaustiveness.rs:367`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L367)
+- [`crates/emela-types/src/exhaustiveness.rs:378`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/exhaustiveness.rs#L378)
 
 ### 定理
 
@@ -758,7 +907,7 @@ Fin nの等値パターンとワイルドカード。記載済みの相異なる
 
 ### 実装との照合
 
-- 修正候補を256個のコンストラクタを持つ列挙型でのRustのcheck_matchと比較。最後の値、重複、ガードとワイルドカードを含む8例。現行のUInt8の分類とは別。 [`tests/MatchOracle.lean`](../tests/MatchOracle.lean#L53) · [`tests/matches.rs`](../tests/matches.rs#L51)
+- 修正候補を256個のコンストラクタを持つ列挙型でのRustのcheck_matchと比較。最後の値、重複、ガードとワイルドカードを含む8例。現行のUInt8の分類とは別。 [`tests/MatchOracle.lean`](../tests/MatchOracle.lean#L53) · [`tests/matches.rs`](../tests/matches.rs#L53)
 
 ## feature-flags
 
@@ -768,18 +917,18 @@ Fin nの等値パターンとワイルドカード。記載済みの相異なる
 
 ### 仕様
 
-- [`[intro.experimental]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/01-principles.md#L35)　1.5 Experimental features
-- [`[module.pome]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/04-modules.md#L147)　4.7 Pome
-- [`[pome.manifest]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/pome.md#L5)　Pome.toml
-- [`[cmd.build]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/commands.md#L5)　emela check, build, run
-- [`[diag.list]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/diagnostics.md#L53)　List
+- [`[intro.experimental]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/01-principles.md#L35)　1.5 Experimental features
+- [`[module.pome]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/04-modules.md#L155)　4.7 Pome
+- [`[pome.manifest]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/pome.md#L5)　Pome.toml
+- [`[cmd.build]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/commands.md#L5)　emela check, build, run
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
 
 ### 実装
 
-- [`crates/emela-driver/src/project/experimental.rs:50`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/project/experimental.rs#L50)
-- [`crates/emela-driver/src/project/experimental.rs:141`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/project/experimental.rs#L141)
-- [`crates/emela-driver/src/project/experimental.rs:210`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/project/experimental.rs#L210)
-- [`crates/emela-syntax/src/lib.rs:23`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lib.rs#L23)
+- [`crates/emela-driver/src/project/experimental.rs:50`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/project/experimental.rs#L50)
+- [`crates/emela-driver/src/project/experimental.rs:141`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/project/experimental.rs#L141)
+- [`crates/emela-driver/src/project/experimental.rs:210`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/project/experimental.rs#L210)
+- [`crates/emela-syntax/src/lib.rs:23`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lib.rs#L23)
 
 ### 定理
 
@@ -791,7 +940,7 @@ Fin nの等値パターンとワイルドカード。記載済みの相異なる
 
 ### 実装との照合
 
-- UInt8で255個・256個の分岐と末尾のワイルドカード有無を実際のCLIで比較。7種類の設定とフラグも検査。 [`tools/targets.py`](../tools/targets.py#L103) · [`tools/targets.py`](../tools/targets.py#L111)
+- UInt8で255個・256個の分岐と末尾のワイルドカード有無を実際のCLIで比較。10種類の設定と安定化済み・未登録のフラグも検査。 [`tools/targets.py`](../tools/targets.py#L103) · [`tools/targets.py`](../tools/targets.py#L111)
 
 ## unsigned-stage
 
@@ -801,26 +950,86 @@ Fin nの等値パターンとワイルドカード。記載済みの相異なる
 
 ### 仕様
 
-- [`[intro.experimental]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/01-principles.md#L35)　1.5 Experimental features
-- [`[data.basic]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/05-data.md#L15)　5.2 Basic types
-- [`[cmd.build]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/commands.md#L5)　emela check, build, run
-- [`[diag.list]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/diagnostics.md#L53)　List
+- [`[intro.experimental]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/01-principles.md#L35)　1.5 Experimental features
+- [`[data.basic]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/05-data.md#L15)　5.2 Basic types
+- [`[cmd.build]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/commands.md#L5)　emela check, build, run
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
 
 ### 実装
 
-- [`crates/emela-driver/src/project/experimental.rs:65`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/project/experimental.rs#L65)
-- [`crates/emela-resolve/src/lib.rs:56`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-resolve/src/lib.rs#L56)
-- [`crates/emela-resolve/src/lib.rs:63`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-resolve/src/lib.rs#L63)
+- [`crates/emela-driver/src/project/experimental.rs:65`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/project/experimental.rs#L65)
+- [`crates/emela-resolve/src/lib.rs:56`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-resolve/src/lib.rs#L56)
+- [`crates/emela-resolve/src/lib.rs:63`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-resolve/src/lib.rs#L63)
 
 ### 定理
 
-- [`Emela.Features.registry_delta`](../Emela/Features.lean#L49)
-- [`Emela.Features.no_extra_switches`](../Emela/Features.lean#L61)
-- [`Emela.Features.unsigned_always_on`](../Emela/Features.lean#L65)
+- [`Emela.Features.unsigned_always_on`](../Emela/Features.lean#L64)
 
 ### 実装との照合
 
-- UInt8で255個・256個の分岐と末尾のワイルドカード有無を実際のCLIで比較。7種類の設定とフラグも検査。 [`tools/targets.py`](../tools/targets.py#L103) · [`tools/targets.py`](../tools/targets.py#L111)
+- UInt8で255個・256個の分岐と末尾のワイルドカード有無を実際のCLIで比較。10種類の設定と安定化済み・未登録のフラグも検査。 [`tools/targets.py`](../tools/targets.py#L103) · [`tools/targets.py`](../tools/targets.py#L111)
+
+## markup-stage
+
+**仕様の実験機能で実装のスイッチにないものは安定化済みの unsigned-int と未登録の markup**　版による差
+
+仕様と機能表を比較し、設定値とフラグごとの有効化と W2304 を判定。E1501〜E1503 は診断表で別途照合。マークアップの構文や意味は未検証。
+
+### 仕様
+
+- [`[intro.experimental]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/01-principles.md#L35)　1.5 Experimental features
+- [`[fn.markup]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L335)　6.11 Markup
+- [`[cmd.build]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/commands.md#L5)　emela check, build, run
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
+
+### 実装
+
+- [`crates/emela-driver/src/project/experimental.rs:50`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/project/experimental.rs#L50)
+- [`crates/emela-driver/src/project/experimental.rs:141`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/project/experimental.rs#L141)
+- [`crates/emela-driver/src/project/experimental.rs:210`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/project/experimental.rs#L210)
+- [`crates/emela-driver/src/project/experimental.rs:217`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/project/experimental.rs#L217)
+
+### 定理
+
+- [`Emela.Features.stable_or_missing`](../Emela/Features.lean#L49)
+- [`Emela.Features.no_extra_switches`](../Emela/Features.lean#L54)
+- [`Emela.Features.markup_unavailable`](../Emela/Features.lean#L58)
+
+### 実装との照合
+
+- UInt8で255個・256個の分岐と末尾のワイルドカード有無を実際のCLIで比較。10種類の設定と安定化済み・未登録のフラグも検査。 [`tools/targets.py`](../tools/targets.py#L103) · [`tools/targets.py`](../tools/targets.py#L111)
+
+## named-supply
+
+**組み込み効果と同名のハンドラを括弧と文脈で区別し、E4108 が出る場合を特定**　抽出＋モデル
+
+効果の定義まで解決できたパスが前提。診断のモデルは同名で引数が不要な組み込みハンドラを対象とし、型引数、能力の探索、他の診断との優先順位は扱わない。
+
+### 仕様
+
+- [`[module.resolution]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/04-modules.md#L101)　4.6 Name resolution
+- [`[effect.with]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/08-effects.md#L109)　8.3 with
+- [`[effect.layer]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/08-effects.md#L277)　8.5 layer
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
+
+### 実装
+
+- [`crates/emela-resolve/src/resolve/lower/exprs.rs:1085`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-resolve/src/resolve/lower/exprs.rs#L1085)
+- [`crates/emela-resolve/src/resolve/lower/exprs.rs:1170`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-resolve/src/resolve/lower/exprs.rs#L1170)
+- [`crates/emela-resolve/src/resolve/lower/types.rs:287`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-resolve/src/resolve/lower/types.rs#L287)
+- [`crates/emela-types/src/body/with.rs:654`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/body/with.rs#L654)
+
+### 定理
+
+- [`Emela.NamedSupply.switches_iff`](../Emela/NamedSupply.lean#L10)
+- [`Emela.NamedSupply.binds_iff`](../Emela/NamedSupply.lean#L15)
+- [`Emela.NamedSupply.missing_iff`](../Emela/NamedSupply.lean#L27)
+- [`Emela.NamedSupply.empty_opens`](../Emela/NamedSupply.lean#L32)
+- [`Emela.NamedSupply.named_is_not_an_implicit_open`](../Emela/NamedSupply.lean#L36)
+
+### 実装との照合
+
+- Tasks を同名の効果として束縛する場合と新たに開く場合を検査。括弧を取り除く位置で E4108 と E4301 が分かれることをコマンドと JSON の両方で確認。 [`tests/named.emel`](../tests/named.emel#L7) · [`tools/diagnostic_checks.py`](../tools/diagnostic_checks.py#L78)
 
 ## process-parens
 
@@ -830,16 +1039,16 @@ Fin nの等値パターンとワイルドカード。記載済みの相異なる
 
 ### 仕様
 
-- [`[effect.with]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/08-effects.md#L109)　8.3 with
-- [`[effect.layer]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/08-effects.md#L259)　8.5 layer
-- [`[diag.list]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/diagnostics.md#L53)　List
+- [`[effect.with]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/08-effects.md#L109)　8.3 with
+- [`[effect.layer]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/08-effects.md#L277)　8.5 layer
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
 
 ### 実装
 
-- [`crates/emela-core/lib/std/process.emel:289`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/process.emel#L289)
-- [`crates/emela-types/src/body/with.rs:617`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/body/with.rs#L617)
-- [`crates/emela-driver/src/diagnostic/code.rs:203`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/diagnostic/code.rs#L203)
-- [`crates/emela-driver/src/diagnostic/types.rs:1020`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/diagnostic/types.rs#L1020)
+- [`crates/emela-core/lib/std/process.emel:290`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/process.emel#L290)
+- [`crates/emela-types/src/body/with.rs:654`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/body/with.rs#L654)
+- [`crates/emela-driver/src/diagnostic/code.rs:208`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/diagnostic/code.rs#L208)
+- [`crates/emela-driver/src/diagnostic/types.rs:1039`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/diagnostic/types.rs#L1039)
 
 ### 定理
 
@@ -849,8 +1058,8 @@ Fin nの等値パターンとワイルドカード。記載済みの相異なる
 
 ### 実装との照合
 
-- 依存重複、ifガード、括弧なしのProcessと各対照例。checkの標準エラーとcompiler checkのrenderedを比較し、JSONのコード、重大度、終了状態を確認。 [`tools/diagnostic_checks.py`](../tools/diagnostic_checks.py#L28) · [`tests/duplicate.toml`](../tests/duplicate.toml#L9) · [`tests/guard.emel`](../tests/guard.emel#L3)
-- 診断番号とコマンドの成否を固定コンパイラで確認。E4108は現行の挙動を検出する例。 [`tools/targets.py`](../tools/targets.py#L397)
+- 依存重複、ifガード、括弧なしのProcessと各対照例。checkの標準エラーとcompiler checkのrenderedを比較し、JSONのコード、重大度、終了状態を確認。 [`tools/diagnostic_checks.py`](../tools/diagnostic_checks.py#L94) · [`tests/duplicate.toml`](../tests/duplicate.toml#L9) · [`tests/guard.emel`](../tests/guard.emel#L3)
+- 診断番号とコマンドの成否を固定コンパイラで確認。E4108は現行の挙動を検出する例。 [`tools/targets.py`](../tools/targets.py#L402)
 - 仕様索引の元の書き方を検査し、一時コピーの丸括弧を補って全節と照合。 [`tools/sources.py`](../tools/sources.py#L106)
 
 ## bool-lowering
@@ -861,13 +1070,13 @@ LIRの分岐の向きと返す定数を抽出。任意の状態付き操作を�
 
 ### 仕様
 
-- [`[fn.if]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L78)　6.4 if
-- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L161)　6.6 Operators
-- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
+- [`[fn.if]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L78)　6.4 if
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
 
 ### 実装
 
-- [`crates/emela-lir/src/from_core/value.rs:392`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lir/src/from_core/value.rs#L392)
+- [`crates/emela-lir/src/from_core/value.rs:392`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lir/src/from_core/value.rs#L392)
 
 ### 定理
 
@@ -882,6 +1091,38 @@ LIRの分岐の向きと返す定数を抽出。任意の状態付き操作を�
 
 - 3ターゲットで短絡時の出力、配列の参照と更新・検索、List、Option、Queueの例を比較。 [`tests/main.emel`](../tests/main.emel#L22) · [`tests/rules.expected`](../tests/rules.expected#L1)
 
+## escape-tail
+
+**escape の各枝で末尾自己呼出しを検出し、分岐後の値・ジャンプ・状態・履歴を保存**　抽出＋モデル
+
+パターンとガードの評価後に選ばれる枝、束縛済みの状態と履歴が同じことを仮定。ガード自体の型検査や実装全体は扱わない。
+
+### 仕様
+
+- [`[fn.loop]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L200)　6.8 Repetition
+- [`[error.escape]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/07-errors.md#L43)　7.3 escape
+- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
+- [`[target.tail-call]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L46)　16.3 Tail calls
+
+### 実装
+
+- [`crates/emela-core/src/tail.rs:63`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/tail.rs#L63)
+- [`crates/emela-core/src/tail.rs:87`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/tail.rs#L87)
+- [`crates/emela-core/src/tests.rs:170`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/tests.rs#L170)
+- [`crates/emela-resolve/src/resolve/lower/loops.rs:264`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-resolve/src/resolve/lower/loops.rs#L264)
+
+### 定理
+
+- [`Emela.EscapeTail.detection`](../Emela/EscapeTail.lean#L20)
+- [`Emela.EscapeTail.no_call_left`](../Emela/EscapeTail.lean#L24)
+- [`Emela.EscapeTail.dispatch_correct`](../Emela/EscapeTail.lean#L28)
+- [`Emela.EscapeTail.selected_jump`](../Emela/EscapeTail.lean#L36)
+- [`Emela.EscapeTail.target_preserved`](../Emela/EscapeTail.lean#L42)
+
+### 実装との照合
+
+- emela-core と emela-resolve の公式テストに加え、ガード付きの再帰と入れ子の loop を入力12万まで3ターゲットで確認。 [`tests/escape_tail.emel`](../tests/escape_tail.emel#L9) · [`tests/escape_tail.emel`](../tests/escape_tail.emel#L16) · [`tools/targets.py`](../tools/targets.py#L561)
+
 ## tail
 
 **末尾自己呼出しをループに変えた後の値、失敗、状態、呼出順**　抽出＋モデル
@@ -890,17 +1131,17 @@ LIRの分岐の向きと返す定数を抽出。任意の状態付き操作を�
 
 ### 仕様
 
-- [`[fn.loop]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L200)　6.8 Repetition
-- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L161)　6.6 Operators
-- [`[target.tail-call]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L46)　16.3 Tail calls
-- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
+- [`[fn.loop]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L200)　6.8 Repetition
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[target.tail-call]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L46)　16.3 Tail calls
+- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
 
 ### 実装
 
-- [`crates/emela-core/src/tail.rs:27`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/tail.rs#L27)
-- [`crates/emela-core/src/tail.rs:59`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/tail.rs#L59)
-- [`crates/emela-core/src/tail.rs:63`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/tail.rs#L63)
-- [`crates/emela-core/src/tail.rs:85`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/tail.rs#L85)
+- [`crates/emela-core/src/tail.rs:27`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/tail.rs#L27)
+- [`crates/emela-core/src/tail.rs:59`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/tail.rs#L59)
+- [`crates/emela-core/src/tail.rs:63`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/tail.rs#L63)
+- [`crates/emela-core/src/tail.rs:87`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/tail.rs#L87)
 
 ### 定理
 
@@ -922,15 +1163,15 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 仕様
 
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
-- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L161)　6.6 Operators
-- [`[error.defect]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/07-errors.md#L148)　7.5 defect
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[error.defect]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/07-errors.md#L148)　7.5 defect
 
 ### 実装
 
-- [`crates/emela-core/src/opt/reduce/fold.rs:152`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/fold.rs#L152)
-- [`crates/emela-core/src/opt/reduce/fold.rs:174`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/fold.rs#L174)
-- [`crates/emela-core/src/opt/reduce/fold.rs:219`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/fold.rs#L219)
+- [`crates/emela-core/src/opt/reduce/fold.rs:152`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/fold.rs#L152)
+- [`crates/emela-core/src/opt/reduce/fold.rs:174`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/fold.rs#L174)
+- [`crates/emela-core/src/opt/reduce/fold.rs:219`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/fold.rs#L219)
 
 ### 定理
 
@@ -946,8 +1187,8 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 実装との照合
 
-- Rustのfold_binaryと補助関数を原文のままコンパイル。型定義を縮小したテスト環境で境界値309組、UInt8全65,536組、Bool全4組を照合。 [`tools/targets.py`](../tools/targets.py#L208) · [`tests/fold.rs`](../tests/fold.rs#L54) · [`tests/Oracle.lean`](../tests/Oracle.lean#L26)
-- 3ターゲットで整数5型の309組を計算。0で割る組は行内で印に置き換え、Intの除算と剰余の欠陥は別プロセスで実行。 [`tools/targets.py`](../tools/targets.py#L237) · [`tests/Oracle.lean`](../tests/Oracle.lean#L26) · [`tests/main.emel`](../tests/main.emel#L83)
+- Rustのfold_binaryと補助関数を原文のままコンパイル。型定義を縮小したテスト環境で境界値309組、UInt8全65,536組、Bool全4組を照合。 [`tools/targets.py`](../tools/targets.py#L213) · [`tests/fold.rs`](../tests/fold.rs#L54) · [`tests/Oracle.lean`](../tests/Oracle.lean#L26)
+- 3ターゲットで整数5型の309組を計算。0で割る組は行内で印に置き換え、Intの除算と剰余の欠陥は別プロセスで実行。 [`tools/targets.py`](../tools/targets.py#L242) · [`tools/targets.py`](../tools/targets.py#L26) · [`tests/Oracle.lean`](../tests/Oracle.lean#L26) · [`tests/main.emel`](../tests/main.emel#L83)
 
 ## unsigned
 
@@ -957,12 +1198,12 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 仕様
 
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
-- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
 
 ### 実装
 
-- [`crates/emela-core/src/opt/reduce/fold.rs:197`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/fold.rs#L197)
+- [`crates/emela-core/src/opt/reduce/fold.rs:197`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/fold.rs#L197)
 
 ### 定理
 
@@ -980,8 +1221,8 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 実装との照合
 
-- Rustのfold_binaryと補助関数を原文のままコンパイル。型定義を縮小したテスト環境で境界値309組、UInt8全65,536組、Bool全4組を照合。 [`tools/targets.py`](../tools/targets.py#L208) · [`tests/fold.rs`](../tests/fold.rs#L54) · [`tests/Oracle.lean`](../tests/Oracle.lean#L26)
-- 3ターゲットで整数5型の309組を計算。0で割る組は行内で印に置き換え、Intの除算と剰余の欠陥は別プロセスで実行。 [`tools/targets.py`](../tools/targets.py#L237) · [`tests/Oracle.lean`](../tests/Oracle.lean#L26) · [`tests/main.emel`](../tests/main.emel#L83)
+- Rustのfold_binaryと補助関数を原文のままコンパイル。型定義を縮小したテスト環境で境界値309組、UInt8全65,536組、Bool全4組を照合。 [`tools/targets.py`](../tools/targets.py#L213) · [`tests/fold.rs`](../tests/fold.rs#L54) · [`tests/Oracle.lean`](../tests/Oracle.lean#L26)
+- 3ターゲットで整数5型の309組を計算。0で割る組は行内で印に置き換え、Intの除算と剰余の欠陥は別プロセスで実行。 [`tools/targets.py`](../tools/targets.py#L242) · [`tools/targets.py`](../tools/targets.py#L26) · [`tests/Oracle.lean`](../tests/Oracle.lean#L26) · [`tests/main.emel`](../tests/main.emel#L83)
 
 ## backend-words
 
@@ -991,27 +1232,27 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 仕様
 
-- [`[target]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L1)　16. Targets
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
-- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L161)　6.6 Operators
-- [`[error.defect]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/07-errors.md#L148)　7.5 defect
+- [`[target]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L1)　16. Targets
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[error.defect]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/07-errors.md#L148)　7.5 defect
 
 ### 実装
 
-- [`crates/emela-lir/src/heap/defects.rs:258`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lir/src/heap/defects.rs#L258)
-- [`crates/emela-lir/src/heap/defects.rs:788`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lir/src/heap/defects.rs#L788)
-- [`crates/emela-codegen-js/src/emit.rs:817`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/emit.rs#L817)
-- [`crates/emela-codegen-js/src/runtime.mjs:448`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L448)
-- [`crates/emela-codegen-js/src/runtime.mjs:453`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L453)
-- [`crates/emela-codegen-js/src/runtime.mjs:459`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L459)
-- [`crates/emela-codegen-js/src/runtime.mjs:464`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L464)
-- [`crates/emela-codegen-c/src/emit/mod.rs:1617`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emit/mod.rs#L1617)
-- [`crates/emela-codegen-c/src/emela_runtime.h:325`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.h#L325)
-- [`crates/emela-codegen-c/src/emela_runtime.h:330`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.h#L330)
-- [`crates/emela-codegen-c/src/emela_runtime.h:337`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.h#L337)
-- [`crates/emela-codegen-wasm/src/emit/lower.rs:624`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/lower.rs#L624)
-- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:46`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L46)
-- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:82`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L82)
+- [`crates/emela-lir/src/heap/defects.rs:258`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lir/src/heap/defects.rs#L258)
+- [`crates/emela-lir/src/heap/defects.rs:805`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lir/src/heap/defects.rs#L805)
+- [`crates/emela-codegen-js/src/emit.rs:834`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/emit.rs#L834)
+- [`crates/emela-codegen-js/src/runtime.mjs:451`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L451)
+- [`crates/emela-codegen-js/src/runtime.mjs:456`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L456)
+- [`crates/emela-codegen-js/src/runtime.mjs:462`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L462)
+- [`crates/emela-codegen-js/src/runtime.mjs:467`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L467)
+- [`crates/emela-codegen-c/src/emit/mod.rs:1747`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emit/mod.rs#L1747)
+- [`crates/emela-codegen-c/src/emela_runtime.h:328`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.h#L328)
+- [`crates/emela-codegen-c/src/emela_runtime.h:333`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.h#L333)
+- [`crates/emela-codegen-c/src/emela_runtime.h:340`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.h#L340)
+- [`crates/emela-codegen-wasm/src/emit/lower.rs:624`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/lower.rs#L624)
+- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:47`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L47)
+- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:83`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L83)
 
 ### 定理
 
@@ -1027,8 +1268,71 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 実装との照合
 
-- 3ターゲットで整数5型の309組を計算。0で割る組は行内で印に置き換え、Intの除算と剰余の欠陥は別プロセスで実行。 [`tools/targets.py`](../tools/targets.py#L237) · [`tests/Oracle.lean`](../tests/Oracle.lean#L26) · [`tests/main.emel`](../tests/main.emel#L83)
-- IntとInt64で3演算子の組合せ250件。3ターゲットで値と2つの読出しの順番を比較。 [`tools/targets.py`](../tools/targets.py#L266) · [`tests/PipelineOracle.lean`](../tests/PipelineOracle.lean#L11)
+- 3ターゲットで整数5型の309組を計算。0で割る組は行内で印に置き換え、Intの除算と剰余の欠陥は別プロセスで実行。 [`tools/targets.py`](../tools/targets.py#L242) · [`tools/targets.py`](../tools/targets.py#L26) · [`tests/Oracle.lean`](../tests/Oracle.lean#L26) · [`tests/main.emel`](../tests/main.emel#L83)
+- IntとInt64で3演算子の組合せ250件。3ターゲットで値と2つの読出しの順番を比較。 [`tools/targets.py`](../tools/targets.py#L271) · [`tests/PipelineOracle.lean`](../tests/PipelineOracle.lean#L11)
+
+## structural-self
+
+**NaN を含み得る同一オブジェクトを比較するとき、内部の NaN を見落とさない**　抽出＋モデル
+
+JS の同一参照の短絡条件を抽出。共有のない有限二分木の自己比較で、型情報が NaN の可能性を過小評価しないと仮定。再帰型の解析全体、異なる値同士の比較、循環参照は対象外。
+
+### 仕様
+
+- [`[trait.builtin]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/10-traits.md#L156)　10.6 Built-in traits
+- [`[trait.derive]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/10-traits.md#L108)　10.5 derive
+
+### 実装
+
+- [`crates/emela-codegen-js/src/runtime.mjs:508`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L508)
+- [`crates/emela-codegen-js/src/runtime.mjs:516`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L516)
+- [`crates/emela-codegen-js/src/emit.rs:827`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/emit.rs#L827)
+- [`crates/emela-codegen-js/src/emit/equality.rs:39`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/emit/equality.rs#L39)
+- [`crates/emela-codegen-js/src/emit/equality.rs:23`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/emit/equality.rs#L23)
+
+### 定理
+
+- [`Emela.Structural.shortcut_object`](../Emela/Structural.lean#L33)
+- [`Emela.Structural.shortcut_leaf`](../Emela/Structural.lean#L37)
+- [`Emela.Structural.inspect_all`](../Emela/Structural.lean#L41)
+- [`Emela.Structural.sound_flag`](../Emela/Structural.lean#L74)
+- [`Emela.Structural.self_with_flag`](../Emela/Structural.lean#L84)
+- [`Emela.Structural.typed_self`](../Emela/Structural.lean#L97)
+- [`Emela.Structural.omitted_flag_iff`](../Emela/Structural.lean#L101)
+- [`Emela.Structural.nested_witness`](../Emela/Structural.lean#L106)
+
+### 実装との照合
+
+- NaN、正負のゼロ、有限値、正負の無限大を含む 8 通りの自己比較。== と != の 48 組を各ターゲットで Lean と照合。 [`tests/structural.emel`](../tests/structural.emel#L14) · [`tests/StructuralOracle.lean`](../tests/StructuralOracle.lean#L15) · [`tools/targets.py`](../tools/targets.py#L527)
+
+## shared-self
+
+**共有がある自己比較でも NaN を検出し、展開回数はオブジェクト総数の8倍以下**　抽出＋モデル
+
+有限に展開できる不変な二分構造の自己比較。アドレスの共有を許し、参照先の子と値が一致し、NaN を含むときフラグが立つことを仮定。展開回数は葉と再訪の短絡を除く。異なる参照同士や実行時間全体は扱わない。
+
+### 仕様
+
+- [`[trait.builtin]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/10-traits.md#L156)　10.6 Built-in traits
+- [`[trait.derive]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/10-traits.md#L108)　10.5 derive
+
+### 実装
+
+- [`crates/emela-codegen-js/src/runtime.mjs:517`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L517)
+- [`crates/emela-codegen-js/src/runtime.mjs:516`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L516)
+- [`crates/emela-codegen-js/src/emit/equality.rs:42`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/emit/equality.rs#L42)
+
+### 定理
+
+- [`Emela.Shared.period`](../Emela/Shared.lean#L37)
+- [`Emela.Shared.type_limit`](../Emela/Shared.lean#L39)
+- [`Emela.Shared.hit`](../Emela/Shared.lean#L42)
+- [`Emela.Shared.bounded`](../Emela/Shared.lean#L156)
+- [`Emela.Shared.self_comparison`](../Emela/Shared.lean#L200)
+
+### 実装との照合
+
+- 共有のある二分構造を配列とオブジェクトで表し、JS ランタイムを直接実行。NaN の位置、フラグ、深さと共有の形を変えて結果と展開回数を840件照合。 [`tests/shared.mjs`](../tests/shared.mjs#L6) · [`tests/SharedOracle.lean`](../tests/SharedOracle.lean#L14) · [`tools/targets.py`](../tools/targets.py#L549)
 
 ## rounding
 
@@ -1038,14 +1342,14 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 仕様
 
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
-- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L161)　6.6 Operators
-- [`[target.js.value]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/js.md#L35)　16.6.3 Boundary values
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[target.js.value]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/js.md#L35)　16.6.3 Boundary values
 
 ### 実装
 
-- [`crates/emela-codegen-js/src/runtime.mjs:448`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L448)
-- [`crates/emela-codegen-js/src/runtime.mjs:471`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L471)
+- [`crates/emela-codegen-js/src/runtime.mjs:451`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L451)
+- [`crates/emela-codegen-js/src/runtime.mjs:474`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L474)
 
 ### 定理
 
@@ -1056,7 +1360,7 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 実装との照合
 
-- 3ターゲットで整数5型の309組を計算。0で割る組は行内で印に置き換え、Intの除算と剰余の欠陥は別プロセスで実行。 [`tools/targets.py`](../tools/targets.py#L237) · [`tests/Oracle.lean`](../tests/Oracle.lean#L26) · [`tests/main.emel`](../tests/main.emel#L83)
+- 3ターゲットで整数5型の309組を計算。0で割る組は行内で印に置き換え、Intの除算と剰余の欠陥は別プロセスで実行。 [`tools/targets.py`](../tools/targets.py#L242) · [`tools/targets.py`](../tools/targets.py#L26) · [`tests/Oracle.lean`](../tests/Oracle.lean#L26) · [`tests/main.emel`](../tests/main.emel#L83)
 
 ## pipeline
 
@@ -1066,30 +1370,30 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 仕様
 
-- [`[grammar.expr]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/grammar.md#L150)　17.5 Expressions
-- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L161)　6.6 Operators
-- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
-- [`[target]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L1)　16. Targets
+- [`[grammar.expr]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/grammar.md#L150)　17.5 Expressions
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[target]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L1)　16. Targets
 
 ### 実装
 
-- [`crates/emela-syntax/src/parser/grammar/expressions.rs:525`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/parser/grammar/expressions.rs#L525)
-- [`crates/emela-core/src/opt/reduce/fold.rs:100`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/fold.rs#L100)
-- [`crates/emela-lir/src/heap/defects.rs:258`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lir/src/heap/defects.rs#L258)
-- [`crates/emela-lir/src/heap/defects.rs:788`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lir/src/heap/defects.rs#L788)
-- [`crates/emela-codegen-js/src/emit.rs:817`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/emit.rs#L817)
-- [`crates/emela-codegen-js/src/runtime.mjs:448`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L448)
-- [`crates/emela-codegen-js/src/runtime.mjs:453`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L453)
-- [`crates/emela-codegen-js/src/runtime.mjs:459`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L459)
-- [`crates/emela-codegen-js/src/runtime.mjs:464`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L464)
-- [`crates/emela-codegen-c/src/emit/mod.rs:1617`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emit/mod.rs#L1617)
-- [`crates/emela-codegen-c/src/emela_runtime.h:325`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.h#L325)
-- [`crates/emela-codegen-c/src/emela_runtime.h:330`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.h#L330)
-- [`crates/emela-codegen-c/src/emela_runtime.h:337`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.h#L337)
-- [`crates/emela-codegen-wasm/src/emit/lower.rs:624`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/lower.rs#L624)
-- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:46`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L46)
-- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:82`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L82)
+- [`crates/emela-syntax/src/parser/grammar/expressions.rs:525`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/parser/grammar/expressions.rs#L525)
+- [`crates/emela-core/src/opt/reduce/fold.rs:100`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/fold.rs#L100)
+- [`crates/emela-lir/src/heap/defects.rs:258`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lir/src/heap/defects.rs#L258)
+- [`crates/emela-lir/src/heap/defects.rs:805`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lir/src/heap/defects.rs#L805)
+- [`crates/emela-codegen-js/src/emit.rs:834`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/emit.rs#L834)
+- [`crates/emela-codegen-js/src/runtime.mjs:451`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L451)
+- [`crates/emela-codegen-js/src/runtime.mjs:456`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L456)
+- [`crates/emela-codegen-js/src/runtime.mjs:462`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L462)
+- [`crates/emela-codegen-js/src/runtime.mjs:467`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L467)
+- [`crates/emela-codegen-c/src/emit/mod.rs:1747`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emit/mod.rs#L1747)
+- [`crates/emela-codegen-c/src/emela_runtime.h:328`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.h#L328)
+- [`crates/emela-codegen-c/src/emela_runtime.h:333`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.h#L333)
+- [`crates/emela-codegen-c/src/emela_runtime.h:340`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.h#L340)
+- [`crates/emela-codegen-wasm/src/emit/lower.rs:624`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/lower.rs#L624)
+- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:47`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L47)
+- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:83`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L83)
 
 ### 定理
 
@@ -1105,8 +1409,8 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 実装との照合
 
-- 2進・10進・16進混在の添字に対する32例を3ターゲットで実行。2演算子の25通り、配列・添字・各分岐の失敗と零除算。評価順と終了値、両出力を照合。boundsの有効化はLean側だけ。 [`tools/targets.py`](../tools/targets.py#L486) · [`tests/index.emel`](../tests/index.emel#L5) · [`tests/IndexOracle.lean`](../tests/IndexOracle.lean#L13)
-- IntとInt64で3演算子の組合せ250件。3ターゲットで値と2つの読出しの順番を比較。 [`tools/targets.py`](../tools/targets.py#L266) · [`tests/PipelineOracle.lean`](../tests/PipelineOracle.lean#L11)
+- 2進・10進・16進混在の添字に対する32例を3ターゲットで実行。2演算子の25通り、配列・添字・各分岐の失敗と零除算。評価順と終了値、両出力を照合。boundsの有効化はLean側だけ。 [`tools/targets.py`](../tools/targets.py#L491) · [`tests/index.emel`](../tests/index.emel#L5) · [`tests/IndexOracle.lean`](../tests/IndexOracle.lean#L13)
+- IntとInt64で3演算子の組合せ250件。3ターゲットで値と2つの読出しの順番を比較。 [`tools/targets.py`](../tools/targets.py#L271) · [`tests/PipelineOracle.lean`](../tests/PipelineOracle.lean#L11)
 
 ## constant-folding
 
@@ -1116,14 +1420,14 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 仕様
 
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
-- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
-- [`[error.defect]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/07-errors.md#L148)　7.5 defect
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
+- [`[error.defect]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/07-errors.md#L148)　7.5 defect
 
 ### 実装
 
-- [`crates/emela-core/src/opt/reduce/fold.rs:63`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/fold.rs#L63)
-- [`crates/emela-core/src/opt/reduce/fold.rs:100`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/fold.rs#L100)
+- [`crates/emela-core/src/opt/reduce/fold.rs:63`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/fold.rs#L63)
+- [`crates/emela-core/src/opt/reduce/fold.rs:100`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/fold.rs#L100)
 
 ### 定理
 
@@ -1139,8 +1443,71 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 実装との照合
 
-- Rustのfold_binaryと補助関数を原文のままコンパイル。型定義を縮小したテスト環境で境界値309組、UInt8全65,536組、Bool全4組を照合。 [`tools/targets.py`](../tools/targets.py#L208) · [`tests/fold.rs`](../tests/fold.rs#L54) · [`tests/Oracle.lean`](../tests/Oracle.lean#L26)
-- IntとInt64で3演算子の組合せ250件。3ターゲットで値と2つの読出しの順番を比較。 [`tools/targets.py`](../tools/targets.py#L266) · [`tests/PipelineOracle.lean`](../tests/PipelineOracle.lean#L11)
+- Rustのfold_binaryと補助関数を原文のままコンパイル。型定義を縮小したテスト環境で境界値309組、UInt8全65,536組、Bool全4組を照合。 [`tools/targets.py`](../tools/targets.py#L213) · [`tests/fold.rs`](../tests/fold.rs#L54) · [`tests/Oracle.lean`](../tests/Oracle.lean#L26)
+- IntとInt64で3演算子の組合せ250件。3ターゲットで値と2つの読出しの順番を比較。 [`tools/targets.py`](../tools/targets.py#L271) · [`tests/PipelineOracle.lean`](../tests/PipelineOracle.lean#L11)
+
+## release-suspension
+
+**解放処理の一時停止の印を拾う条件と、部分式を差し替えたときに判定が変わる条件**　抽出＋モデル
+
+呼出しの印と Core が列挙した有限の子の列を前提とする。未実行の分岐にも印があり得る。型付け、全構文の子の列挙、スケジューラによる割り込みの抑制は扱わない。
+
+### 仕様
+
+- [`[task.interrupt]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/11-concurrency.md#L164)　11.5 Interruption
+- [`[dyn.with]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L14)　14.2 Running a with
+- [`[dyn.suspend]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L56)　14.5 Suspension and exhaustion
+
+### 実装
+
+- [`crates/emela-core/src/ir.rs:1567`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/ir.rs#L1567)
+- [`crates/emela-core/src/ir.rs:1809`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/ir.rs#L1809)
+- [`crates/emela-codegen-js/src/emit/effects.rs:253`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/emit/effects.rs#L253)
+- [`crates/emela-lir/src/from_core/control.rs:35`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lir/src/from_core/control.rs#L35)
+
+### 定理
+
+- [`Emela.Suspension.step_iff`](../Emela/Suspension.lean#L28)
+- [`Emela.Suspension.scan_iff`](../Emela/Suspension.lean#L34)
+- [`Emela.Suspension.context_iff`](../Emela/Suspension.lean#L57)
+- [`Emela.Suspension.changes_iff`](../Emela/Suspension.lean#L68)
+- [`Emela.Suspension.lambda_opaque`](../Emela/Suspension.lean#L75)
+
+### 実装との照合
+
+- Core の Expr::may_suspend をラムダ、呼出し、Capture、Stop、通常の操作、タプルの組合せ 8,192 件で Lean と照合。型検査前提のない構造判定だけに使う。 [`tests/suspension.rs`](../tests/suspension.rs#L19) · [`tests/SuspensionOracle.lean`](../tests/SuspensionOracle.lean#L19) · [`tools/core_checks.py`](../tools/core_checks.py#L24)
+
+## release-roots
+
+**解放処理に由来するスケジューラ関数の選択と、初期化が止まる位置**　抽出＋モデル
+
+単一の With で初期化の終了と値の有無を入力とし、解放位置での直接の要求を扱う。他の呼出しや再帰的な到達可能性、最適化全体の意味保存は含まない。
+
+### 仕様
+
+- [`[dyn.with]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L14)　14.2 Running a with
+- [`[dyn.suspend]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L56)　14.5 Suspension and exhaustion
+- [`[task.interrupt]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/11-concurrency.md#L164)　11.5 Interruption
+
+### 実装
+
+- [`crates/emela-core/src/opt/unmade.rs:416`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/unmade.rs#L416)
+- [`crates/emela-core/src/opt/unmade.rs:576`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/unmade.rs#L576)
+- [`crates/emela-core/src/ir.rs:1782`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/ir.rs#L1782)
+- [`crates/emela-core/src/ir.rs:1787`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/ir.rs#L1787)
+
+### 定理
+
+- [`Emela.ReleaseRoots.stopped`](../Emela/ReleaseRoots.lean#L24)
+- [`Emela.ReleaseRoots.prefix_only`](../Emela/ReleaseRoots.lean#L30)
+- [`Emela.ReleaseRoots.failure_iff`](../Emela/ReleaseRoots.lean#L39)
+- [`Emela.ReleaseRoots.hold_iff`](../Emela/ReleaseRoots.lean#L44)
+- [`Emela.ReleaseRoots.paired`](../Emela/ReleaseRoots.lean#L51)
+- [`Emela.ReleaseRoots.held_has_release`](../Emela/ReleaseRoots.lean#L58)
+
+### 実装との照合
+
+- 公式の reduce::unmade 12 テストを実行。解放なし、通常の解放、一時停止し得る解放で残るスケジューラ関数を検査。 [`tools/core_checks.py`](../tools/core_checks.py#L9)
 
 ## unwind
 
@@ -1150,16 +1517,16 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 仕様
 
-- [`[dyn.with]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L14)　14.2 Running a with
-- [`[dyn.defect]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L41)　14.4 Defect propagation
-- [`[effect.with]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/08-effects.md#L109)　8.3 with
-- [`[effect.handler]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/08-effects.md#L171)　8.4 handler
+- [`[dyn.with]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L14)　14.2 Running a with
+- [`[dyn.defect]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L41)　14.4 Defect propagation
+- [`[effect.with]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/08-effects.md#L109)　8.3 with
+- [`[effect.handler]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/08-effects.md#L189)　8.4 handler
 
 ### 実装
 
-- [`crates/emela-core/src/lower/with.rs:37`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/lower/with.rs#L37)
-- [`crates/emela-lir/src/from_core/control.rs:17`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lir/src/from_core/control.rs#L17)
-- [`crates/emela-core/lib/rootstock/scheduler.emel:1352`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/rootstock/scheduler.emel#L1352)
+- [`crates/emela-core/src/lower/with.rs:37`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/lower/with.rs#L37)
+- [`crates/emela-lir/src/from_core/control.rs:17`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lir/src/from_core/control.rs#L17)
+- [`crates/emela-core/lib/rootstock/scheduler.emel:1359`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/rootstock/scheduler.emel#L1359)
 
 ### 定理
 
@@ -1174,7 +1541,7 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 実装との照合
 
-- 2重のハンドラを開き内側で失敗。3ターゲットで逆順の解放とガードを通過した後の捕捉を確認。 [`tests/library.emel`](../tests/library.emel#L26) · [`tools/targets.py`](../tools/targets.py#L522)
+- 2重のハンドラを開き内側で失敗。3ターゲットで逆順の解放とガードを通過した後の捕捉を確認。 [`tests/library.emel`](../tests/library.emel#L26) · [`tools/targets.py`](../tools/targets.py#L601)
 
 ## exit
 
@@ -1184,13 +1551,13 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 仕様
 
-- [`[api.std.process]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L631)　Std.Process (`std/process.emel`, `std/process.mjs`, `std/process.c`)
-- [`[dyn.error]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L32)　14.3 Error propagation
+- [`[api.std.process]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L631)　Std.Process (`std/process.emel`, `std/process.mjs`, `std/process.c`)
+- [`[dyn.error]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L32)　14.3 Error propagation
 
 ### 実装
 
-- [`crates/emela-core/lib/std/process.emel:315`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/process.emel#L315)
-- [`crates/emela-core/lib/std/process.emel:347`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/process.emel#L347)
+- [`crates/emela-core/lib/std/process.emel:317`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/process.emel#L317)
+- [`crates/emela-core/lib/std/process.emel:349`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/process.emel#L349)
 
 ### 定理
 
@@ -1200,7 +1567,7 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 実装との照合
 
-- 3ターゲットで選択した終了値、範囲外、未処理の失敗、欠陥の終了コードと両出力を比較。 [`tests/main.emel`](../tests/main.emel#L47) · [`tools/targets.py`](../tools/targets.py#L364)
+- 3ターゲットで選択した終了値、範囲外、未処理の失敗、欠陥の終了コードと両出力を比較。 [`tests/main.emel`](../tests/main.emel#L47) · [`tools/targets.py`](../tools/targets.py#L369)
 
 ## main
 
@@ -1210,18 +1577,18 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 仕様
 
-- [`[dyn.error]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L32)　14.3 Error propagation
-- [`[error.defect]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/07-errors.md#L148)　7.5 defect
-- [`[target.js.outcome]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/js.md#L63)　16.6.4 How outcomes appear
-- [`[target.native.run]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/native.md#L41)　16.7.3 Running
-- [`[target.wasm.run]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/wasm.md#L16)　16.8.2 Running
+- [`[dyn.error]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L32)　14.3 Error propagation
+- [`[error.defect]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/07-errors.md#L148)　7.5 defect
+- [`[target.js.outcome]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/js.md#L63)　16.6.4 How outcomes appear
+- [`[target.native.run]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/native.md#L41)　16.7.3 Running
+- [`[target.wasm.run]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/wasm.md#L16)　16.8.2 Running
 
 ### 実装
 
-- [`crates/emela-core/src/lower/host.rs:176`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/lower/host.rs#L176)
-- [`crates/emela-codegen-js/src/runtime.mjs:652`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L652)
-- [`crates/emela-codegen-c/src/emela_runtime.c:3283`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.c#L3283)
-- [`crates/emela-codegen-wasm/src/std_host.rs:117`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/std_host.rs#L117)
+- [`crates/emela-core/src/lower/host.rs:176`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/lower/host.rs#L176)
+- [`crates/emela-codegen-js/src/runtime.mjs:666`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L666)
+- [`crates/emela-codegen-c/src/emela_runtime.c:3294`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.c#L3294)
+- [`crates/emela-codegen-wasm/src/std_host.rs:117`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/std_host.rs#L117)
 
 ### 定理
 
@@ -1231,8 +1598,8 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 実装との照合
 
-- 診断番号とコマンドの成否を固定コンパイラで確認。E4108は現行の挙動を検出する例。 [`tools/targets.py`](../tools/targets.py#L397)
-- 3ターゲットで選択した終了値、範囲外、未処理の失敗、欠陥の終了コードと両出力を比較。 [`tests/main.emel`](../tests/main.emel#L47) · [`tools/targets.py`](../tools/targets.py#L364)
+- 診断番号とコマンドの成否を固定コンパイラで確認。E4108は現行の挙動を検出する例。 [`tools/targets.py`](../tools/targets.py#L402)
+- 3ターゲットで選択した終了値、範囲外、未処理の失敗、欠陥の終了コードと両出力を比較。 [`tests/main.emel`](../tests/main.emel#L47) · [`tools/targets.py`](../tools/targets.py#L369)
 
 ## interval-corners
 
@@ -1242,13 +1609,13 @@ Rustの演算の選択とゼロ検査を抽出し、BitVecで符号付き演算�
 
 ### 仕様
 
-- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L161)　6.6 Operators
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
 
 ### 実装
 
-- [`crates/emela-core/src/opt/analysis/ranges.rs:1019`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/analysis/ranges.rs#L1019)
-- [`crates/emela-core/src/opt/analysis/ranges.rs:1064`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/analysis/ranges.rs#L1064)
+- [`crates/emela-core/src/opt/analysis/ranges.rs:1019`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/analysis/ranges.rs#L1019)
+- [`crates/emela-core/src/opt/analysis/ranges.rs:1064`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/analysis/ranges.rs#L1064)
 
 ### 定理
 
@@ -1274,20 +1641,20 @@ Int・Int64の5演算と有限の式。各読出しが与えた区間内にあ�
 
 ### 仕様
 
-- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L161)　6.6 Operators
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
-- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
 
 ### 実装
 
-- [`crates/emela-core/src/opt/analysis/ranges.rs:177`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/analysis/ranges.rs#L177)
-- [`crates/emela-core/src/opt/analysis/ranges.rs:235`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/analysis/ranges.rs#L235)
-- [`crates/emela-core/src/opt/analysis/ranges.rs:246`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/analysis/ranges.rs#L246)
-- [`crates/emela-core/src/opt/analysis/ranges.rs:1019`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/analysis/ranges.rs#L1019)
-- [`crates/emela-core/src/opt/analysis/ranges.rs:454`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/analysis/ranges.rs#L454)
-- [`crates/emela-core/src/opt/analysis/ranges.rs:1131`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/analysis/ranges.rs#L1131)
-- [`crates/emela-core/src/opt/analysis/ranges.rs:1146`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/analysis/ranges.rs#L1146)
-- [`crates/emela-core/src/opt/reduce/bounds.rs:442`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/bounds.rs#L442)
+- [`crates/emela-core/src/opt/analysis/ranges.rs:177`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/analysis/ranges.rs#L177)
+- [`crates/emela-core/src/opt/analysis/ranges.rs:235`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/analysis/ranges.rs#L235)
+- [`crates/emela-core/src/opt/analysis/ranges.rs:246`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/analysis/ranges.rs#L246)
+- [`crates/emela-core/src/opt/analysis/ranges.rs:1019`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/analysis/ranges.rs#L1019)
+- [`crates/emela-core/src/opt/analysis/ranges.rs:454`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/analysis/ranges.rs#L454)
+- [`crates/emela-core/src/opt/analysis/ranges.rs:1131`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/analysis/ranges.rs#L1131)
+- [`crates/emela-core/src/opt/analysis/ranges.rs:1146`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/analysis/ranges.rs#L1146)
+- [`crates/emela-core/src/opt/reduce/bounds.rs:442`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/bounds.rs#L442)
 
 ### 定理
 
@@ -1317,21 +1684,21 @@ Int・Int64の5演算と有限の式。各読出しが与えた区間内にあ�
 
 ### 仕様
 
-- [`[fn.loop]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L200)　6.8 Repetition
-- [`[fn.if]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L78)　6.4 if
-- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L161)　6.6 Operators
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
-- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
+- [`[fn.loop]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L200)　6.8 Repetition
+- [`[fn.if]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L78)　6.4 if
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
 
 ### 実装
 
-- [`crates/emela-core/src/opt/analysis/ranges.rs:864`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/analysis/ranges.rs#L864)
-- [`crates/emela-core/src/opt/analysis/ranges.rs:1171`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/analysis/ranges.rs#L1171)
-- [`crates/emela-core/src/opt/analysis/ranges.rs:1231`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/analysis/ranges.rs#L1231)
-- [`crates/emela-core/src/opt/analysis/ranges.rs:1272`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/analysis/ranges.rs#L1272)
-- [`crates/emela-core/src/opt/reduce/bounds.rs:460`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/bounds.rs#L460)
-- [`crates/emela-core/src/opt/reduce/bounds.rs:350`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/bounds.rs#L350)
-- [`crates/emela-core/src/opt/reduce/bounds.rs:469`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/bounds.rs#L469)
+- [`crates/emela-core/src/opt/analysis/ranges.rs:864`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/analysis/ranges.rs#L864)
+- [`crates/emela-core/src/opt/analysis/ranges.rs:1171`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/analysis/ranges.rs#L1171)
+- [`crates/emela-core/src/opt/analysis/ranges.rs:1231`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/analysis/ranges.rs#L1231)
+- [`crates/emela-core/src/opt/analysis/ranges.rs:1272`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/analysis/ranges.rs#L1272)
+- [`crates/emela-core/src/opt/reduce/bounds.rs:460`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/bounds.rs#L460)
+- [`crates/emela-core/src/opt/reduce/bounds.rs:350`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/bounds.rs#L350)
+- [`crates/emela-core/src/opt/reduce/bounds.rs:469`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/bounds.rs#L469)
 
 ### 定理
 
@@ -1367,15 +1734,15 @@ Int・Int64の5演算と有限の式。各読出しが与えた区間内にあ�
 
 ### 仕様
 
-- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
-- [`[fn.match]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L100)　6.5 match and patterns
-- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
+- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
+- [`[fn.match]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L100)　6.5 match and patterns
+- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
 
 ### 実装
 
-- [`crates/emela-core/src/opt/fusion/option.rs:222`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/fusion/option.rs#L222)
-- [`crates/emela-core/src/opt/fusion/option.rs:355`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/fusion/option.rs#L355)
-- [`crates/emela-core/src/opt/fusion/option.rs:275`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/fusion/option.rs#L275)
+- [`crates/emela-core/src/opt/fusion/option.rs:222`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/fusion/option.rs#L222)
+- [`crates/emela-core/src/opt/fusion/option.rs:355`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/fusion/option.rs#L355)
+- [`crates/emela-core/src/opt/fusion/option.rs:275`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/fusion/option.rs#L275)
 
 ### 定理
 
@@ -1386,7 +1753,37 @@ Int・Int64の5演算と有限の式。各読出しが与えた区間内にあ�
 ### 実装との照合
 
 - 公式emela-coreのanalysis::ranges、fusion::array、reduce::boundsを実行。範囲検査省略の有効時・無効時も含む。 [`tools/targets.py`](../tools/targets.py#L78)
-- 2進・10進・16進混在の添字に対する32例を3ターゲットで実行。2演算子の25通り、配列・添字・各分岐の失敗と零除算。評価順と終了値、両出力を照合。boundsの有効化はLean側だけ。 [`tools/targets.py`](../tools/targets.py#L486) · [`tests/index.emel`](../tests/index.emel#L5) · [`tests/IndexOracle.lean`](../tests/IndexOracle.lean#L13)
+- 2進・10進・16進混在の添字に対する32例を3ターゲットで実行。2演算子の25通り、配列・添字・各分岐の失敗と零除算。評価順と終了値、両出力を照合。boundsの有効化はLean側だけ。 [`tools/targets.py`](../tools/targets.py#L491) · [`tests/index.emel`](../tests/index.emel#L5) · [`tests/IndexOracle.lean`](../tests/IndexOracle.lean#L13)
+
+## pipeline-cache
+
+**融合の各段階で効果解析を再利用しても、再計算した場合と同じ変換列と検査結果になる条件**　抽出＋モデル
+
+評価順を守るために参照する効果解析の扱い。適用数がゼロならモジュールは不変と仮定。予算と有効な規則で絞った後を扱い、解析や個別の融合が正しいかは扱わない。
+
+### 仕様
+
+- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
+
+### 実装
+
+- [`crates/emela-core/src/opt/fusion/mod.rs:290`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/fusion/mod.rs#L290)
+- [`crates/emela-core/src/opt/fusion/list.rs:827`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/fusion/list.rs#L827)
+- [`crates/emela-core/src/opt/fusion/law.rs:48`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/fusion/law.rs#L48)
+- [`crates/emela-core/src/opt/mod.rs:886`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/mod.rs#L886)
+
+### 定理
+
+- [`Emela.PipelineCache.no_change`](../Emela/PipelineCache.lean#L23)
+- [`Emela.PipelineCache.hit`](../Emela/PipelineCache.lean#L41)
+- [`Emela.PipelineCache.read_agrees`](../Emela/PipelineCache.lean#L45)
+- [`Emela.PipelineCache.preserves`](../Emela/PipelineCache.lean#L50)
+- [`Emela.PipelineCache.same_trace`](../Emela/PipelineCache.lean#L74)
+- [`Emela.PipelineCache.same_checks`](../Emela/PipelineCache.lean#L83)
+
+### 実装との照合
+
+- 公式の fusion 61 テスト。パスの順序、効果がある場合の抑制、予算到達後の件数などを確認。解析の呼出し回数は測らない。 [`tools/core_checks.py`](../tools/core_checks.py#L9)
 
 ## eliminate
 
@@ -1396,19 +1793,19 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
-- [`[fn.match]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L100)　6.5 match and patterns
-- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
-- [`[dyn.defect]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L41)　14.4 Defect propagation
+- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
+- [`[fn.match]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L100)　6.5 match and patterns
+- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
+- [`[dyn.defect]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L41)　14.4 Defect propagation
 
 ### 実装
 
-- [`crates/emela-core/src/opt/reduce/bounds.rs:482`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/bounds.rs#L482)
-- [`crates/emela-core/src/opt/reduce/bounds.rs:469`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/bounds.rs#L469)
-- [`crates/emela-core/src/opt/reduce/bounds.rs:262`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/bounds.rs#L262)
-- [`crates/emela-core/src/opt/analysis/ranges.rs:454`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/analysis/ranges.rs#L454)
-- [`crates/emela-core/src/opt/fusion/option.rs:222`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/fusion/option.rs#L222)
-- [`crates/emela-core/src/opt/mod.rs:372`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/mod.rs#L372)
+- [`crates/emela-core/src/opt/reduce/bounds.rs:482`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/bounds.rs#L482)
+- [`crates/emela-core/src/opt/reduce/bounds.rs:469`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/bounds.rs#L469)
+- [`crates/emela-core/src/opt/reduce/bounds.rs:262`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/bounds.rs#L262)
+- [`crates/emela-core/src/opt/analysis/ranges.rs:454`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/analysis/ranges.rs#L454)
+- [`crates/emela-core/src/opt/fusion/option.rs:222`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/fusion/option.rs#L222)
+- [`crates/emela-core/src/opt/mod.rs:379`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/mod.rs#L379)
 
 ### 定理
 
@@ -1433,40 +1830,40 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[grammar.lex]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/grammar.md#L11)　17.2 Lexical grammar
-- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L38)　2.4 Literals
-- [`[grammar.expr]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/grammar.md#L150)　17.5 Expressions
-- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L161)　6.6 Operators
-- [`[fn.match]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L100)　6.5 match and patterns
-- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
-- [`[dyn.defect]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L41)　14.4 Defect propagation
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
-- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
+- [`[grammar.lex]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/grammar.md#L11)　17.2 Lexical grammar
+- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L39)　2.4 Literals
+- [`[grammar.expr]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/grammar.md#L150)　17.5 Expressions
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[fn.match]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L100)　6.5 match and patterns
+- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
+- [`[dyn.defect]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L41)　14.4 Defect propagation
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
 
 ### 実装
 
-- [`crates/emela-syntax/src/lexer.rs:301`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer.rs#L301)
-- [`crates/emela-resolve/src/hir.rs:309`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-resolve/src/hir.rs#L309)
-- [`crates/emela-types/src/body.rs:2011`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/body.rs#L2011)
-- [`crates/emela-syntax/src/parser/grammar/expressions.rs:525`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/parser/grammar/expressions.rs#L525)
-- [`crates/emela-core/src/opt/reduce/fold.rs:100`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/fold.rs#L100)
-- [`crates/emela-core/src/opt/fusion/option.rs:222`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/fusion/option.rs#L222)
-- [`crates/emela-core/src/opt/reduce/bounds.rs:469`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/bounds.rs#L469)
-- [`crates/emela-core/src/opt/analysis/ranges.rs:454`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/analysis/ranges.rs#L454)
-- [`crates/emela-lir/src/heap/defects.rs:258`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lir/src/heap/defects.rs#L258)
-- [`crates/emela-lir/src/heap/defects.rs:788`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lir/src/heap/defects.rs#L788)
-- [`crates/emela-codegen-js/src/emit.rs:817`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/emit.rs#L817)
-- [`crates/emela-codegen-js/src/runtime.mjs:448`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L448)
-- [`crates/emela-codegen-js/src/runtime.mjs:453`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L453)
-- [`crates/emela-codegen-js/src/runtime.mjs:459`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L459)
-- [`crates/emela-codegen-js/src/runtime.mjs:464`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L464)
-- [`crates/emela-codegen-c/src/emit/mod.rs:1617`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emit/mod.rs#L1617)
-- [`crates/emela-codegen-c/src/emela_runtime.h:325`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.h#L325)
-- [`crates/emela-codegen-c/src/emela_runtime.h:330`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.h#L330)
-- [`crates/emela-codegen-c/src/emela_runtime.h:337`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.h#L337)
-- [`crates/emela-codegen-wasm/src/emit/lower.rs:624`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/lower.rs#L624)
-- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:46`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L46)
-- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:82`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L82)
+- [`crates/emela-syntax/src/lexer.rs:304`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer.rs#L304)
+- [`crates/emela-resolve/src/hir.rs:310`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-resolve/src/hir.rs#L310)
+- [`crates/emela-types/src/body.rs:2001`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/body.rs#L2001)
+- [`crates/emela-syntax/src/parser/grammar/expressions.rs:525`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/parser/grammar/expressions.rs#L525)
+- [`crates/emela-core/src/opt/reduce/fold.rs:100`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/fold.rs#L100)
+- [`crates/emela-core/src/opt/fusion/option.rs:222`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/fusion/option.rs#L222)
+- [`crates/emela-core/src/opt/reduce/bounds.rs:469`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/bounds.rs#L469)
+- [`crates/emela-core/src/opt/analysis/ranges.rs:454`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/analysis/ranges.rs#L454)
+- [`crates/emela-lir/src/heap/defects.rs:258`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lir/src/heap/defects.rs#L258)
+- [`crates/emela-lir/src/heap/defects.rs:805`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lir/src/heap/defects.rs#L805)
+- [`crates/emela-codegen-js/src/emit.rs:834`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/emit.rs#L834)
+- [`crates/emela-codegen-js/src/runtime.mjs:451`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L451)
+- [`crates/emela-codegen-js/src/runtime.mjs:456`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L456)
+- [`crates/emela-codegen-js/src/runtime.mjs:462`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L462)
+- [`crates/emela-codegen-js/src/runtime.mjs:467`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L467)
+- [`crates/emela-codegen-c/src/emit/mod.rs:1747`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emit/mod.rs#L1747)
+- [`crates/emela-codegen-c/src/emela_runtime.h:328`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.h#L328)
+- [`crates/emela-codegen-c/src/emela_runtime.h:333`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.h#L333)
+- [`crates/emela-codegen-c/src/emela_runtime.h:340`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.h#L340)
+- [`crates/emela-codegen-wasm/src/emit/lower.rs:624`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/lower.rs#L624)
+- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:47`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L47)
+- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:83`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L83)
 
 ### 定理
 
@@ -1482,7 +1879,7 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 ### 実装との照合
 
 - x・yに3通りの値を与え、3演算子の125通りにコメントなどを挟んだソースを文字列のまま渡す。3ターゲットで配列の読出しと不在の戻り値を比較。 [`tools/source_checks.py`](../tools/source_checks.py#L15) · [`tools/source_checks.py`](../tools/source_checks.py#L39) · [`tests/SourceOracle.lean`](../tests/SourceOracle.lean#L18) · [`tests/source.emel`](../tests/source.emel#L6)
-- 2進・10進・16進混在の添字に対する32例を3ターゲットで実行。2演算子の25通り、配列・添字・各分岐の失敗と零除算。評価順と終了値、両出力を照合。boundsの有効化はLean側だけ。 [`tools/targets.py`](../tools/targets.py#L486) · [`tests/index.emel`](../tests/index.emel#L5) · [`tests/IndexOracle.lean`](../tests/IndexOracle.lean#L13)
+- 2進・10進・16進混在の添字に対する32例を3ターゲットで実行。2演算子の25通り、配列・添字・各分岐の失敗と零除算。評価順と終了値、両出力を照合。boundsの有効化はLean側だけ。 [`tools/targets.py`](../tools/targets.py#L491) · [`tests/index.emel`](../tests/index.emel#L5) · [`tests/IndexOracle.lean`](../tests/IndexOracle.lean#L13)
 
 ## text-expression
 
@@ -1492,42 +1889,42 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[lex.source]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L5)　2.1 Source files
-- [`[lex.comment]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L11)　2.2 Comments
-- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L38)　2.4 Literals
-- [`[grammar.lex]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/grammar.md#L11)　17.2 Lexical grammar
-- [`[grammar.expr]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/grammar.md#L150)　17.5 Expressions
-- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L161)　6.6 Operators
-- [`[fn.match]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L100)　6.5 match and patterns
-- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
-- [`[dyn.defect]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L41)　14.4 Defect propagation
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
-- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
+- [`[lex.source]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L5)　2.1 Source files
+- [`[lex.comment]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L12)　2.2 Comments
+- [`[lex.literal]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L39)　2.4 Literals
+- [`[grammar.lex]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/grammar.md#L11)　17.2 Lexical grammar
+- [`[grammar.expr]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/grammar.md#L150)　17.5 Expressions
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[fn.match]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L100)　6.5 match and patterns
+- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
+- [`[dyn.defect]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L41)　14.4 Defect propagation
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
 
 ### 実装
 
-- [`crates/emela-syntax/src/lexer.rs:31`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer.rs#L31)
-- [`crates/emela-resolve/src/hir.rs:309`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-resolve/src/hir.rs#L309)
-- [`crates/emela-syntax/src/parser/grammar/expressions.rs:525`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/parser/grammar/expressions.rs#L525)
-- [`crates/emela-types/src/body.rs:2011`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-types/src/body.rs#L2011)
-- [`crates/emela-core/src/opt/reduce/fold.rs:100`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/fold.rs#L100)
-- [`crates/emela-core/src/opt/fusion/option.rs:222`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/fusion/option.rs#L222)
-- [`crates/emela-core/src/opt/reduce/bounds.rs:469`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/reduce/bounds.rs#L469)
-- [`crates/emela-core/src/opt/analysis/ranges.rs:454`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/src/opt/analysis/ranges.rs#L454)
-- [`crates/emela-lir/src/heap/defects.rs:258`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lir/src/heap/defects.rs#L258)
-- [`crates/emela-lir/src/heap/defects.rs:788`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lir/src/heap/defects.rs#L788)
-- [`crates/emela-codegen-js/src/emit.rs:817`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/emit.rs#L817)
-- [`crates/emela-codegen-js/src/runtime.mjs:448`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L448)
-- [`crates/emela-codegen-js/src/runtime.mjs:453`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L453)
-- [`crates/emela-codegen-js/src/runtime.mjs:459`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L459)
-- [`crates/emela-codegen-js/src/runtime.mjs:464`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L464)
-- [`crates/emela-codegen-c/src/emit/mod.rs:1617`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emit/mod.rs#L1617)
-- [`crates/emela-codegen-c/src/emela_runtime.h:325`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.h#L325)
-- [`crates/emela-codegen-c/src/emela_runtime.h:330`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.h#L330)
-- [`crates/emela-codegen-c/src/emela_runtime.h:337`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.h#L337)
-- [`crates/emela-codegen-wasm/src/emit/lower.rs:624`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/lower.rs#L624)
-- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:46`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L46)
-- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:82`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L82)
+- [`crates/emela-syntax/src/lexer.rs:31`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer.rs#L31)
+- [`crates/emela-resolve/src/hir.rs:310`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-resolve/src/hir.rs#L310)
+- [`crates/emela-syntax/src/parser/grammar/expressions.rs:525`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/parser/grammar/expressions.rs#L525)
+- [`crates/emela-types/src/body.rs:2001`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-types/src/body.rs#L2001)
+- [`crates/emela-core/src/opt/reduce/fold.rs:100`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/fold.rs#L100)
+- [`crates/emela-core/src/opt/fusion/option.rs:222`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/fusion/option.rs#L222)
+- [`crates/emela-core/src/opt/reduce/bounds.rs:469`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/reduce/bounds.rs#L469)
+- [`crates/emela-core/src/opt/analysis/ranges.rs:454`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/src/opt/analysis/ranges.rs#L454)
+- [`crates/emela-lir/src/heap/defects.rs:258`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lir/src/heap/defects.rs#L258)
+- [`crates/emela-lir/src/heap/defects.rs:805`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lir/src/heap/defects.rs#L805)
+- [`crates/emela-codegen-js/src/emit.rs:834`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/emit.rs#L834)
+- [`crates/emela-codegen-js/src/runtime.mjs:451`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L451)
+- [`crates/emela-codegen-js/src/runtime.mjs:456`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L456)
+- [`crates/emela-codegen-js/src/runtime.mjs:462`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L462)
+- [`crates/emela-codegen-js/src/runtime.mjs:467`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L467)
+- [`crates/emela-codegen-c/src/emit/mod.rs:1747`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emit/mod.rs#L1747)
+- [`crates/emela-codegen-c/src/emela_runtime.h:328`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.h#L328)
+- [`crates/emela-codegen-c/src/emela_runtime.h:333`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.h#L333)
+- [`crates/emela-codegen-c/src/emela_runtime.h:340`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.h#L340)
+- [`crates/emela-codegen-wasm/src/emit/lower.rs:624`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/lower.rs#L624)
+- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:47`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L47)
+- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:83`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L83)
 
 ### 定理
 
@@ -1557,34 +1954,34 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[api.int]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L138)　Int (`core/int.emel`)
-- [`[api.int64]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L160)　Int64 (`core/int64.emel`)
-- [`[api.uint8]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L178)　UInt8 (`core/uint8.emel`)
-- [`[api.uint]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L196)　UInt (`core/uint.emel`)
-- [`[api.uint64]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L215)　UInt64 (`core/uint64.emel`)
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[api.int]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L138)　Int (`core/int.emel`)
+- [`[api.int64]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L160)　Int64 (`core/int64.emel`)
+- [`[api.uint8]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L178)　UInt8 (`core/uint8.emel`)
+- [`[api.uint]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L196)　UInt (`core/uint.emel`)
+- [`[api.uint64]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L215)　UInt64 (`core/uint64.emel`)
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
 
 ### 実装
 
-- [`crates/emela-core/lib/core/int.emel:25`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/int.emel#L25)
-- [`crates/emela-core/lib/core/int.emel:29`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/int.emel#L29)
-- [`crates/emela-core/lib/core/int64.emel:17`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/int64.emel#L17)
-- [`crates/emela-core/lib/core/int64.emel:21`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/int64.emel#L21)
-- [`crates/emela-core/lib/core/uint8.emel:38`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/uint8.emel#L38)
-- [`crates/emela-core/lib/core/uint8.emel:42`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/uint8.emel#L42)
-- [`crates/emela-core/lib/core/uint.emel:42`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/uint.emel#L42)
-- [`crates/emela-core/lib/core/uint.emel:46`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/uint.emel#L46)
-- [`crates/emela-core/lib/core/uint64.emel:50`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/uint64.emel#L50)
-- [`crates/emela-core/lib/core/uint64.emel:54`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/uint64.emel#L54)
-- [`crates/emela-codegen-js/src/emit/builtins.rs:31`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/emit/builtins.rs#L31)
-- [`crates/emela-codegen-js/src/runtime.mjs:1066`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L1066)
-- [`crates/emela-codegen-js/src/runtime.mjs:1181`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L1181)
-- [`crates/emela-codegen-c/src/emit/builtin.rs:327`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emit/builtin.rs#L327)
-- [`crates/emela-codegen-c/src/emela_runtime.c:1056`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.c#L1056)
-- [`crates/emela-codegen-c/src/emela_runtime.c:1126`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.c#L1126)
-- [`crates/emela-codegen-wasm/src/emit/builtins.rs:732`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/builtins.rs#L732)
-- [`crates/emela-codegen-wasm/src/emit/builtins.rs:819`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/builtins.rs#L819)
-- [`crates/emela-codegen-wasm/src/emit/runtime/number/option.rs:180`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/runtime/number/option.rs#L180)
+- [`crates/emela-core/lib/core/int.emel:25`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/int.emel#L25)
+- [`crates/emela-core/lib/core/int.emel:29`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/int.emel#L29)
+- [`crates/emela-core/lib/core/int64.emel:17`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/int64.emel#L17)
+- [`crates/emela-core/lib/core/int64.emel:21`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/int64.emel#L21)
+- [`crates/emela-core/lib/core/uint8.emel:38`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/uint8.emel#L38)
+- [`crates/emela-core/lib/core/uint8.emel:42`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/uint8.emel#L42)
+- [`crates/emela-core/lib/core/uint.emel:42`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/uint.emel#L42)
+- [`crates/emela-core/lib/core/uint.emel:46`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/uint.emel#L46)
+- [`crates/emela-core/lib/core/uint64.emel:50`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/uint64.emel#L50)
+- [`crates/emela-core/lib/core/uint64.emel:54`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/uint64.emel#L54)
+- [`crates/emela-codegen-js/src/emit/builtins.rs:31`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/emit/builtins.rs#L31)
+- [`crates/emela-codegen-js/src/runtime.mjs:1080`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L1080)
+- [`crates/emela-codegen-js/src/runtime.mjs:1195`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L1195)
+- [`crates/emela-codegen-c/src/emit/builtin.rs:327`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emit/builtin.rs#L327)
+- [`crates/emela-codegen-c/src/emela_runtime.c:1065`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.c#L1065)
+- [`crates/emela-codegen-c/src/emela_runtime.c:1135`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.c#L1135)
+- [`crates/emela-codegen-wasm/src/emit/builtins.rs:732`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/builtins.rs#L732)
+- [`crates/emela-codegen-wasm/src/emit/builtins.rs:819`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/builtins.rs#L819)
+- [`crates/emela-codegen-wasm/src/emit/runtime/number/option.rs:180`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/runtime/number/option.rs#L180)
 
 ### 定理
 
@@ -1602,7 +1999,7 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 実装との照合
 
-- 整数5型の検査付き加算・減算。UInt8の全65,536組と4型の境界340組を各ターゲットで実行し、Someの中身とNoneをLeanと照合。 [`tools/targets.py`](../tools/targets.py#L443) · [`tests/checked.emel`](../tests/checked.emel#L3) · [`tests/CheckedOracle.lean`](../tests/CheckedOracle.lean#L9)
+- 整数5型の検査付き加算・減算。UInt8の全65,536組と4型の境界340組を各ターゲットで実行し、Someの中身とNoneをLeanと照合。 [`tools/targets.py`](../tools/targets.py#L448) · [`tests/checked.emel`](../tests/checked.emel#L3) · [`tests/CheckedOracle.lean`](../tests/CheckedOracle.lean#L9)
 
 ## checked-index
 
@@ -1612,15 +2009,15 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[api.int]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L138)　Int (`core/int.emel`)
-- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[api.int]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L138)　Int (`core/int.emel`)
+- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
 
 ### 実装
 
-- [`crates/emela-core/lib/std/array.emel:228`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L228)
-- [`crates/emela-core/lib/core/int.emel:25`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/int.emel#L25)
-- [`crates/emela-core/lib/core/int.emel:29`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/int.emel#L29)
+- [`crates/emela-core/lib/std/array.emel:228`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L228)
+- [`crates/emela-core/lib/core/int.emel:25`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/int.emel#L25)
+- [`crates/emela-core/lib/core/int.emel:29`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/int.emel#L29)
 
 ### 定理
 
@@ -1630,7 +2027,7 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 実装との照合
 
-- 7種類の上端に対し、下端を0・上端の半分・最後の位置から選んだ18区間。和と、差を先に取って求めた中央位置のOptionを各ターゲットで照合。 [`tests/checked.emel`](../tests/checked.emel#L13) · [`tests/CheckedOracle.lean`](../tests/CheckedOracle.lean#L17) · [`tools/targets.py`](../tools/targets.py#L462)
+- 7種類の上端に対し、下端を0・上端の半分・最後の位置から選んだ18区間。和と、差を先に取って求めた中央位置のOptionを各ターゲットで照合。 [`tests/checked.emel`](../tests/checked.emel#L13) · [`tests/CheckedOracle.lean`](../tests/CheckedOracle.lean#L17) · [`tools/targets.py`](../tools/targets.py#L467)
 
 ## array-bounds
 
@@ -1640,17 +2037,17 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
-- [`[target]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L1)　16. Targets
+- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
+- [`[target]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L1)　16. Targets
 
 ### 実装
 
-- [`crates/emela-codegen-js/src/runtime.mjs:987`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L987)
-- [`crates/emela-codegen-js/src/runtime.mjs:1011`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L1011)
-- [`crates/emela-codegen-c/src/emela_runtime.c:853`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.c#L853)
-- [`crates/emela-codegen-c/src/emela_runtime.c:860`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.c#L860)
-- [`crates/emela-codegen-wasm/src/emit/runtime/array.rs:480`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/runtime/array.rs#L480)
-- [`crates/emela-codegen-wasm/src/emit/runtime/array.rs:511`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/runtime/array.rs#L511)
+- [`crates/emela-codegen-js/src/runtime.mjs:1001`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L1001)
+- [`crates/emela-codegen-js/src/runtime.mjs:1025`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L1025)
+- [`crates/emela-codegen-c/src/emela_runtime.c:862`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.c#L862)
+- [`crates/emela-codegen-c/src/emela_runtime.c:869`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.c#L869)
+- [`crates/emela-codegen-wasm/src/emit/runtime/array.rs:480`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/runtime/array.rs#L480)
+- [`crates/emela-codegen-wasm/src/emit/runtime/array.rs:511`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/runtime/array.rs#L511)
 
 ### 定理
 
@@ -1670,13 +2067,13 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
-- [`[dyn.memory]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/14-dynamics.md#L66)　14.6 Values and memory
+- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
+- [`[dyn.memory]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L66)　14.6 Values and memory
 
 ### 実装
 
-- [`crates/emela-codegen-js/src/runtime.mjs:1011`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L1011)
-- [`crates/emela-codegen-c/src/emela_runtime.c:860`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.c#L860)
+- [`crates/emela-codegen-js/src/runtime.mjs:1025`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L1025)
+- [`crates/emela-codegen-c/src/emela_runtime.c:869`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.c#L869)
 
 ### 定理
 
@@ -1696,13 +2093,13 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
 
 ### 実装
 
-- [`crates/emela-core/lib/std/array.emel:222`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L222)
-- [`crates/emela-core/lib/std/array.emel:226`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L226)
+- [`crates/emela-core/lib/std/array.emel:222`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L222)
+- [`crates/emela-core/lib/std/array.emel:226`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L226)
 
 ### 定理
 
@@ -1714,7 +2111,7 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 - 候補の差分が中央位置の式だけを変えることを検査。実配列の空・重複・不在・両端を含む7例で両コンパイラを3ターゲットで比較。 [`tests/array-candidate.emel`](../tests/array-candidate.emel#L4) · [`tools/candidates.py`](../tools/candidates.py#L98) · [`candidates/array-midpoint.diff`](../candidates/array-midpoint.diff#L8)
 - 3ターゲットで短絡時の出力、配列の参照と更新・検索、List、Option、Queueの例を比較。 [`tests/main.emel`](../tests/main.emel#L22) · [`tests/rules.expected`](../tests/rules.expected#L1)
-- lower_bound、bisect、binary_searchの本体を仮想配列で実行。14種類の長さで整列済み160例と未整列23例。現行式と修正候補の両方で挿入位置と一致判定を3ターゲットで比較。 [`tools/targets.py`](../tools/targets.py#L295) · [`tools/targets.py`](../tools/targets.py#L336) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L17) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L34)
+- lower_bound、bisect、binary_searchの本体を仮想配列で実行。14種類の長さで整列済み160例と未整列23例。現行式と修正候補の両方で挿入位置と一致判定を3ターゲットで比較。 [`tools/targets.py`](../tools/targets.py#L300) · [`tools/targets.py`](../tools/targets.py#L341) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L17) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L34)
 
 ## midpoint
 
@@ -1724,12 +2121,12 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
 
 ### 実装
 
-- [`crates/emela-core/lib/std/array.emel:228`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L228)
+- [`crates/emela-core/lib/std/array.emel:228`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L228)
 
 ### 定理
 
@@ -1743,7 +2140,7 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 実装との照合
 
-- lower_bound、bisect、binary_searchの本体を仮想配列で実行。14種類の長さで整列済み160例と未整列23例。現行式と修正候補の両方で挿入位置と一致判定を3ターゲットで比較。 [`tools/targets.py`](../tools/targets.py#L295) · [`tools/targets.py`](../tools/targets.py#L336) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L17) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L34)
+- lower_bound、bisect、binary_searchの本体を仮想配列で実行。14種類の長さで整列済み160例と未整列23例。現行式と修正候補の両方で挿入位置と一致判定を3ターゲットで比較。 [`tools/targets.py`](../tools/targets.py#L300) · [`tools/targets.py`](../tools/targets.py#L341) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L17) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L34)
 
 ## alternative
 
@@ -1753,12 +2150,12 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
 
 ### 実装
 
-- [`crates/emela-core/lib/std/array.emel:228`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L228)
+- [`crates/emela-core/lib/std/array.emel:228`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L228)
 
 ### 定理
 
@@ -1768,7 +2165,7 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 ### 実装との照合
 
 - 候補の差分が中央位置の式だけを変えることを検査。実配列の空・重複・不在・両端を含む7例で両コンパイラを3ターゲットで比較。 [`tests/array-candidate.emel`](../tests/array-candidate.emel#L4) · [`tools/candidates.py`](../tools/candidates.py#L98) · [`candidates/array-midpoint.diff`](../candidates/array-midpoint.diff#L8)
-- lower_bound、bisect、binary_searchの本体を仮想配列で実行。14種類の長さで整列済み160例と未整列23例。現行式と修正候補の両方で挿入位置と一致判定を3ターゲットで比較。 [`tools/targets.py`](../tools/targets.py#L295) · [`tools/targets.py`](../tools/targets.py#L336) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L17) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L34)
+- lower_bound、bisect、binary_searchの本体を仮想配列で実行。14種類の長さで整列済み160例と未整列23例。現行式と修正候補の両方で挿入位置と一致判定を3ターゲットで比較。 [`tools/targets.py`](../tools/targets.py#L300) · [`tools/targets.py`](../tools/targets.py#L341) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L17) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L34)
 
 ## binary-search
 
@@ -1778,14 +2175,14 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
 
 ### 実装
 
-- [`crates/emela-core/lib/std/array.emel:222`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L222)
-- [`crates/emela-core/lib/std/array.emel:226`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L226)
-- [`crates/emela-core/lib/std/array.emel:240`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L240)
+- [`crates/emela-core/lib/std/array.emel:222`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L222)
+- [`crates/emela-core/lib/std/array.emel:226`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L226)
+- [`crates/emela-core/lib/std/array.emel:240`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L240)
 
 ### 定理
 
@@ -1799,7 +2196,7 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 - 候補の差分が中央位置の式だけを変えることを検査。実配列の空・重複・不在・両端を含む7例で両コンパイラを3ターゲットで比較。 [`tests/array-candidate.emel`](../tests/array-candidate.emel#L4) · [`tools/candidates.py`](../tools/candidates.py#L98) · [`candidates/array-midpoint.diff`](../candidates/array-midpoint.diff#L8)
 - 3ターゲットで短絡時の出力、配列の参照と更新・検索、List、Option、Queueの例を比較。 [`tests/main.emel`](../tests/main.emel#L22) · [`tests/rules.expected`](../tests/rules.expected#L1)
-- lower_bound、bisect、binary_searchの本体を仮想配列で実行。14種類の長さで整列済み160例と未整列23例。現行式と修正候補の両方で挿入位置と一致判定を3ターゲットで比較。 [`tools/targets.py`](../tools/targets.py#L295) · [`tools/targets.py`](../tools/targets.py#L336) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L17) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L34)
+- lower_bound、bisect、binary_searchの本体を仮想配列で実行。14種類の長さで整列済み160例と未整列23例。現行式と修正候補の両方で挿入位置と一致判定を3ターゲットで比較。 [`tools/targets.py`](../tools/targets.py#L300) · [`tools/targets.py`](../tools/targets.py#L341) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L17) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L34)
 
 ## search-limit
 
@@ -1809,16 +2206,16 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
 
 ### 実装
 
-- [`crates/emela-core/lib/std/array.emel:222`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L222)
-- [`crates/emela-core/lib/std/array.emel:226`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L226)
-- [`crates/emela-core/lib/std/array.emel:228`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L228)
-- [`crates/emela-core/lib/std/array.emel:240`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L240)
-- [`crates/emela-core/lib/std/array.emel:243`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L243)
+- [`crates/emela-core/lib/std/array.emel:222`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L222)
+- [`crates/emela-core/lib/std/array.emel:226`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L226)
+- [`crates/emela-core/lib/std/array.emel:228`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L228)
+- [`crates/emela-core/lib/std/array.emel:240`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L240)
+- [`crates/emela-core/lib/std/array.emel:243`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L243)
 
 ### 定理
 
@@ -1836,7 +2233,7 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 実装との照合
 
-- lower_bound、bisect、binary_searchの本体を仮想配列で実行。14種類の長さで整列済み160例と未整列23例。現行式と修正候補の両方で挿入位置と一致判定を3ターゲットで比較。 [`tools/targets.py`](../tools/targets.py#L295) · [`tools/targets.py`](../tools/targets.py#L336) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L17) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L34)
+- lower_bound、bisect、binary_searchの本体を仮想配列で実行。14種類の長さで整列済み160例と未整列23例。現行式と修正候補の両方で挿入位置と一致判定を3ターゲットで比較。 [`tools/targets.py`](../tools/targets.py#L300) · [`tools/targets.py`](../tools/targets.py#L341) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L17) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L34)
 
 ## search-targets
 
@@ -1846,26 +2243,26 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
-- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L161)　6.6 Operators
+- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[fn.operator]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L161)　6.6 Operators
 
 ### 実装
 
-- [`crates/emela-core/lib/std/array.emel:226`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L226)
-- [`crates/emela-core/lib/std/array.emel:240`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L240)
-- [`crates/emela-codegen-js/src/runtime.mjs:987`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L987)
-- [`crates/emela-codegen-c/src/emela_runtime.c:853`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.c#L853)
-- [`crates/emela-codegen-wasm/src/emit/runtime/array.rs:480`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/runtime/array.rs#L480)
-- [`crates/emela-codegen-js/src/runtime.mjs:448`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/runtime.mjs#L448)
-- [`crates/emela-codegen-js/src/emit.rs:817`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-js/src/emit.rs#L817)
-- [`crates/emela-codegen-c/src/emit/mod.rs:1617`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emit/mod.rs#L1617)
-- [`crates/emela-codegen-c/src/emela_runtime.h:325`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.h#L325)
-- [`crates/emela-codegen-c/src/emela_runtime.h:330`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-c/src/emela_runtime.h#L330)
-- [`crates/emela-codegen-wasm/src/emit/lower.rs:624`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/lower.rs#L624)
-- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:46`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L46)
-- [`crates/emela-lir/src/heap/defects.rs:258`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lir/src/heap/defects.rs#L258)
-- [`crates/emela-lir/src/heap/defects.rs:788`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lir/src/heap/defects.rs#L788)
+- [`crates/emela-core/lib/std/array.emel:226`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L226)
+- [`crates/emela-core/lib/std/array.emel:240`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L240)
+- [`crates/emela-codegen-js/src/runtime.mjs:1001`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L1001)
+- [`crates/emela-codegen-c/src/emela_runtime.c:862`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.c#L862)
+- [`crates/emela-codegen-wasm/src/emit/runtime/array.rs:480`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/runtime/array.rs#L480)
+- [`crates/emela-codegen-js/src/runtime.mjs:451`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/runtime.mjs#L451)
+- [`crates/emela-codegen-js/src/emit.rs:834`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-js/src/emit.rs#L834)
+- [`crates/emela-codegen-c/src/emit/mod.rs:1747`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emit/mod.rs#L1747)
+- [`crates/emela-codegen-c/src/emela_runtime.h:328`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.h#L328)
+- [`crates/emela-codegen-c/src/emela_runtime.h:333`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-c/src/emela_runtime.h#L333)
+- [`crates/emela-codegen-wasm/src/emit/lower.rs:624`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/lower.rs#L624)
+- [`crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs:47`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-codegen-wasm/src/emit/runtime/number/numeric.rs#L47)
+- [`crates/emela-lir/src/heap/defects.rs:258`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lir/src/heap/defects.rs#L258)
+- [`crates/emela-lir/src/heap/defects.rs:805`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lir/src/heap/defects.rs#L805)
 
 ### 定理
 
@@ -1889,7 +2286,7 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 実装との照合
 
-- lower_bound、bisect、binary_searchの本体を仮想配列で実行。14種類の長さで整列済み160例と未整列23例。現行式と修正候補の両方で挿入位置と一致判定を3ターゲットで比較。 [`tools/targets.py`](../tools/targets.py#L295) · [`tools/targets.py`](../tools/targets.py#L336) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L17) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L34)
+- lower_bound、bisect、binary_searchの本体を仮想配列で実行。14種類の長さで整列済み160例と未整列23例。現行式と修正候補の両方で挿入位置と一致判定を3ターゲットで比較。 [`tools/targets.py`](../tools/targets.py#L300) · [`tools/targets.py`](../tools/targets.py#L341) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L17) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L34)
 
 ## missed-match
 
@@ -1899,13 +2296,13 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
 
 ### 実装
 
-- [`crates/emela-core/lib/std/array.emel:228`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L228)
-- [`crates/emela-core/lib/std/array.emel:240`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L240)
+- [`crates/emela-core/lib/std/array.emel:228`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L228)
+- [`crates/emela-core/lib/std/array.emel:240`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L240)
 
 ### 定理
 
@@ -1913,7 +2310,7 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 実装との照合
 
-- lower_bound、bisect、binary_searchの本体を仮想配列で実行。14種類の長さで整列済み160例と未整列23例。現行式と修正候補の両方で挿入位置と一致判定を3ターゲットで比較。 [`tools/targets.py`](../tools/targets.py#L295) · [`tools/targets.py`](../tools/targets.py#L336) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L17) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L34)
+- lower_bound、bisect、binary_searchの本体を仮想配列で実行。14種類の長さで整列済み160例と未整列23例。現行式と修正候補の両方で挿入位置と一致判定を3ターゲットで比較。 [`tools/targets.py`](../tools/targets.py#L300) · [`tools/targets.py`](../tools/targets.py#L341) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L17) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L34)
 
 ## binary-alternative
 
@@ -1923,12 +2320,12 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[api.std.array]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L403)　Std.Array (`std/array.emel`)
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
 
 ### 実装
 
-- [`crates/emela-core/lib/std/array.emel:240`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/std/array.emel#L240)
+- [`crates/emela-core/lib/std/array.emel:240`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/array.emel#L240)
 
 ### 定理
 
@@ -1937,7 +2334,41 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 ### 実装との照合
 
 - 候補の差分が中央位置の式だけを変えることを検査。実配列の空・重複・不在・両端を含む7例で両コンパイラを3ターゲットで比較。 [`tests/array-candidate.emel`](../tests/array-candidate.emel#L4) · [`tools/candidates.py`](../tools/candidates.py#L98) · [`candidates/array-midpoint.diff`](../candidates/array-midpoint.diff#L8)
-- lower_bound、bisect、binary_searchの本体を仮想配列で実行。14種類の長さで整列済み160例と未整列23例。現行式と修正候補の両方で挿入位置と一致判定を3ターゲットで比較。 [`tools/targets.py`](../tools/targets.py#L295) · [`tools/targets.py`](../tools/targets.py#L336) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L17) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L34)
+- lower_bound、bisect、binary_searchの本体を仮想配列で実行。14種類の長さで整列済み160例と未整列23例。現行式と修正候補の両方で挿入位置と一致判定を3ターゲットで比較。 [`tools/targets.py`](../tools/targets.py#L300) · [`tools/targets.py`](../tools/targets.py#L341) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L17) · [`tests/SearchOracle.lean`](../tests/SearchOracle.lean#L34)
+
+## ordered-predicates
+
+**Map と Set の any・all は中順の最初の決定または失敗で止まる**　抽出＋モデル
+
+有限二分木の中順がキー順で、各要素に対する述語の結果が固定という前提。呼出し列と値・失敗を比較。平衡化、比較関数、効果による述語の変化は範囲外。
+
+### 仕様
+
+- [`[api.std.map]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L439)　Std.Map (`std/map.emel`)
+- [`[api.std.set]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L466)　Std.Set (`std/set.emel`)
+- [`[lib.api-rules]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/15-stdlib.md#L244)　15.4 API conventions
+- [`[dyn.order]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/14-dynamics.md#L5)　14.1 Evaluation order
+
+### 実装
+
+- [`crates/emela-core/lib/std/map.emel:142`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/map.emel#L142)
+- [`crates/emela-core/lib/std/map.emel:150`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/map.emel#L150)
+- [`crates/emela-core/lib/std/set.emel:54`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/set.emel#L54)
+- [`crates/emela-core/lib/std/set.emel:59`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/std/set.emel#L59)
+
+### 定理
+
+- [`Emela.OrderedPredicates.scan_append`](../Emela/OrderedPredicates.lean#L31)
+- [`Emela.OrderedPredicates.tree_order`](../Emela/OrderedPredicates.lean#L41)
+- [`Emela.OrderedPredicates.all_visited`](../Emela/OrderedPredicates.lean#L47)
+- [`Emela.OrderedPredicates.first_stop`](../Emela/OrderedPredicates.lean#L55)
+- [`Emela.OrderedPredicates.any_result`](../Emela/OrderedPredicates.lean#L62)
+- [`Emela.OrderedPredicates.all_result`](../Emela/OrderedPredicates.lean#L71)
+- [`Emela.OrderedPredicates.set_projection`](../Emela/OrderedPredicates.lean#L80)
+
+### 実装との照合
+
+- Map・Set の any・all で、空入力、決定、失敗、最後まで続く場合の呼出し列と結果を3ターゲットでLeanと照合。 [`tests/ordered.emel`](../tests/ordered.emel#L7) · [`tests/OrderedOracle.lean`](../tests/OrderedOracle.lean#L6) · [`tools/targets.py`](../tools/targets.py#L585)
 
 ## lists
 
@@ -1947,27 +2378,27 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[api.list]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L29)　List (`core/list.emel`)
-- [`[target.number]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/16-targets.md#L11)　16.1 Numbers
+- [`[api.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L29)　List (`core/list.emel`)
+- [`[target.number]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/16-targets.md#L11)　16.1 Numbers
 
 ### 実装
 
-- [`crates/emela-core/lib/core/list.emel:32`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L32)
-- [`crates/emela-core/lib/core/list.emel:90`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L90)
-- [`crates/emela-core/lib/core/list.emel:85`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L85)
-- [`crates/emela-core/lib/core/list.emel:98`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L98)
-- [`crates/emela-core/lib/core/list.emel:11`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L11)
-- [`crates/emela-core/lib/core/list.emel:27`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L27)
-- [`crates/emela-core/lib/core/list.emel:108`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L108)
-- [`crates/emela-core/lib/core/list.emel:206`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L206)
-- [`crates/emela-core/lib/core/list.emel:215`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L215)
-- [`crates/emela-core/lib/core/list.emel:114`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L114)
-- [`crates/emela-core/lib/core/list.emel:161`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L161)
-- [`crates/emela-core/lib/core/list.emel:243`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L243)
-- [`crates/emela-core/lib/core/list.emel:44`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L44)
-- [`crates/emela-core/lib/core/list.emel:60`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L60)
-- [`crates/emela-core/lib/core/list.emel:173`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L173)
-- [`crates/emela-core/lib/core/list.emel:185`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L185)
+- [`crates/emela-core/lib/core/list.emel:32`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L32)
+- [`crates/emela-core/lib/core/list.emel:90`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L90)
+- [`crates/emela-core/lib/core/list.emel:85`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L85)
+- [`crates/emela-core/lib/core/list.emel:98`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L98)
+- [`crates/emela-core/lib/core/list.emel:11`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L11)
+- [`crates/emela-core/lib/core/list.emel:27`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L27)
+- [`crates/emela-core/lib/core/list.emel:108`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L108)
+- [`crates/emela-core/lib/core/list.emel:206`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L206)
+- [`crates/emela-core/lib/core/list.emel:215`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L215)
+- [`crates/emela-core/lib/core/list.emel:114`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L114)
+- [`crates/emela-core/lib/core/list.emel:161`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L161)
+- [`crates/emela-core/lib/core/list.emel:243`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L243)
+- [`crates/emela-core/lib/core/list.emel:44`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L44)
+- [`crates/emela-core/lib/core/list.emel:60`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L60)
+- [`crates/emela-core/lib/core/list.emel:173`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L173)
+- [`crates/emela-core/lib/core/list.emel:185`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L185)
 
 ### 定理
 
@@ -2002,16 +2433,16 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[api.list]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L29)　List (`core/list.emel`)
-- [`[trait.builtin]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/10-traits.md#L156)　10.6 Built-in traits
+- [`[api.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L29)　List (`core/list.emel`)
+- [`[trait.builtin]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/10-traits.md#L156)　10.6 Built-in traits
 
 ### 実装
 
-- [`crates/emela-core/lib/core/list.emel:287`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L287)
-- [`crates/emela-core/lib/core/list.emel:250`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L250)
-- [`crates/emela-core/lib/core/list.emel:254`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L254)
-- [`crates/emela-core/lib/core/list.emel:262`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L262)
-- [`crates/emela-core/lib/core/list.emel:275`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/list.emel#L275)
+- [`crates/emela-core/lib/core/list.emel:287`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L287)
+- [`crates/emela-core/lib/core/list.emel:250`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L250)
+- [`crates/emela-core/lib/core/list.emel:254`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L254)
+- [`crates/emela-core/lib/core/list.emel:262`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L262)
+- [`crates/emela-core/lib/core/list.emel:275`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/list.emel#L275)
 
 ### 定理
 
@@ -2037,13 +2468,13 @@ boundsは既定で無効。融合済みの同じ配列・添字、正しい長�
 
 ### 仕様
 
-- [`[api.option]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L77)　Option (`core/option.emel`)
-- [`[error.fail]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/07-errors.md#L20)　7.2 fail
+- [`[api.option]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L77)　Option (`core/option.emel`)
+- [`[error.fail]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/07-errors.md#L20)　7.2 fail
 
 ### 実装
 
-- [`crates/emela-core/lib/core/option.emel:7`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/option.emel#L7)
-- [`crates/emela-core/lib/core/option.emel:49`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/option.emel#L49)
+- [`crates/emela-core/lib/core/option.emel:7`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/option.emel#L7)
+- [`crates/emela-core/lib/core/option.emel:49`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/option.emel#L49)
 
 ### 定理
 
@@ -2067,11 +2498,11 @@ OkとErrをLeanのExceptで表す。機能フラグによる可視性は未証�
 
 ### 仕様
 
-- [`[api.result]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L92)　Result (`core/result.emel`)
+- [`[api.result]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L92)　Result (`core/result.emel`)
 
 ### 実装
 
-- [`crates/emela-core/lib/core/result.emel:9`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/result.emel#L9)
+- [`crates/emela-core/lib/core/result.emel:9`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/result.emel#L9)
 
 ### 定理
 
@@ -2080,7 +2511,7 @@ OkとErrをLeanのExceptで表す。機能フラグによる可視性は未証�
 
 ### 実装との照合
 
-- 実験機能option-error-operatorsを有効にし、3ターゲットでBoolの不正入力保存とResultの5関数を確認。 [`tests/library.emel`](../tests/library.emel#L37) · [`tests/library.emel`](../tests/library.emel#L52) · [`tools/targets.py`](../tools/targets.py#L522)
+- 実験機能option-error-operatorsを有効にし、3ターゲットでBoolの不正入力保存とResultの5関数を確認。 [`tests/library.emel`](../tests/library.emel#L37) · [`tests/library.emel`](../tests/library.emel#L52) · [`tools/targets.py`](../tools/targets.py#L601)
 
 ## bool-text
 
@@ -2090,12 +2521,12 @@ OkとErrをLeanのExceptで表す。機能フラグによる可視性は未証�
 
 ### 仕様
 
-- [`[api.bool]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L131)　Bool (`core/bool.emel`)
+- [`[api.bool]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L131)　Bool (`core/bool.emel`)
 
 ### 実装
 
-- [`crates/emela-core/lib/core/bool.emel:4`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/bool.emel#L4)
-- [`crates/emela-core/lib/core/bool.emel:13`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/core/bool.emel#L13)
+- [`crates/emela-core/lib/core/bool.emel:4`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/bool.emel#L4)
+- [`crates/emela-core/lib/core/bool.emel:13`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/core/bool.emel#L13)
 
 ### 定理
 
@@ -2104,7 +2535,7 @@ OkとErrをLeanのExceptで表す。機能フラグによる可視性は未証�
 
 ### 実装との照合
 
-- 実験機能option-error-operatorsを有効にし、3ターゲットでBoolの不正入力保存とResultの5関数を確認。 [`tests/library.emel`](../tests/library.emel#L37) · [`tests/library.emel`](../tests/library.emel#L52) · [`tools/targets.py`](../tools/targets.py#L522)
+- 実験機能option-error-operatorsを有効にし、3ターゲットでBoolの不正入力保存とResultの5関数を確認。 [`tests/library.emel`](../tests/library.emel#L37) · [`tests/library.emel`](../tests/library.emel#L52) · [`tools/targets.py`](../tools/targets.py#L601)
 
 ## line
 
@@ -2114,12 +2545,12 @@ OkとErrをLeanのExceptで表す。機能フラグによる可視性は未証�
 
 ### 仕様
 
-- [`[task.queue]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/11-concurrency.md#L282)　11.9 Queue
+- [`[task.queue]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/11-concurrency.md#L282)　11.9 Queue
 
 ### 実装
 
-- [`crates/emela-core/lib/rootstock/line.emel:15`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/rootstock/line.emel#L15)
-- [`crates/emela-core/lib/rootstock/line.emel:22`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/rootstock/line.emel#L22)
+- [`crates/emela-core/lib/rootstock/line.emel:15`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/rootstock/line.emel#L15)
+- [`crates/emela-core/lib/rootstock/line.emel:22`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/rootstock/line.emel#L22)
 
 ### 定理
 
@@ -2143,14 +2574,14 @@ OkとErrをLeanのExceptで表す。機能フラグによる可視性は未証�
 
 ### 仕様
 
-- [`[task.queue]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/11-concurrency.md#L282)　11.9 Queue
-- [`[api.std.queue]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L820)　Std.Queue (`std/queue.emel`)
+- [`[task.queue]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/11-concurrency.md#L282)　11.9 Queue
+- [`[api.std.queue]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L820)　Std.Queue (`std/queue.emel`)
 
 ### 実装
 
-- [`crates/emela-core/lib/rootstock/runtime.emel:129`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/rootstock/runtime.emel#L129)
-- [`crates/emela-core/lib/rootstock/runtime.emel:143`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/rootstock/runtime.emel#L143)
-- [`crates/emela-core/lib/rootstock/runtime.emel:167`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/rootstock/runtime.emel#L167)
+- [`crates/emela-core/lib/rootstock/runtime.emel:129`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/rootstock/runtime.emel#L129)
+- [`crates/emela-core/lib/rootstock/runtime.emel:143`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/rootstock/runtime.emel#L143)
+- [`crates/emela-core/lib/rootstock/runtime.emel:167`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/rootstock/runtime.emel#L167)
 
 ### 定理
 
@@ -2176,13 +2607,13 @@ OkとErrをLeanのExceptで表す。機能フラグによる可視性は未証�
 
 ### 仕様
 
-- [`[task.semaphore]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/11-concurrency.md#L222)　11.8 Semaphore
-- [`[api.std.semaphore]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/library/api.md#L805)　Std.Semaphore (`std/semaphore.emel`)
+- [`[task.semaphore]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/11-concurrency.md#L222)　11.8 Semaphore
+- [`[api.std.semaphore]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/library/api.md#L805)　Std.Semaphore (`std/semaphore.emel`)
 
 ### 実装
 
-- [`crates/emela-core/lib/rootstock/runtime.emel:219`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/rootstock/runtime.emel#L219)
-- [`crates/emela-core/lib/rootstock/runtime.emel:246`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-core/lib/rootstock/runtime.emel#L246)
+- [`crates/emela-core/lib/rootstock/runtime.emel:219`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/rootstock/runtime.emel#L219)
+- [`crates/emela-core/lib/rootstock/runtime.emel:246`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-core/lib/rootstock/runtime.emel#L246)
 
 ### 定理
 
@@ -2194,7 +2625,7 @@ OkとErrをLeanのExceptで表す。機能フラグによる可視性は未証�
 
 ### 実装との照合
 
-- 3ターゲットで全許可の取得、残数ゼロ時の再取得失敗、解放後の残数を照合。待機者なし。 [`tests/library.emel`](../tests/library.emel#L56) · [`tools/targets.py`](../tools/targets.py#L522)
+- 3ターゲットで全許可の取得、残数ゼロ時の再取得失敗、解放後の残数を照合。待機者なし。 [`tests/library.emel`](../tests/library.emel#L56) · [`tools/targets.py`](../tools/targets.py#L601)
 
 ## targets
 
@@ -2204,16 +2635,16 @@ OkとErrをLeanのExceptで表す。機能フラグによる可視性は未証�
 
 ### 仕様
 
-- [`[cmd.build]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/commands.md#L5)　emela check, build, run
-- [`[ext.decl]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/12-external.md#L7)　12.1 Declaration
-- [`[target.native]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/targets/native.md#L1)　16.7 The native target
+- [`[cmd.build]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/commands.md#L5)　emela check, build, run
+- [`[ext.decl]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/12-external.md#L7)　12.1 Declaration
+- [`[target.native]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/targets/native.md#L1)　16.7 The native target
 
 ### 実装
 
-- [`crates/emela-driver/src/target.rs:23`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/target.rs#L23)
-- [`crates/emela-driver/src/target.rs:43`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/target.rs#L43)
-- [`crates/emela-cli/src/main.rs:206`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-cli/src/main.rs#L206)
-- [`crates/emela-cli/src/main.rs:486`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-cli/src/main.rs#L486)
+- [`crates/emela-driver/src/target.rs:23`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/target.rs#L23)
+- [`crates/emela-driver/src/target.rs:43`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/target.rs#L43)
+- [`crates/emela-cli/src/main.rs:214`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-cli/src/main.rs#L214)
+- [`crates/emela-cli/src/main.rs:528`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-cli/src/main.rs#L528)
 
 ### 定理
 
@@ -2236,18 +2667,18 @@ OkとErrをLeanのExceptで表す。機能フラグによる可視性は未証�
 
 ### 仕様
 
-- [`[fmt]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/fmt.md#L1)　formatter
-- [`[fmt.io]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/fmt.md#L5)　Input and output
-- [`[cmd.fmt]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/commands.md#L241)　emela fmt
-- [`[lsp.formatting]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/lsp.md#L56)　Formatting
+- [`[fmt]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/fmt.md#L1)　formatter
+- [`[fmt.io]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/fmt.md#L5)　Input and output
+- [`[cmd.fmt]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/commands.md#L241)　emela fmt
+- [`[lsp.formatting]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/lsp.md#L56)　Formatting
 
 ### 実装
 
-- [`crates/emela-fmt/src/lib.rs:161`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-fmt/src/lib.rs#L161)
-- [`crates/emela-driver/src/command/fmt.rs:186`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/command/fmt.rs#L186)
-- [`crates/emela-cli/src/main.rs:807`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-cli/src/main.rs#L807)
-- [`crates/emela-lsp/src/server.rs:469`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lsp/src/server.rs#L469)
-- [`crates/emela-playground/src/lib.rs:74`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-playground/src/lib.rs#L74)
+- [`crates/emela-fmt/src/lib.rs:164`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-fmt/src/lib.rs#L164)
+- [`crates/emela-driver/src/command/fmt.rs:186`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/command/fmt.rs#L186)
+- [`crates/emela-cli/src/main.rs:869`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-cli/src/main.rs#L869)
+- [`crates/emela-lsp/src/server.rs:472`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lsp/src/server.rs#L472)
+- [`crates/emela-playground/src/lib.rs:74`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-playground/src/lib.rs#L74)
 
 ### 定理
 
@@ -2258,28 +2689,59 @@ OkとErrをLeanのExceptで表す。機能フラグによる可視性は未証�
 
 ### 実装との照合
 
-- CLIで変更検出時の無書込、コメント保持、2回目の不変性、不正な構文を含む原文の保持を確認。 [`tools/targets.py`](../tools/targets.py#L415)
+- CLIで変更検出時の無書込、コメント保持、2回目の不変性、不正な構文を含む原文の保持を確認。 [`tools/targets.py`](../tools/targets.py#L420)
+
+## public-signature
+
+**公開関数で W3003 が生じる条件と補う注釈、補完後に再適用しても変わらないこと**　抽出＋モデル
+
+解決済みの型と位置があり、可視なエラー・効果の有無を入力とする。テキスト編集は実例で検査し、型推論の保存は扱わない。
+
+### 仕様
+
+- [`[module.pub-signature]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/04-modules.md#L90)　4.5 Type annotations on public functions
+- [`[cmd.lint]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/commands.md#L259)　emela lint
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
+
+### 実装
+
+- [`crates/emela-driver/src/check/lints.rs:32`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/check/lints.rs#L32)
+- [`crates/emela-driver/src/diagnostic/code.rs:108`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/diagnostic/code.rs#L108)
+- [`crates/emela-driver/src/ide/actions.rs:175`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/ide/actions.rs#L175)
+
+### 定理
+
+- [`Emela.PublicSignature.registered`](../Emela/PublicSignature.lean#L23)
+- [`Emela.PublicSignature.trigger`](../Emela/PublicSignature.lean#L25)
+- [`Emela.PublicSignature.fails_iff`](../Emela/PublicSignature.lean#L31)
+- [`Emela.PublicSignature.uses_iff`](../Emela/PublicSignature.lean#L36)
+- [`Emela.PublicSignature.fixed`](../Emela/PublicSignature.lean#L45)
+- [`Emela.PublicSignature.idempotent`](../Emela/PublicSignature.lean#L49)
+
+### 実装との照合
+
+- 公開関数4件の警告位置と補う注釈、非公開・記入済みの対照例、lint --fix を2回適用した結果を実機で照合。 [`tests/annotations.emel`](../tests/annotations.emel#L7) · [`tools/diagnostic_checks.py`](../tools/diagnostic_checks.py#L43)
 
 ## diagnostic-codes
 
 **診断番号の範囲と重複、廃止番号、公式一覧と2つの公開コード表の差分**　抽出＋モデル
 
-仕様のCode欄210件と、構文解析器50種類・ドライバ156定数が参照する202番号。仕様内の一意性、警告判定、別名、差の8件を検証。各診断の発生条件、過去版を通じた番号の一意性、他の経路で発生する診断は対象外。
+仕様のCode欄214件と構文解析器50種類・ドライバ158定数が参照する204番号。廃止後も定数が残る番号はE4202に限る。各診断の発生条件や過去版を通じた一意性は対象外。
 
 ### 仕様
 
-- [`[diag]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/diagnostics.md#L1)　Appendix A. Diagnostic codes
-- [`[diag.bands]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/diagnostics.md#L36)　Bands
-- [`[diag.list]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/diagnostics.md#L53)　List
+- [`[diag]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L1)　Appendix A. Diagnostic codes
+- [`[diag.bands]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L37)　Bands
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
 
 ### 実装
 
-- [`crates/emela-syntax/src/diagnostic.rs:23`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/diagnostic.rs#L23)
-- [`crates/emela-syntax/src/diagnostic.rs:137`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/diagnostic.rs#L137)
-- [`crates/emela-syntax/src/diagnostic.rs:195`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/diagnostic.rs#L195)
-- [`crates/emela-driver/src/diagnostic/code.rs:17`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/diagnostic/code.rs#L17)
-- [`crates/emela-driver/src/diagnostic/code.rs:66`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/diagnostic/code.rs#L66)
-- [`crates/emela-driver/src/diagnostic/code.rs:273`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/diagnostic/code.rs#L273)
+- [`crates/emela-syntax/src/diagnostic.rs:23`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/diagnostic.rs#L23)
+- [`crates/emela-syntax/src/diagnostic.rs:137`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/diagnostic.rs#L137)
+- [`crates/emela-syntax/src/diagnostic.rs:195`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/diagnostic.rs#L195)
+- [`crates/emela-driver/src/diagnostic/code.rs:17`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/diagnostic/code.rs#L17)
+- [`crates/emela-driver/src/diagnostic/code.rs:66`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/diagnostic/code.rs#L66)
+- [`crates/emela-driver/src/diagnostic/code.rs:278`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/diagnostic/code.rs#L278)
 
 ### 定理
 
@@ -2299,10 +2761,13 @@ OkとErrをLeanのExceptで表す。機能フラグによる可視性は未証�
 - [`Emela.DiagnosticCodes.registered`](../Emela/DiagnosticCodes.lean#L106)
 - [`Emela.DiagnosticCodes.difference`](../Emela/DiagnosticCodes.lean#L110)
 - [`Emela.DiagnosticCodes.retired_codes`](../Emela/DiagnosticCodes.lean#L117)
+- [`Emela.DiagnosticCodes.retired_still_bound`](../Emela/DiagnosticCodes.lean#L123)
+- [`Emela.DiagnosticCodes.lint_registered`](../Emela/DiagnosticCodes.lean#L125)
+- [`Emela.DiagnosticCodes.markup_codes`](../Emela/DiagnosticCodes.lean#L128)
 
 ### 実装との照合
 
-- コンパイルした50種類のDiagnosticCodeの表示と警告判定、ドライバの156定数を読出す。依存先4つの部分集合の全256対でManifest::parseとLeanの最初の重複キーを比較。 [`tools/diagnostic_checks.py`](../tools/diagnostic_checks.py#L12) · [`tests/diagnostics.rs`](../tests/diagnostics.rs#L14) · [`tests/DiagnosticOracle.lean`](../tests/DiagnosticOracle.lean#L8)
+- コンパイルした50種類のDiagnosticCodeの表示と警告判定、ドライバの158定数を読出す。依存先4つの部分集合の全256対で最初の重複キーと診断番号をLeanと比較。 [`tools/diagnostic_checks.py`](../tools/diagnostic_checks.py#L13) · [`tests/diagnostics.rs`](../tests/diagnostics.rs#L14) · [`tests/DiagnosticOracle.lean`](../tests/DiagnosticOracle.lean#L8)
 
 ## manifest-overlap
 
@@ -2312,16 +2777,16 @@ OkとErrをLeanのExceptで表す。機能フラグによる可視性は未証�
 
 ### 仕様
 
-- [`[module.pome]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/04-modules.md#L147)　4.7 Pome
-- [`[pome.manifest]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/pome.md#L5)　Pome.toml
-- [`[diag.list]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/diagnostics.md#L53)　List
+- [`[module.pome]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/04-modules.md#L155)　4.7 Pome
+- [`[pome.manifest]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/pome.md#L5)　Pome.toml
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
 
 ### 実装
 
-- [`crates/emela-pome/src/manifest.rs:119`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-pome/src/manifest.rs#L119)
-- [`crates/emela-pome/src/manifest.rs:135`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-pome/src/manifest.rs#L135)
-- [`crates/emela-driver/src/project/pome.rs:22`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/project/pome.rs#L22)
-- [`crates/emela-cli/src/pome.rs:138`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-cli/src/pome.rs#L138)
+- [`crates/emela-pome/src/manifest.rs:160`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-pome/src/manifest.rs#L160)
+- [`crates/emela-pome/src/manifest.rs:183`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-pome/src/manifest.rs#L183)
+- [`crates/emela-driver/src/project/pome.rs:23`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/project/pome.rs#L23)
+- [`crates/emela-cli/src/pome.rs:138`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-cli/src/pome.rs#L138)
 
 ### 定理
 
@@ -2331,45 +2796,48 @@ OkとErrをLeanのExceptで表す。機能フラグによる可視性は未証�
 
 ### 実装との照合
 
-- コンパイルした50種類のDiagnosticCodeの表示と警告判定、ドライバの156定数を読出す。依存先4つの部分集合の全256対でManifest::parseとLeanの最初の重複キーを比較。 [`tools/diagnostic_checks.py`](../tools/diagnostic_checks.py#L12) · [`tests/diagnostics.rs`](../tests/diagnostics.rs#L14) · [`tests/DiagnosticOracle.lean`](../tests/DiagnosticOracle.lean#L8)
-- 依存重複、ifガード、括弧なしのProcessと各対照例。checkの標準エラーとcompiler checkのrenderedを比較し、JSONのコード、重大度、終了状態を確認。 [`tools/diagnostic_checks.py`](../tools/diagnostic_checks.py#L28) · [`tests/duplicate.toml`](../tests/duplicate.toml#L9) · [`tests/guard.emel`](../tests/guard.emel#L3)
+- コンパイルした50種類のDiagnosticCodeの表示と警告判定、ドライバの158定数を読出す。依存先4つの部分集合の全256対で最初の重複キーと診断番号をLeanと比較。 [`tools/diagnostic_checks.py`](../tools/diagnostic_checks.py#L13) · [`tests/diagnostics.rs`](../tests/diagnostics.rs#L14) · [`tests/DiagnosticOracle.lean`](../tests/DiagnosticOracle.lean#L8)
+- 依存重複、ifガード、括弧なしのProcessと各対照例。checkの標準エラーとcompiler checkのrenderedを比較し、JSONのコード、重大度、終了状態を確認。 [`tools/diagnostic_checks.py`](../tools/diagnostic_checks.py#L94) · [`tests/duplicate.toml`](../tests/duplicate.toml#L9) · [`tests/guard.emel`](../tests/guard.emel#L3)
 
 ## manifest-code
 
-**Pomeの依存先を二重に書くと拒否されるが診断にE2308が付かない**　反例
+**通常依存とテスト依存の重複をE2308で拒否し、共通のキーがある場合に限って旧版と結果が変わる**　抽出＋モデル
 
-重複検査の段階で、処理を続けるかとエラー番号だけを観測。両方に同じキーがある任意の入力で期待する番号と実装の既定値が異なる。通常のcheckとcompiler checkは最小例で実行。
+重複検査に到達した正規化済みキー列について継続の可否と番号を扱う。旧版は番号なしで拒否するモデル。両コマンドの表示とPome.tomlの位置は具体例で確認。
 
 ### 仕様
 
-- [`[module.pome]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/04-modules.md#L147)　4.7 Pome
-- [`[diag.list]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/diagnostics.md#L53)　List
-- [`[cmd.compiler]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/commands.md#L167)　emela compiler
-- [`[cmd.build]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/commands.md#L5)　emela check, build, run
+- [`[module.pome]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/04-modules.md#L155)　4.7 Pome
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
+- [`[cmd.compiler]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/commands.md#L167)　emela compiler
+- [`[cmd.build]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/commands.md#L5)　emela check, build, run
 
 ### 実装
 
-- [`crates/emela-pome/src/manifest.rs:135`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-pome/src/manifest.rs#L135)
-- [`crates/emela-driver/src/project/pome.rs:22`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/project/pome.rs#L22)
-- [`crates/emela-cli/src/pome.rs:138`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-cli/src/pome.rs#L138)
-- [`crates/emela-cli/src/main.rs:1027`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-cli/src/main.rs#L1027)
-- [`crates/emela-cli/src/main.rs:1012`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-cli/src/main.rs#L1012)
-- [`crates/emela-cli/src/main.rs:947`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-cli/src/main.rs#L947)
-- [`crates/emela-driver/src/command/compiler.rs:103`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/command/compiler.rs#L103)
-- [`crates/emela-driver/src/diagnostic/mod.rs:82`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/diagnostic/mod.rs#L82)
-- [`crates/emela-driver/src/command/compiler.rs:307`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/command/compiler.rs#L307)
+- [`crates/emela-pome/src/manifest.rs:183`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-pome/src/manifest.rs#L183)
+- [`crates/emela-driver/src/project/pome.rs:23`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/project/pome.rs#L23)
+- [`crates/emela-cli/src/pome.rs:138`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-cli/src/pome.rs#L138)
+- [`crates/emela-cli/src/main.rs:1120`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-cli/src/main.rs#L1120)
+- [`crates/emela-cli/src/main.rs:1105`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-cli/src/main.rs#L1105)
+- [`crates/emela-pome/src/project.rs:47`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-pome/src/project.rs#L47)
+- [`crates/emela-driver/src/project/pome.rs:124`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/project/pome.rs#L124)
+- [`crates/emela-driver/src/diagnostic/code.rs:80`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/diagnostic/code.rs#L80)
+- [`crates/emela-cli/src/main.rs:1009`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-cli/src/main.rs#L1009)
+- [`crates/emela-driver/src/command/compiler.rs:94`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/command/compiler.rs#L94)
+- [`crates/emela-driver/src/command/compiler.rs:321`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/command/compiler.rs#L321)
 
 ### 定理
 
 - [`Emela.ManifestCheck.spec_iff`](../Emela/ManifestCheck.lean#L37)
 - [`Emela.ManifestCheck.detects`](../Emela/ManifestCheck.lean#L41)
-- [`Emela.ManifestCheck.code_missing`](../Emela/ManifestCheck.lean#L46)
-- [`Emela.ManifestCheck.any_duplicate`](../Emela/ManifestCheck.lean#L54)
-- [`Emela.ManifestCheck.absent_from_tables`](../Emela/ManifestCheck.lean#L58)
+- [`Emela.ManifestCheck.code_matches`](../Emela/ManifestCheck.lean#L46)
+- [`Emela.ManifestCheck.changed_exactly_on_duplicates`](../Emela/ManifestCheck.lean#L59)
+- [`Emela.ManifestCheck.any_duplicate`](../Emela/ManifestCheck.lean#L64)
+- [`Emela.ManifestCheck.collision_registered`](../Emela/ManifestCheck.lean#L68)
 
 ### 実装との照合
 
-- 依存重複、ifガード、括弧なしのProcessと各対照例。checkの標準エラーとcompiler checkのrenderedを比較し、JSONのコード、重大度、終了状態を確認。 [`tools/diagnostic_checks.py`](../tools/diagnostic_checks.py#L28) · [`tests/duplicate.toml`](../tests/duplicate.toml#L9) · [`tests/guard.emel`](../tests/guard.emel#L3)
+- 依存重複、ifガード、括弧なしのProcessと各対照例。checkの標準エラーとcompiler checkのrenderedを比較し、JSONのコード、重大度、終了状態を確認。 [`tools/diagnostic_checks.py`](../tools/diagnostic_checks.py#L94) · [`tests/duplicate.toml`](../tests/duplicate.toml#L9) · [`tests/guard.emel`](../tests/guard.emel#L3)
 
 ## diagnostic-transition
 
@@ -2379,17 +2847,17 @@ ifガードのW1401は0.30より前、丸括弧なしのE4108は0.30以降に対
 
 ### 仕様
 
-- [`[fn.match]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/06-functions.md#L100)　6.5 match and patterns
-- [`[grammar.expr]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/grammar.md#L150)　17.5 Expressions
-- [`[effect.with]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/08-effects.md#L109)　8.3 with
-- [`[diag.list]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/diagnostics.md#L53)　List
+- [`[fn.match]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/06-functions.md#L100)　6.5 match and patterns
+- [`[grammar.expr]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/grammar.md#L150)　17.5 Expressions
+- [`[effect.with]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/08-effects.md#L109)　8.3 with
+- [`[diag.list]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L54)　List
 
 ### 実装
 
-- [`crates/emela-syntax/src/validation.rs:141`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/validation.rs#L141)
-- [`crates/emela-syntax/src/diagnostic.rs:188`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/diagnostic.rs#L188)
-- [`crates/emela-driver/src/diagnostic/code.rs:203`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/diagnostic/code.rs#L203)
-- [`crates/emela-driver/src/diagnostic/types.rs:1020`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/diagnostic/types.rs#L1020)
+- [`crates/emela-syntax/src/validation.rs:150`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/validation.rs#L150)
+- [`crates/emela-syntax/src/diagnostic.rs:188`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/diagnostic.rs#L188)
+- [`crates/emela-driver/src/diagnostic/code.rs:208`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/diagnostic/code.rs#L208)
+- [`crates/emela-driver/src/diagnostic/types.rs:1039`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/diagnostic/types.rs#L1039)
 
 ### 定理
 
@@ -2399,7 +2867,7 @@ ifガードのW1401は0.30より前、丸括弧なしのE4108は0.30以降に対
 
 ### 実装との照合
 
-- 依存重複、ifガード、括弧なしのProcessと各対照例。checkの標準エラーとcompiler checkのrenderedを比較し、JSONのコード、重大度、終了状態を確認。 [`tools/diagnostic_checks.py`](../tools/diagnostic_checks.py#L28) · [`tests/duplicate.toml`](../tests/duplicate.toml#L9) · [`tests/guard.emel`](../tests/guard.emel#L3)
+- 依存重複、ifガード、括弧なしのProcessと各対照例。checkの標準エラーとcompiler checkのrenderedを比較し、JSONのコード、重大度、終了状態を確認。 [`tools/diagnostic_checks.py`](../tools/diagnostic_checks.py#L94) · [`tests/duplicate.toml`](../tests/duplicate.toml#L9) · [`tests/guard.emel`](../tests/guard.emel#L3)
 
 ## diagnostic-location
 
@@ -2409,20 +2877,20 @@ JSONは行とコードポイントを1から数え、LSPは行とUTF-16単位を
 
 ### 仕様
 
-- [`[lex.source]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L5)　2.1 Source files
-- [`[diag]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/diagnostics.md#L1)　Appendix A. Diagnostic codes
-- [`[cmd.compiler]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/commands.md#L167)　emela compiler
-- [`[lsp]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/lsp.md#L1)　Language server
-- [`[lsp.diagnostics]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/lsp.md#L38)　Diagnostics
+- [`[lex.source]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L5)　2.1 Source files
+- [`[diag]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/diagnostics.md#L1)　Appendix A. Diagnostic codes
+- [`[cmd.compiler]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/commands.md#L167)　emela compiler
+- [`[lsp]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/lsp.md#L1)　Language server
+- [`[lsp.diagnostics]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/lsp.md#L38)　Diagnostics
 
 ### 実装
 
-- [`crates/emela-driver/src/command/compiler.rs:346`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/command/compiler.rs#L346)
-- [`crates/emela-driver/src/command/compiler.rs:307`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/command/compiler.rs#L307)
-- [`crates/emela-driver/src/source.rs:46`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/source.rs#L46)
-- [`crates/emela-syntax/src/lexer.rs:259`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-syntax/src/lexer.rs#L259)
-- [`crates/emela-lsp/src/convert.rs:71`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lsp/src/convert.rs#L71)
-- [`crates/emela-lsp/src/convert.rs:257`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lsp/src/convert.rs#L257)
+- [`crates/emela-driver/src/command/compiler.rs:360`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/command/compiler.rs#L360)
+- [`crates/emela-driver/src/command/compiler.rs:321`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/command/compiler.rs#L321)
+- [`crates/emela-driver/src/source.rs:46`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/source.rs#L46)
+- [`crates/emela-syntax/src/lexer.rs:259`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-syntax/src/lexer.rs#L259)
+- [`crates/emela-lsp/src/convert.rs:80`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lsp/src/convert.rs#L80)
+- [`crates/emela-lsp/src/convert.rs:266`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lsp/src/convert.rs#L266)
 
 ### 定理
 
@@ -2452,17 +2920,17 @@ JSONは行とコードポイントを1から数え、LSPは行とUTF-16単位を
 
 ### 仕様
 
-- [`[lsp]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/lsp.md#L1)　Language server
-- [`[lsp.navigation]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/lsp.md#L93)　Navigation and references
-- [`[lex.source]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/02-lexical.md#L5)　2.1 Source files
+- [`[lsp]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/lsp.md#L1)　Language server
+- [`[lsp.navigation]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/lsp.md#L93)　Navigation and references
+- [`[lex.source]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/02-lexical.md#L5)　2.1 Source files
 
 ### 実装
 
-- [`crates/emela-lsp/src/convert.rs:257`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lsp/src/convert.rs#L257)
-- [`crates/emela-lsp/src/convert.rs:270`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lsp/src/convert.rs#L270)
-- [`crates/emela-lsp/src/convert.rs:241`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lsp/src/convert.rs#L241)
-- [`crates/emela-driver/src/source.rs:40`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-driver/src/source.rs#L40)
-- [`crates/emela-lsp/src/server.rs:691`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lsp/src/server.rs#L691)
+- [`crates/emela-lsp/src/convert.rs:266`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lsp/src/convert.rs#L266)
+- [`crates/emela-lsp/src/convert.rs:279`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lsp/src/convert.rs#L279)
+- [`crates/emela-lsp/src/convert.rs:250`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lsp/src/convert.rs#L250)
+- [`crates/emela-driver/src/source.rs:40`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-driver/src/source.rs#L40)
+- [`crates/emela-lsp/src/server.rs:713`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lsp/src/server.rs#L713)
 
 ### 定理
 
@@ -2491,14 +2959,14 @@ JSONは行とコードポイントを1から数え、LSPは行とUTF-16単位を
 
 ### 仕様
 
-- [`[lsp.project]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/lsp.md#L28)　What is checked
-- [`[lsp.capabilities]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/lsp.md#L5)　Supported requests and synchronization
+- [`[lsp.project]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/lsp.md#L28)　What is checked
+- [`[lsp.capabilities]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/lsp.md#L5)　Supported requests and synchronization
 
 ### 実装
 
-- [`crates/emela-lsp/src/overlay.rs:101`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lsp/src/overlay.rs#L101)
-- [`crates/emela-lsp/src/overlay.rs:29`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lsp/src/overlay.rs#L29)
-- [`crates/emela-lsp/src/overlay.rs:34`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-lsp/src/overlay.rs#L34)
+- [`crates/emela-lsp/src/overlay.rs:101`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lsp/src/overlay.rs#L101)
+- [`crates/emela-lsp/src/overlay.rs:29`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lsp/src/overlay.rs#L29)
+- [`crates/emela-lsp/src/overlay.rs:34`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-lsp/src/overlay.rs#L34)
 
 ### 定理
 
@@ -2520,12 +2988,12 @@ JSONは行とコードポイントを1から数え、LSPは行とUTF-16単位を
 
 ### 仕様
 
-- [`[module.pome]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/language/04-modules.md#L147)　4.7 Pome
-- [`[pome.version]`](https://github.com/emela-lang/spec/blob/47c373e26e09dc0f3d816dd233759e9ce6121cd5/spec/tooling/pome.md#L25)　Versions and contents
+- [`[module.pome]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/language/04-modules.md#L155)　4.7 Pome
+- [`[pome.version]`](https://github.com/emela-lang/spec/blob/6242b6cafc397cc1192b4ceb1358adcc04acf474/spec/tooling/pome.md#L25)　Versions and contents
 
 ### 実装
 
-- [`crates/emela-pome/src/mvs.rs:25`](https://github.com/emela-lang/emela/blob/8e113a0eb16fde5c127f7bf938da62393ae7cc33/crates/emela-pome/src/mvs.rs#L25)
+- [`crates/emela-pome/src/mvs.rs:25`](https://github.com/emela-lang/emela/blob/85a1898f2164b74ef728de9f913a87dc31f4afbf/crates/emela-pome/src/mvs.rs#L25)
 
 ### 定理
 
