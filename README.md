@@ -68,10 +68,105 @@ emela run examples
 | そのまま使えるテストを取得・実行する | `./api zip_exact --test`、`./api zip_exact --run` |
 | 仕様、実装、定理、適用範囲をたどる | `./api Grid.get --proof --json` |
 | 標準 API の生成ドキュメントを見る | `./api --std Std.Array.get --full` |
-| 既存 Pome の構造化診断と修復ヒント（`E1109` 明示型引数等）を受け取る | `./api check examples`、`./api check - --json` |
+| 型検査だけ行い、直す所と直し方を受け取る | `./api check examples`、`./api check - --json` |
+| 型検査とテストの両方が通ったかを調べる（[書き終わりの検査](#書き終わりを検査する)） | `./api check examples --run` |
 | 複数モデル A/B 比較の集計表を出力する | `python3 tools/eval_ab.py report --markdown --inputs bench/ab_results/*.json` |
 
-`./api check -` は標準入力の Emela モジュールを使い捨ての利用側 Pome で型検査します。`--run` は JS 上でカードのテストを 1 つ実行します。`image-plan --example` は候補のテスト、`./check` はプロジェクトの検証を実行します。自分が信頼する Pome にだけ使用してください。
+`./api check -` は標準入力の Emela モジュールを使い捨ての利用側 Pome で型検査します。`./api 名前 --run` は JS 上でカードのテストを 1 つ、`./api check --run` は対象のテストを全て実行します。`image-plan --example` は候補のテスト、`./check` はこのプロジェクト自体の検証を実行します。自分が信頼する Pome にだけ使用してください。
+
+## 書き終わりを検査する
+
+AI が書いたプログラムの型検査とテストを続けて行い、両方通ったときだけ `ok` を返します。
+
+```sh
+./api check アプリのパス --run     # プロジェクト、フォルダー、ファイルのどれか
+./api check - --run < answer.emel  # 標準入力の 1 モジュール
+```
+
+通らないときは、直す間違いを該当行と直し方を付けて返します。
+
+- 互いに関係のない間違いは、1 回でまとめて直せるように 8 件まで並べます。
+- 1 つの間違いに続いて出たエラーは、件数だけにまとめます。同じ直し方の間違いは 1 件にして、行番号を添えます。
+- 構文が壊れていてコンパイラがまだ読めていない部分は、ソースだけで間違いと分かるものに `(not reported yet)` を付けて先に知らせます。
+
+例えば次のプログラムには、Emela 0.30.0 のコンパイラが 15 件のエラーを出します。
+
+```text
+fn total(xs: List[Int]) -> Int {
+  let sum = 0
+  for x in xs { sum += x }
+  return sum
+}
+
+fn is_big(pair: (String, Int)) -> Bool {
+  if pair.1 > 100 {
+    true
+  } else {
+    False
+  }
+}
+```
+
+モデルに返るのは次の部分です。
+
+```text
+failed: 15 errors, showing 4
+src/main.emel:2:3 E1102 expected expression
+  let sum = 0
+fix: write `sum = 0`, without `let`
+src/main.emel:3:9 E1101 expected `<-`
+  for x in xs { sum += x }
+fix: Emela has no `while` or `for ... in`; use `List.each(xs, |x| { ... })`, `List.fold(xs, 0, |sum, x| sum + x)`, or `loop go(i: 0) { if i < n { go(i + 1) } else { i } }`
+src/main.emel:4:3 E1102 expected expression
+  return sum
+fix: drop `return`: a block ends with its value. To stop early, write `if c { a } else { b }`
+src/main.emel:8:11 E1101 expected lower name
+  if pair.1 > 100 {
+fix: a tuple has no `.1`; take it apart: `(x, y) = pair`, or as a parameter `|(x, y)| ...`
+src/main.emel:9:5 E2101 cannot find value `true` (not reported yet)
+  true
+fix: write `True`
++11 more, mostly caused by the above
+```
+
+型が通ってテストが失敗したときは、失敗した `assert` の場所と左右の値を返します。
+
+| 終了コード | 意味 | 次にすること |
+|---|---|---|
+| 0 | 型検査とテストが通った | 完了 |
+| 1 | まだ通っていない。テストが 1 つもない場合も含む | 出力をそのままモデルに返す |
+| 2 | 検査できなかった。パスの間違いや Node.js がない場合など | 人が環境を直す |
+
+`--run` を省くと型検査だけになります。`--limit` で件数を、`--timeout` でテストの制限時間（既定は 60 秒）を変えられます。時間切れのテストは、起動したプロセスも含めて止めます。`--json` は同じ内容を JSON で返します。まだ報告されていない間違いは `severity` が `next` です。
+
+### 通るまで完了にしない
+
+OpenCode のように [`AGENTS.md` を読むツール](https://opencode.ai/docs/instructions/) では、アプリの `AGENTS.md` に 1 行加えます。守るかどうかはモデル次第です。
+
+```md
+- 変更したら `/絶対パス/emela-ai/api check . --run` を実行し、`ok` から始まる行が返るまで直す。
+```
+
+Claude Code では、アプリの `.claude/settings.json` に [Stop hook](https://code.claude.com/docs/en/hooks-guide) を置くと、通るまで応答を終えられません。コード 1 のときだけ止め、コード 2 では止めません。
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/絶対パス/emela-ai/api check \"$CLAUDE_PROJECT_DIR\" --run >&2; case $? in 1) exit 2;; 2) exit 1;; esac"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+質問に答えただけの応答でも動きます。書きかけのアプリでは外してください。ツールを使わずに 8 回続けて止められると、Claude Code が打ち切ります。
 
 ## AI の返答候補を絞る
 

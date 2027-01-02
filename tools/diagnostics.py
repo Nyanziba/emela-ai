@@ -1,12 +1,8 @@
 """Preserve emela check's outcome and the compiler's suggested repairs."""
 
-import json
 import os
 import re
-import subprocess
-import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import catalog
 
@@ -950,73 +946,3 @@ def _text_fix(row):
         if detail.get("mode") == "unhandled" and "escape" in notes_text:
             return first["clause"]
     return hint
-
-
-def check(emela, path, limit, as_json, projects):
-    if path == "-":
-        code = sys.stdin.read()
-        if not code.strip():
-            raise ValueError("Expected an Emela source module on stdin")
-        catalog.TARGET.mkdir(exist_ok=True)
-        with TemporaryDirectory(dir=catalog.TARGET, prefix="snippet-") as tmp:
-            folder = Path(tmp)
-            catalog.prepare_consumer(folder, projects)
-            (folder / "src/main.emel").write_text(code, encoding="utf-8")
-            return check_project(emela, folder, limit, as_json, projects)
-    return check_project(emela, Path(path), limit, as_json, projects)
-
-
-def check_project(emela, path, limit, as_json, projects=None):
-    root = Path(path).resolve()
-    machine = bool(re.search(r"(?m)^\s+compiler\s", catalog.output([emela, "--help"])))
-    args = [emela] + (["compiler"] if machine else []) + ["check", str(root)]
-    result = subprocess.run(args, text=True, check=False, capture_output=True, encoding="utf-8")
-    if machine and result.stdout.lstrip().startswith("{"):
-        data = json.loads(result.stdout)
-        errors = list(from_json(data))
-        code = result.returncode or int(not data["ok"])
-    else:
-        errors = list(from_text(result.stderr))
-        code = result.returncode
-    if not errors and (code or result.stderr.strip()):
-        print(result.stderr or result.stdout or "emela check failed", file=sys.stderr, end="")
-        return code or 2
-    errors.sort(key=lambda d: d["severity"] != "error")
-    first = errors[:limit]
-    details = [
-        parse_detail(
-            row,
-            source_line=(
-                _source_line_at(root, row.get("at", ""))
-                if row.get("code") in (None, "E1109")
-                else None
-            ),
-        )
-        for row in first
-    ]
-    rows, cards = _load_catalog(emela, first, projects, details)
-    for row, detail in zip(first, details):
-        enrich(row, rows, cards, detail=detail)
-    if as_json:
-        print(
-            json.dumps(
-                {"ok": not code, "total": len(errors), "diagnostics": first}, ensure_ascii=False
-            )
-        )
-    elif not errors:
-        print("ok")
-    else:
-        for row in first:
-            print(
-                " ".join(
-                    x for x in (row["at"], row["code"] or row["severity"], row["message"]) if x
-                )
-            )
-            for note in row["notes"]:
-                print(note)
-            fix = _text_fix(row)
-            if fix:
-                print(f"fix: {fix}")
-        if len(errors) > limit:
-            print(f"+{len(errors) - limit} more")
-    return code

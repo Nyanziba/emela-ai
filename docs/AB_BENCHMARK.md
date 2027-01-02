@@ -44,7 +44,7 @@ Emela 0.29.2 では関数呼び出しの `[Type]` 明示が構文エラー `E110
 printf 'import Data.JsonLines.{LineSyntax, LineDecode}\npub fn f(text: String) -> List[Int] fails LineSyntax | LineDecode {\n  JsonLines.decode[Int](text)\n}\n' | ./api check - --json
 ```
 
-実際の出力（抜粋せずそのまま）:
+計測時点の実際の出力（抜粋せずそのまま。現在は要約の `summary` と該当行の `source` も付きます）:
 
 ```json
 {"ok": false, "total": 2, "diagnostics": [{"severity": "error", "code": "E1109", "message": "expected newline or `}` after statement", "at": "src/main.emel:3:19", "notes": [], "detail": {"kind": "explicit_type_args", "callee": "JsonLines.decode", "type_args": "Int"}, "repairs": [{"action": "omit_type_args", "callee": "JsonLines.decode", "type_args": "Int", "hint": "Emela infers generic type arguments; omit `[Int]` in `JsonLines.decode(...)` and annotate the binding or return type instead"}]}]}

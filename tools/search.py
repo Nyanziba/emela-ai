@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 import axes
 import catalog
-import diagnostics
+import checker
 import evidence
 import forms
 import verify
@@ -427,7 +427,7 @@ def main():
         "query", nargs="+", help="Data.chunks, 添字, Counter, check PATH or check - (stdin)"
     )
     parser.add_argument("--json", action="store_true", help="emit a machine-readable result")
-    parser.add_argument("--limit", type=int, help="maximum matches or diagnostics")
+    parser.add_argument("--limit", type=int, help="maximum matches, errors or failed tests")
     where = parser.add_mutually_exclusive_group()
     where.add_argument(
         "--pome",
@@ -472,7 +472,17 @@ def main():
     )
     mode.add_argument("--proof", action="store_true", help="show Lean theorems and locations")
     mode.add_argument("--test", action="store_true", help="print a runnable @test for one match")
-    mode.add_argument("--run", action="store_true", help="run one trusted example on JS")
+    mode.add_argument(
+        "--run",
+        action="store_true",
+        help="run one trusted example on JS; with check, run the tests after the type check",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        metavar="SECONDS",
+        help=f"stop the tests of check --run after this long (default {checker.TIMEOUT})",
+    )
     parser.add_argument("--refresh", action="store_true", help="rebuild the signature cache")
     args = parser.parse_args()
     typed = args.forms or args.plan or args.params is not None or args.returns is not None
@@ -489,10 +499,13 @@ def main():
         parser.error("--include requires --plan, --forms or --schema")
     if args.vars is not None and not args.schema:
         parser.error("--vars requires --schema")
-    if (args.test or args.run) and args.limit not in (None, 1):
+    checking = args.query[0] == "check"
+    if (args.test or args.run and not checking) and args.limit not in (None, 1):
         parser.error("--test and --run need one standalone module")
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be positive")
+    if args.timeout is not None and (args.timeout < 1 or not (checking and args.run)):
+        parser.error("--timeout takes a positive number of seconds with check --run")
     if args.xy:
         if len(args.query) != 1 or args.pome or args.std or args.limit or args.refresh:
             parser.error("--xy takes one quoted Grid expression with optional --json")
@@ -527,19 +540,19 @@ def main():
                 f.write("\n")
             print(project.cards_file)
             return 0
-        if args.query[0] == "check":
-            if args.run or args.test:
-                parser.error(
-                    "check only type checks a module. Use NAME --run for a trusted example"
-                )
+        if checking:
+            if args.test:
+                parser.error("check has no --test. Use --run to run the module's tests")
             if len(args.query) > 2:
                 parser.error("check takes at most one project path")
-            return diagnostics.check(
+            return checker.check(
                 emela,
                 args.query[1] if len(args.query) == 2 else ".",
-                args.limit or 1,
-                args.json,
                 projects,
+                args.json,
+                limit=args.limit or checker.SHOWN,
+                run=args.run,
+                timeout=args.timeout or checker.TIMEOUT,
             )
         return search(emela, args, projects)
     except (OSError, TypeError, ValueError, RuntimeError) as error:

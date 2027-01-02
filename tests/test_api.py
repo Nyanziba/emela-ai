@@ -168,7 +168,10 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.cli("Grid.offset", "--run"), "Grid.offset · js · ok\n")
         self.assertTrue(json.loads(self.cli("Data.JsonLines.decode", "--run", "--json"))["ok"])
         self.cli("Grid", "--run", rc=1)
-        self.cli("check", "-", "--run", rc=2)
+        self.assertEqual(
+            self.cli("check", "-", "--run", stdin=self.cli("Grid.offset", "--test")),
+            "ok: 1 test passed\n",
+        )
 
     def test_each_public_api_has_a_fault(self):
         for project in self.projects:
@@ -560,9 +563,10 @@ class DiagnosticTests(unittest.TestCase):
             diag = payload["diagnostics"][0]
             self.assertEqual(diag["code"], "E1109", non_call)
             self.assertNotIn("detail", diag, non_call)
-            self.assertNotIn("repairs", diag, non_call)
+            actions = [repair["action"] for repair in diag.get("repairs", [])]
+            self.assertNotIn("omit_type_args", actions, non_call)
             text_out = self.cli("check", "-", rc=1, stdin=non_call)
-            self.assertNotIn("fix:", text_out, non_call)
+            self.assertNotIn("generic type arguments", text_out, non_call)
 
         # Local function shadowing Data.chunks with different arity must not suggest Data.chunks.
         shadow_payload = json.loads(

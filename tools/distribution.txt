@@ -125,6 +125,7 @@ templates/bounds/verification/sources.json
 tests/test_api.py
 tests/test_axes.py
 tests/test_certificate.py
+tests/test_check.py
 tests/test_eval.py
 tests/test_eval_ab.py
 tests/test_examples.py
@@ -135,6 +136,7 @@ tools/axes.py
 tools/axes_study.py
 tools/catalog.py
 tools/certificate.py
+tools/checker.py
 tools/diagnostics.py
 tools/distribution.txt
 tools/eval_ab.py
@@ -142,6 +144,7 @@ tools/evaluate.py
 tools/evidence.py
 tools/forms.py
 tools/grade.py
+tools/habits.py
 tools/image_plan.py
 tools/image_trials.py
 tools/images.py
